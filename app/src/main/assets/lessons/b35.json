@@ -1,0 +1,33 @@
+{
+  "id": "b35", "title": "Market Sessions", "moduleNumber": 6, "reward": 200,
+  "cards": [
+    {
+      "id": "b35_c1", "kicker": "BONUS · LESSON 35",
+      "heading": "The market has a daily rhythm",
+      "infographic": { "type": "STACK_BARS", "title": "Typical activity by session",
+        "labels": ["Asian", "London", "New York"], "values": [2, 4, 4] },
+      "keyPoints": [
+        { "icon": "🌏", "text": "Asian session — quieter, tighter ranges." },
+        { "icon": "🇬🇧", "text": "London session — volume and volatility pick up sharply." },
+        { "icon": "🇺🇸", "text": "New York session — big moves, especially on US news." }
+      ]
+    },
+    {
+      "id": "b35_c2", "heading": "The overlap is prime time",
+      "infographic": { "type": "COMPARISON", "a": "London/NY overlap", "b": "Late Asian",
+        "labels": ["Most volume|Thin volume", "Big clean moves|Choppy ranges", "Best for day trading|Often best to wait"] },
+      "keyPoints": [
+        { "icon": "🔥", "text": "The London–New York overlap is usually the most active window." },
+        { "icon": "⏰", "text": "Match your trading to your strategy and your timezone." },
+        { "icon": "💱", "text": "South African time sits well with the London session — a real advantage." }
+      ],
+      "tip": "Trading dead, low-volume hours is a common rookie mistake. Pick active windows."
+    },
+    {
+      "id": "b35_c3", "heading": "Quick check",
+      "prompt": "Which window is usually the most active for forex?",
+      "interaction": { "type": "QUIZ", "choices": ["Late Asian session", "London–New York overlap", "Sunday night"] },
+      "reveal": { "correct": "London–New York overlap", "explanation": "When London and New York are both open, volume and volatility peak — often the cleanest moves of the day." }
+    }
+  ]
+}

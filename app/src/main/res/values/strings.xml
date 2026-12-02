@@ -1,0 +1,795 @@
+<resources>
+    <string name="app_name">MentorApp</string>
+
+
+    <!-- Existing strings -->
+    <string name="analysis_title">Pair analysis</string>
+    <string name="analysis_pick_market">Market</string>
+    <string name="analysis_pick_timeframe">Timeframe</string>
+    <string name="analysis_refresh">Refresh</string>
+    <string name="analysis_locked">Not available on your current plan</string>
+    <string name="analysis_source_engine">Generated on device from price data</string>
+    <string name="analysis_source_ai">Written by AI from the analysis above</string>
+    <string name="analysis_disclaimer">Educational analysis only. This is a second opinion, not a crystal ball, and not financial advice. Your mentor is not a broker. Prices come from Deriv and may differ from your broker\'s feed.</string>
+    <string name="license_key_hint">Enter your license key</string>
+    <string name="activate">Activate</string>
+    <string name="license_activated">License activated successfully</string>
+    <string name="license_invalid">Invalid license key</string>
+    <string name="enter_license">Please enter a license key</string>
+    <string name="mt4">MetaTrader 4</string>
+    <string name="mt5">MetaTrader 5</string>
+    <string name="server_hint">Enter MT server address</string>
+    <string name="account_id_hint">Enter account ID</string>
+    <string name="password_hint">Enter password</string>
+    <string name="save">Save</string>
+    <string name="all_fields_required">All fields are required</string>
+    <string name="credentials_saved">Credentials saved successfully</string>
+    <string name="start_service">Start signal listening</string>
+    <string name="stop_service">Stop signal listening</string>
+    <string name="service_started">Signal listener started</string>
+    <string name="service_stopped">Signal listener stopped</string>
+    <string name="settings">Settings</string>
+    <string name="close">Close</string>
+    <string name="loading">Loading...</string>
+    <string name="trade_executed">Trade executed</string>
+    <string name="trade_error">Trade execution error</string>
+    <string name="accessibility_service_description">Automates trading operations in MT5</string>
+
+    <!-- New strings needed for LicenseActivity -->
+    <string name="license_help_text">Don\'t have a license key? <u>Contact support</u> or purchase one.</string>
+    <string name="contact_support">Contact support</string>
+    <string name="validating_license">Validating license\u2026</string>
+    <string name="license_activated_success">License activated successfully!</string>
+    <string name="license_validation_error">Error validating license: %1$s</string>
+    <string name="valid_until">Valid until: %1$s</string>
+    <string name="no_expiration_date">No expiration date set</string>
+    <string name="license_info_format">Licensed to use %1$s\nLicense: %2$s\n%3$s</string>
+    <string name="continue_to_app">Continue to App</string>
+    <string name="exit_app_title">Exit Application</string>
+    <string name="exit_app_message">Do you want to exit the application?</string>
+    <string name="yes">Yes</string>
+    <string name="no">No</string>
+    <string name="get_license_title">Get a License Key</string>
+    <string name="get_license_message">To purchase a license key, please visit our website or contact our support team.</string>
+
+    <!--  Add these lines (or merge with existing file)  -->
+    <string name="check_mark">Check mark</string>
+    <string name="color_neon_green">Neon Green</string>
+    <string name="color_pure_red">Pure Red</string>
+    <string name="color_pure_blue">Pure Blue</string>
+    <string name="color_black">Black</string>
+    <string name="color_cyan">Cyan</string>
+    <string name="color_pink">Hot Pink</string>
+    <string name="color_orange">Bright Orange</string>
+    <string name="color_yellow">Bright Yellow</string>
+    <string name="color_lime">Electric Lime</string>
+    <string name="color_magenta">Bright Magenta</string>
+    <string name="color_blue">Ocean Blue</string>
+    <string name="color_purple">Bright Purple</string>
+    <string name="color_green">Matrix Green</string>
+    <string name="color_coral">Coral</string>
+    <string name="color_turquoise">Turquoise</string>
+    <string name="color_red">Crimson Red</string>
+    <string name="color_deep_red">Deep Crimson</string>
+    <string name="color_silver">Silver Chrome</string>
+    <string name="color_gold">Gold</string>
+    <string name="color_white">White</string>
+
+    <!-- New info-->
+    <!-- Activity Titles -->
+    <string name="subscription_management">Subscription</string>
+
+    <!-- Subscription Status -->
+    <string name="active">Active</string>
+    <string name="expired">Expired</string>
+    <string name="subscription_expired">Subscription Expired</string>
+    <string name="subscription_expired_message">Your analysis subscription has expired. Please renew to continue accessing live forex analysis.</string>
+    <string name="renew_subscription">Renew Subscription</string>
+    <string name="manage_subscription">Manage Subscription</string>
+
+    <!-- Stats -->
+    <string name="total_signals">Total Signals</string>
+
+    <!-- Bias Labels -->
+    <string name="bullish">BULLISH</string>
+    <string name="bearish">BEARISH</string>
+    <string name="range">RANGE</string>
+
+    <!-- Analysis Labels -->
+    <string name="confidence">Confidence</string>
+    <string name="entry">Entry</string>
+    <string name="stop_loss">Stop Loss</string>
+    <string name="tp1">TP1</string>
+    <string name="tp2">TP2</string>
+    <string name="chart_analysis">Chart Analysis</string>
+
+    <!-- Actions -->
+    <string name="refresh">Refresh</string>
+    <string name="retry">Retry</string>
+    <string name="try_again">Try Again</string>
+    <string name="share">Share</string>
+    <string name="set_alert">Set Alert</string>
+    <string name="tap_to_enlarge">Tap to enlarge</string>
+
+    <!-- Filters -->
+    <string name="all_symbols">All Symbols</string>
+    <string name="all_timeframes">All Timeframes</string>
+    <string name="filter_by_symbol">Filter by symbol</string>
+    <string name="filter_by_timeframe">Filter by timeframe</string>
+
+    <!-- Loading States -->
+    <string name="loading_analysis">Loading analysis…</string>
+    <string name="refreshing">Refreshing…</string>
+
+    <!-- Empty States -->
+    <string name="no_analysis_available">No Analysis Available</string>
+    <string name="no_analysis_description">There are no signals available for the selected filters. Try changing your filters or pull to refresh.</string>
+    <string name="no_chart_available">No chart available</string>
+
+    <!-- Error States -->
+    <string name="error_loading_analysis">Error Loading Analysis</string>
+    <string name="error_generic">Something went wrong. Please try again.</string>
+    <string name="error_network">Network connection error. Please check your internet connection.</string>
+    <string name="error_subscription_required">Active subscription required to access analysis.</string>
+    <string name="error_unauthorized">Authentication failed. Please log in again.</string>
+
+    <!-- Time Formats -->
+    <string name="updated_just_now">Just now</string>
+    <string name="updated_minutes_ago">%d mins ago</string>
+    <string name="updated_hours_ago">%d hours ago</string>
+    <string name="updated_days_ago">%d days ago</string>
+
+    <!-- Timeframes -->
+    <string name="tf_m1">M1</string>
+    <string name="tf_m5">M5</string>
+    <string name="tf_m15">M15</string>
+    <string name="tf_m30">M30</string>
+    <string name="tf_h1">H1</string>
+    <string name="tf_h4">H4</string>
+    <string name="tf_d1">D1</string>
+    <string name="tf_w1">W1</string>
+    <string name="tf_mn1">MN1</string>
+
+    <!-- Share Text Template -->
+    <string name="share_analysis_template">📊 %1$s %2$s Analysis\n\n%3$s %4$s\nConfidence: %5$d%%\n\nEntry: %6$s\nSL: %7$s\nTP1: %8$s\nTP2: %9$s\n\n%10$s\n\nPowered by MentorApp</string>
+
+    <!-- Notifications -->
+    <string name="price_alert_set">Price alert set for %1$s</string>
+    <string name="analysis_updated">New analysis available for %1$s</string>
+
+    <!-- Subscription Package -->
+    <string name="subscribe_now">Subscribe Now</string>
+    <string name="subscription_features">Subscription Features</string>
+    <string name="feature_realtime_analysis">Real-time signal analysis</string>
+    <string name="feature_chart_screenshots">Chart screenshots</string>
+    <string name="feature_entry_levels">Entry, SL &amp; TP levels</string>
+    <string name="feature_market_bias">Market bias indicators</string>
+    <string name="feature_multiple_timeframes">Multiple timeframes</string>
+
+    <!-- Days Remaining -->
+    <string name="days_remaining">%d days remaining</string>
+    <string name="expires_today">Expires today</string>
+    <string name="expired_days_ago">Expired %d days ago</string>
+
+    <!-- Days Remaining -->
+    <!-- Subscription Management -->
+    <string name="current_subscription">Current Subscription</string>
+    <string name="no_active_subscription">No Active Subscription</string>
+    <string name="expires_on">Expires on %s</string>
+    <string name="view_analysis">View Analysis</string>
+    <string name="choose_your_plan">Choose Your Plan</string>
+    <string name="includes">Includes:</string>
+
+
+
+
+
+    <!-- Chart Fullscreen -->
+    <string name="chart_fullscreen_title">Chart Analysis</string>
+    <string name="pinch_to_zoom">Pinch to zoom</string>
+
+    <!-- Connectivity -->
+    <string name="offline_banner">No internet connection</string>
+    <string name="offline_retry_hint">You\'re offline. Check your connection and try again.</string>
+    <string name="action_retry">Retry</string>
+
+    <!-- Crash reporting -->
+    <string name="crash_prompt_title">The app closed unexpectedly</string>
+    <string name="crash_prompt_message">A report was saved on this device. Sending it helps us fix what went wrong. No trading credentials are included.</string>
+    <string name="crash_send">Send report</string>
+    <string name="crash_discard">Discard</string>
+    <string name="crash_subject">MentorApp crash report</string>
+
+    <!-- Empty states -->
+    <string name="empty_signals_title">No signals yet</string>
+    <string name="empty_signals_body">Signals from your mentor appear here once the bot is running.</string>
+    <string name="empty_signals_action">Choose your pairs</string>
+    <string name="empty_scans_title">No scans yet</string>
+    <string name="empty_scans_body">Scan your first chart to start building your trading record.</string>
+    <string name="empty_scans_action">Scan a chart</string>
+    <string name="empty_search_title">Nothing matches</string>
+    <string name="empty_search_body">Try a different pair, strategy or date.</string>
+
+    <!-- Scan history / journal -->
+    <string name="scan_history_title">Scan History</string>
+    <string name="scan_search_hint">Search pair or pattern</string>
+    <string name="filter_all">All</string>
+    <string name="outcome_win">Win</string>
+    <string name="outcome_loss">Loss</string>
+    <string name="outcome_skipped">Skipped</string>
+    <string name="outcome_pending">Not marked</string>
+    <string name="outcome_question">How did this trade go?</string>
+    <string name="stats_title">Your scan record</string>
+    <string name="stats_win_rate">%1$d%% win rate</string>
+    <string name="stats_sample">%1$d of %2$d marked</string>
+    <string name="rescan_action">Scan this pair again</string>
+    <string name="compare_title">Then vs now</string>
+    <string name="streak_days">%1$d-day streak</string>
+    <string name="streak_today_done">Scanned today</string>
+    <string name="streak_today_pending">No scan today yet</string>
+
+    <!-- Pair analysis -->
+    <string name="watchlist_title">Watchlist</string>
+    <string name="watchlist_add">Add to watchlist</string>
+    <string name="watchlist_remove">Remove from watchlist</string>
+    <string name="watchlist_empty">Pin a pair to see its read at a glance.</string>
+    <string name="watchlist_full">Watchlist is full (%1$d max). Remove one first.</string>
+    <string name="mtf_title">Multi-timeframe</string>
+    <string name="mtf_aligned">All timeframes agree</string>
+    <string name="mtf_mixed">Timeframes disagree</string>
+    <string name="mtf_run">Check H4 · H1 · M15</string>
+    <string name="mtf_checking">Checking…</string>
+    <string name="alerts_title">Setup alerts</string>
+    <string name="alert_enable">Alert me on a setup</string>
+    <string name="alert_enabled">Alert on. Checking about every %1$d min.</string>
+    <string name="alert_disabled">Alert off</string>
+    <string name="alert_channel_name">Setup alerts</string>
+    <string name="alert_channel_desc">Fires when a watched pair forms a trade setup</string>
+    <string name="alert_found">%1$s %2$s: %3$s setup</string>
+    <string name="share_analysis">Share analysis</string>
+    <string name="saving_image">Saving image…</string>
+
+    <!-- Lessons -->
+    <string name="lesson_resume">Continue where you left off</string>
+    <string name="lesson_resume_named">Continue: %1$s</string>
+    <string name="lesson_streak">%1$d-day learning streak</string>
+    <string name="lesson_daily_goal">%1$d of %2$d lessons today</string>
+    <string name="lesson_daily_goal_done">Daily goal complete</string>
+    <string name="quiz_score">%1$d of %2$d correct</string>
+    <string name="quiz_review_title">Review your misses</string>
+    <string name="quiz_review_empty">Nothing to review — you got them all.</string>
+    <string name="lesson_try_scanner">Try this on a real chart</string>
+
+    <!-- Trade journal -->
+    <string name="journal_title">Trade Journal</string>
+    <string name="journal_empty_title">No trades logged</string>
+    <string name="journal_empty_body">Trades placed by the bot are recorded here.</string>
+    <string name="journal_pnl">P&amp;L</string>
+    <string name="journal_wins">%1$d W</string>
+    <string name="journal_losses">%1$d L</string>
+    <string name="journal_open">Open</string>
+    <string name="journal_mark_result">Set result</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_theme">Colour theme</string>
+    <string name="settings_notifications">Notifications</string>
+    <string name="settings_notify_signals">Signal notifications</string>
+    <string name="settings_notify_alerts">Setup alerts</string>
+    <string name="settings_muted_symbols">Muted symbols</string>
+    <string name="settings_muted_none">None muted</string>
+    <string name="settings_trading">Trading</string>
+    <string name="settings_default_lots">Default lot size</string>
+    <string name="settings_diagnostics">Diagnostics</string>
+    <string name="settings_verbose_logs">Verbose logging</string>
+    <string name="settings_crash_reports">Crash reports</string>
+    <string name="settings_crash_count">%1$d saved</string>
+    <string name="settings_crash_none">None saved</string>
+    <string name="settings_send_reports">Send reports</string>
+    <string name="settings_clear_reports">Clear reports</string>
+    <string name="settings_about">About</string>
+    <string name="settings_version">Version %1$s (%2$d)</string>
+
+    <!-- Quick tile / widget -->
+    <string name="tile_label">MentorApp</string>
+    <string name="tile_running">Running</string>
+    <string name="tile_stopped">Stopped</string>
+    <string name="widget_description">Start or stop the bot from your home screen.</string>
+    <string name="widget_last_signal">Last: %1$s</string>
+    <string name="widget_no_signal">No signals yet</string>
+
+    <!-- Notifications -->
+    <string name="notif_group_signals">Trading signals</string>
+    <string name="notif_action_view_chart">View chart</string>
+    <string name="notif_action_mute_symbol">Mute %1$s</string>
+    <string name="notif_muted_symbol">Muted %1$s. Change this in Settings.</string>
+    <string name="notif_summary_count">%1$d new signals</string>
+
+    <!-- Mentor chat -->
+    <string name="chat_read_more">Read more</string>
+    <string name="chat_read_less">Show less</string>
+    <string name="chat_attachment">Open attachment</string>
+    <string name="chat_empty_title">No messages yet</string>
+    <string name="chat_empty_body">Messages from your mentor will appear here.</string>
+    <string name="chat_filter_all">All</string>
+    <string name="chat_filter_unread">Unread</string>
+    <string name="chat_filter_important">Important</string>
+    <string name="chat_mark_all_read">Mark all as read</string>
+    <string name="chat_all_read">All messages marked as read</string>
+    <string name="chat_copy">Copy text</string>
+    <string name="chat_copied">Message copied</string>
+    <string name="chat_open_full">Open full message</string>
+    <string name="chat_delete">Delete message</string>
+    <string name="chat_load_failed">Couldn\'t load messages</string>
+    <string name="chat_license_problem">Your licence isn\'t active, so messages can\'t load.</string>
+    <string name="chat_activate">Activate</string>
+    <string name="chat_delete_hint">Removed from your inbox only</string>
+    <string name="chat_scroll_to_latest">Jump to latest</string>
+
+    <plurals name="chat_subtitle_count">
+        <item quantity="one">%d message</item>
+        <item quantity="other">%d messages</item>
+    </plurals>
+
+    <plurals name="chat_unread_divider">
+        <item quantity="one">%d unread message</item>
+        <item quantity="other">%d unread messages</item>
+    </plurals>
+
+    <!-- Message notifications -->
+    <string name="msg_channel_name">Mentor messages</string>
+    <string name="msg_channel_desc">New messages from your mentor</string>
+    <string name="msg_channel_urgent_name">Urgent mentor messages</string>
+    <string name="msg_channel_urgent_desc">Messages your mentor marked urgent</string>
+    <string name="msg_notif_count">%1$d new messages</string>
+
+    <!-- On-open prompt -->
+    <string name="msg_popup_title_one">New message from your mentor</string>
+    <string name="msg_popup_title_many">%1$d new messages</string>
+    <string name="msg_popup_title_urgent">Urgent message from your mentor</string>
+    <string name="msg_popup_open">Open</string>
+    <string name="msg_popup_later">Later</string>
+    <string name="msg_notif_group">New mentor messages</string>
+    <string name="settings_notify_messages">Mentor message notifications</string>
+    <string name="settings_background_delivery">Background delivery</string>
+    <string name="background_ok">On — messages arrive with the app closed</string>
+    <string name="background_restricted">Restricted by battery settings</string>
+    <string name="background_explain">%1$s puts closed apps to sleep, which delays message notifications by hours. Allow MentorApp to run in the background to fix it.</string>
+    <string name="background_fix">Fix this</string>
+    <string name="background_no_screen">Couldn\'t open battery settings on this device</string>
+    <string name="background_prompt">Messages may arrive late while the app is closed.</string>
+
+    <!-- Broker offer -->
+    <string name="offer_title">Get 30 free AI scans</string>
+    <string name="offer_body">Open an account with one of the brokers above using the links in this app, fund it with $20 or more, then send us proof. We\'ll credit 30 free scans to your licence.</string>
+    <string name="offer_send_proof">Send proof to support</string>
+    <string name="offer_terms">Conditions: the account must be opened through the links in this app, and the MT4/MT5 account you send proof for must be the one saved in your broker settings. One credit per person. Allow up to 48 hours for review.</string>
+    <string name="offer_email_subject">30 free AI scans — funding proof</string>
+    <string name="offer_email_body">Hi,\n\nI opened a broker account through the app and funded it with $20 or more. Please credit my 30 free AI scans.\n\nBroker: \nMT4/MT5 account number: \nLicence key: %1$s\n\nI have attached my proof of deposit.</string>
+    <string name="offer_no_email">No email app available. Contact support from the Help screen.</string>
+
+    <!-- Content descriptions -->
+    <string name="cd_back">Go back</string>
+    <string name="cd_close">Close</string>
+    <string name="cd_refresh">Refresh</string>
+    <string name="cd_share">Share</string>
+    <string name="cd_settings">Open settings</string>
+    <string name="cd_product_image">Product image</string>
+    <string name="cd_chart_image">Chart being analysed</string>
+    <string name="cd_profile_photo">Profile photo</string>
+    <string name="cd_trend_icon">Trend direction</string>
+    <string name="cd_scan_camera">Take a photo of a chart</string>
+    <string name="cd_scan_gallery">Choose a chart from the gallery</string>
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         Execution mode (WebView terminal vs api2trade API connection)
+         ══════════════════════════════════════════════════════════════════ -->
+    <string name="settings_execution">Trade execution</string>
+    <string name="settings_execution_mode">Broker connection mode</string>
+    <string name="settings_api_connection">API broker connection</string>
+    <string name="exec_mode_dialog_title">How should trades be placed?</string>
+    <string name="exec_mode_webview">WebView Terminal</string>
+    <string name="exec_mode_webview_desc">Drives the MT4/MT5 web terminal inside the app. Works with the brokers built in.</string>
+    <string name="exec_mode_api">API Connection (any MT4/MT5 broker)</string>
+    <string name="exec_mode_api_desc">Places orders on your broker\'s own server through api2trade. Works with any broker.</string>
+    <string name="exec_mode_switched">Trades will now be placed via %1$s</string>
+    <string name="exec_mode_needs_setup">Connect your MT4/MT5 account to finish switching to API mode.</string>
+    <string name="exec_api_not_connected">Not connected</string>
+    <string name="exec_api_connected_summary">%1$s · account %2$s</string>
+
+    <!-- Setup screen -->
+    <string name="api_setup_title">API broker connection</string>
+    <string name="api_setup_intro">Trade any MT4 or MT5 account, without needing your broker to be in the app&#8217;s terminal list. Register the account on your api2trade dashboard, then paste its UUID and your API key below. Orders go straight to your broker&#8217;s server.</string>
+    <string name="api_setup_platform">Platform</string>
+    <string name="api_setup_mt4">MT4</string>
+    <string name="api_setup_mt5">MT5</string>
+    <!-- How-to guide -->
+    <string name="api_setup_howto_title">How do I get these?</string>
+    <string name="api_setup_howto_subtitle">Watch the setup guide, or follow the steps</string>
+    <string name="api_setup_howto_dialog_title">Linking your broker account</string>
+    <string name="api_setup_howto_steps">1.  Create an account at app.api2trade.com and choose a plan.\n\n2.  Go to Dashboard → Accounts → Add account. Enter your MT4/MT5 login, password and broker server name there.\n\n3.  Wait until the account shows as connected, then copy its Account UUID.\n\n4.  Copy your API key from the same dashboard.\n\n5.  Paste both into this screen and tap Connect &amp; verify.\n\nYour balance will appear here once it works.</string>
+    <string name="api_setup_howto_watch">Watch video</string>
+    <string name="api_setup_howto_dashboard">Open dashboard</string>
+    <string name="api_setup_howto_no_browser">No app available to open that link.</string>
+    <string name="api_setup_video_url" translatable="false">https://youtu.be/jXyHAlOwYRY</string>
+    <string name="api_setup_dashboard_url" translatable="false">https://app.api2trade.com/dashboard/accounts</string>
+
+    <string name="api_setup_account_uuid">Account UUID</string>
+    <string name="api_setup_account_uuid_hint">e.g. 3f9a1c7e-42b8-4d6a-9c11-8e2f5b0d7a63</string>
+    <string name="api_setup_account_uuid_note">From app.api2trade.com &#8594; Dashboard &#8594; Accounts. Add your MT4/MT5 account there first; the UUID it gives you is what identifies it here.</string>
+    <string name="api_setup_key">api2trade API key</string>
+    <string name="api_setup_key_hint">Your own subscription key</string>
+    <string name="api_setup_key_note">From app.api2trade.com → Dashboard → Accounts. The app has no key of its own — this one is yours and stays on this device.</string>
+    <string name="api_setup_connect">Connect &amp; verify</string>
+    <string name="api_setup_verifying">Checking the account…</string>
+    <string name="api_setup_connected">Connection verified</string>
+    <string name="api_setup_balance">Balance</string>
+    <string name="api_setup_equity">Equity</string>
+    <string name="api_setup_free_margin">Free margin</string>
+    <string name="api_setup_currency">Currency</string>
+    <string name="api_setup_use">Use this account for trades</string>
+    <string name="api_setup_forget">Forget this connection</string>
+    <string name="api_setup_saved">Connected. Trades will be placed on account %1$s.</string>
+    <string name="api_setup_forget_confirm">Remove the saved account UUID and API key? Execution switches back to the WebView terminal.</string>
+    <string name="api_setup_forgotten">Connection removed. Execution switched back to the WebView terminal.</string>
+    <string name="api_setup_incomplete">Enter both the account UUID and your API key before connecting.</string>
+    <string name="api_setup_security_note">Your account UUID and API key are stored encrypted on this device only, and are never written to logs or sent anywhere except api2trade.</string>
+
+    <!-- Execution overlay -->
+    <string name="api_exec_title">API execution</string>
+    <string name="api_exec_connecting">Connecting to broker…</string>
+    <string name="api_exec_sending">Sending order %1$d of %2$d…</string>
+    <string name="api_exec_executed">Trade executed</string>
+    <string name="api_exec_failed">Trade rejected</string>
+    <string name="api_exec_step_connect">Connect to broker</string>
+    <string name="api_exec_step_send">Send order</string>
+    <string name="api_exec_step_done">Confirm fill</string>
+    <string name="api_exec_ticket">Ticket</string>
+    <string name="api_exec_symbol">Symbol</string>
+    <string name="api_exec_direction">Direction</string>
+    <string name="api_exec_lots">Lots</string>
+    <string name="api_exec_entry">Entry price</string>
+    <string name="api_exec_retry">Retry</string>
+    <string name="api_exec_close">Close</string>
+    <string name="api_exec_fix_connection">Fix connection</string>
+    <string name="api_exec_notification">%1$s %2$s · %3$s lots · %4$s</string>
+    <string name="api_exec_market_price">At market</string>
+    <string name="api_exec_symbol_placeholder">—</string>
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         Live Analysis (com.mticon.mentorapp.liveanalysis)
+         ══════════════════════════════════════════════════════════════════ -->
+    <string name="live_analysis_title">Live Analysis</string>
+    <string name="live_home_title">📈 Live Chart AI</string>
+    <string name="live_home_subtitle">Pick a pair, watch the live chart, and let the AI build a trade plan from it</string>
+    <string name="live_welcome_title">Welcome to Live Chart AI</string>
+    <string name="live_welcome_body">Pick any pair, choose your timeframe, and tap SCAN. The AI reads the live chart on screen and returns a full trade plan — direction, entry, stop and targets — which you can execute straight to your broker.\n\nIt uses the same scan quota as the chart scanner, and it will tell you when there is no clean setup rather than inventing one.</string>
+
+    <string name="live_scan">SCAN CHART</string>
+    <string name="live_chart_loading">Loading chart…</string>
+    <string name="live_pick_pair">Choose a pair</string>
+    <string name="live_strategy_change">Change analysis strategy</string>
+    <string name="live_search_pairs">Search pairs…</string>
+    <string name="live_no_pairs">No pairs match that search</string>
+
+    <string name="live_stage_capture">Capturing chart…</string>
+    <string name="live_stage_analyze">AI analysing structure…</string>
+    <string name="live_stage_plan">Building trade plan…</string>
+
+    <!-- Result -->
+    <string name="live_result_title">Analysis</string>
+    <string name="live_confidence">Confidence</string>
+    <string name="live_trade_plan">Trade plan</string>
+    <string name="live_entry">Entry</string>
+    <string name="live_stop_loss">Stop loss</string>
+    <string name="live_tp1">Take profit 1</string>
+    <string name="live_tp2">Take profit 2</string>
+    <string name="live_symbol">Symbol</string>
+    <string name="live_direction">Direction</string>
+    <string name="live_at_market">Market</string>
+    <string name="live_market_note">fills at current price</string>
+    <string name="live_key_levels">Key levels</string>
+    <string name="live_reasoning">Why</string>
+    <string name="live_invalidation">What would invalidate this</string>
+    <string name="live_snapshot_cd">The chart at the moment of the scan</string>
+    <string name="live_snapshot_plain">The chart at the moment of the scan. Levels are in the plan above. Tap to zoom.</string>
+    <string name="live_snapshot_annotated">Levels drawn on the chart as it was at scan time. Tap to zoom.</string>
+    <string name="live_snapshot_annotated_offscreen">Levels drawn on the chart as it was at scan time. Arrows mark levels outside the visible range. Tap to zoom.</string>
+    <string name="live_rescan">Rescan</string>
+    <string name="live_share">Share</string>
+    <string name="live_execute">Execute trade</string>
+    <string name="live_disclaimer">A second opinion, not a crystal ball. This analysis is educational and is not financial advice — you place the trade, you carry the risk. Never risk money you cannot afford to lose.</string>
+
+    <!-- Execution sheet -->
+    <string name="live_execute_title">Execute this trade</string>
+    <string name="live_lot_size">Lot size</string>
+    <string name="live_trade_count">Number of trades</string>
+    <string name="live_symbol_note">from %1$s</string>
+    <string name="live_tp2_note">TP2 %1$s noted in the order comment</string>
+    <string name="live_total_exposure">Total exposure: %1$s lots across %2$d trade(s)</string>
+    <string name="live_send_orders">Send %1$d order%2$s</string>
+    <string name="live_trade_progress">Trade %1$d of %2$d…</string>
+    <string name="live_mode_webview">Orders go through the WebView terminal. It will open for each trade.</string>
+    <string name="live_mode_api">Orders go straight to your broker through your API connection.</string>
+    <string name="live_execute_sent">%1$d order(s) sent</string>
+    <string name="live_execute_partial">Only %1$d of %2$d orders were sent</string>
+    <string name="live_execute_failed">The trade could not be sent. Check your broker connection.</string>
+
+    <!-- History -->
+    <string name="live_history_title">Analysis history</string>
+    <string name="live_history_retention">Analyses are kept for 30 days, then removed automatically.</string>
+    <string name="live_history_count">%1$d saved</string>
+    <string name="live_history_empty_title">No analyses yet</string>
+    <string name="live_history_empty_body">Scan a live chart and it will be saved here for 30 days, with the chart exactly as it looked.</string>
+    <string name="live_history_empty_cta">Run your first scan</string>
+
+    <!-- ══════════════════════════════════════════════════════════════════ -->
+    <!-- AI-ALGO BOT                                                        -->
+    <!-- ══════════════════════════════════════════════════════════════════ -->
+
+    <string name="bot_title">AI-Algo Bot</string>
+    <string name="bot_header_eyebrow">AUTOMATED EXECUTION</string>
+    <string name="bot_back">Back</string>
+    <string name="bot_placeholder_dash">—</string>
+
+    <string name="bot_tab_dashboard">Dashboard</string>
+    <string name="bot_tab_setup">Setup</string>
+    <string name="bot_tab_history">History</string>
+
+    <!-- Credits -->
+    <string name="bot_credits_pill">%1$d tokens</string>
+    <string name="bot_credits_pill_placeholder">— tokens</string>
+    <string name="bot_credit_balance">%1$d tokens left</string>
+    <string name="bot_credit_balance_placeholder">— tokens</string>
+    <string name="bot_buy_credits">Buy tokens</string>
+    <string name="bot_buy_credits_short">Top up</string>
+    <string name="bot_credits_none">No tokens. The bot needs at least one to run a scan.</string>
+    <string name="bot_credits_runway">%1$d tokens — about %2$d days at your scan interval</string>
+    <string name="bot_credits_note">One token is charged per AI scan, and any trade that scan finds is included. A scan that gets no answer — blank chart, busy model, no connection — is refunded.</string>
+
+    <!-- Dashboard -->
+    <string name="bot_state_stopped">Stopped</string>
+    <string name="bot_stopped_detail">The bot is not scanning. Start it to begin.</string>
+    <string name="bot_waiting_first_scan">Waiting for the first scan…</string>
+    <string name="bot_no_session">No run in progress.</string>
+    <string name="bot_session_stats">%1$d scans · %2$d trades sent · started %3$s</string>
+    <string name="bot_strategy_line">%1$s %2$s · %3$s</string>
+    <string name="bot_execution_mode_line">Orders go out via %1$s</string>
+    <string name="bot_today_label">TODAY</string>
+    <string name="bot_daily_usage">%1$d / %2$d trades</string>
+    <string name="bot_daily_usage_placeholder">— / —</string>
+    <string name="bot_last_scan">Last scan %1$s</string>
+    <string name="bot_last_scan_never">No scan yet</string>
+    <string name="bot_next_scan">Next %1$s</string>
+    <string name="bot_next_scan_none">Next scan: not scheduled</string>
+    <string name="bot_recent_activity">RECENT ACTIVITY</string>
+    <string name="bot_empty_title">Nothing yet</string>
+    <string name="bot_empty_body">Every scan is logged here — the trades it takes and the ones it passes on, with the reason.</string>
+
+    <string name="bot_start">Start bot</string>
+    <string name="bot_stop">Stop bot</string>
+    <string name="bot_pause">Pause</string>
+    <string name="bot_resume">Resume</string>
+    <string name="bot_scan_now">Scan now</string>
+    <string name="bot_activate">Activate bot</string>
+    <string name="bot_cancel">Cancel</string>
+
+    <string name="bot_activated">Bot activated. First scan is running now.</string>
+    <string name="bot_stopped">Bot stopped.</string>
+    <string name="bot_paused">Bot paused. Scans are skipped until you resume.</string>
+    <string name="bot_resumed">Bot resumed.</string>
+    <string name="bot_scan_queued">Scan queued.</string>
+    <string name="bot_not_configured">Set the bot up first — pick a pair, timeframe and strategy.</string>
+
+    <string name="bot_activate_confirm_title">Activate the bot?</string>
+    <string name="bot_activate_confirm_body">The bot will place REAL orders on your account without asking again.\n\nMarket: %1$s %2$s\nStrategy: %3$s\nMode: %4$s\nSize: %5$.2f lots per trade\nDaily limit: %6$d trades\nOnly trades at %7$d%% confidence or above\n\nIt keeps running until you stop it or your AI Algo Tokens run out.</string>
+    <string name="bot_activate_confirm_yes">Activate</string>
+    <string name="bot_stop_confirm_title">Stop the bot?</string>
+    <string name="bot_stop_confirm_body">No further scans will run. Any order already sent to your broker stays open — stopping the bot does not close positions.</string>
+
+    <!-- Setup -->
+    <string name="bot_section_market">1 · MARKET</string>
+    <string name="bot_section_strategy">2 · STRATEGY</string>
+    <string name="bot_section_frequency">4 · SCAN FREQUENCY</string>
+    <string name="bot_section_risk">5 · RISK LIMITS</string>
+    <string name="bot_section_credits">6 · AI ALGO TOKENS</string>
+
+    <string name="bot_field_pair">Pair</string>
+    <string name="bot_field_timeframe">Timeframe</string>
+    <string name="bot_field_frequency">Scan every</string>
+    <string name="bot_field_max_trades">Max trades / day</string>
+    <string name="bot_field_lot_size">Lot size</string>
+    <string name="bot_field_confidence">Minimum confidence</string>
+    <string name="bot_hint_max_trades">3</string>
+    <string name="bot_hint_lot_size">0.01</string>
+    <string name="bot_pick_pair">Choose a market</string>
+
+    <string name="bot_strategy_note">Your mentor\'s scanner strategies. The bot reads the chart with the one you pick and no other.</string>
+    <string name="bot_every_minutes">every %1$d min</string>
+    <string name="bot_every_hour">every hour</string>
+    <string name="bot_every_hours">every %1$d hours</string>
+    <string name="bot_frequency_hint">Up to %1$d scans a day. Scans are free — you are only charged for trades.</string>
+    <string name="bot_frequency_note">Android may delay a scan when the phone is idle. Short intervals are a target, not a guarantee.</string>
+    <string name="bot_confidence_value">%1$d%% or higher</string>
+    <string name="bot_confidence_note">Below this, the bot passes and logs why. Lower it and it trades more often on weaker reads.</string>
+
+    <string name="bot_preflight_ready">Ready — orders will go out via %1$s</string>
+    <string name="bot_preflight_no_mt_login">No MetaTrader login saved. Tap to add one.</string>
+    <string name="bot_preflight_no_api_connection">No broker API connection saved. Tap to set one up.</string>
+    <string name="bot_preflight_no_credits">No AI Algo Tokens. Tap to top up.</string>
+    <string name="bot_battery_warning">⚠ Battery optimisation is on for this app, so background scans may be delayed for hours. Tap to exempt MentorApp.</string>
+
+    <string name="bot_disclaimer">The AI-Algo Bot places real orders on your real account while you are not watching. It is not financial advice and it will take losing trades. Start on a demo account, use the smallest lot size, and never risk money you cannot afford to lose.</string>
+
+    <!-- History -->
+    <string name="bot_history_summary">%1$d sent · %2$d failed · %3$d passed</string>
+    <string name="bot_history_subtitle">%1$d tokens spent on scans. Outcomes and P&amp;L are in the Trade Journal.</string>
+    <string name="bot_history_empty_title">No bot history</string>
+    <string name="bot_history_empty_body">Once the bot runs, every decision it makes shows up here — including the trades it chose not to take.</string>
+
+    <string name="bot_trade_symbol">%1$s %2$s</string>
+    <string name="bot_trade_meta">%1$.2f lots · %2$s · %3$d%% confidence</string>
+    <string name="bot_trade_levels">SL %1$s · TP %2$s · R:R %3$s</string>
+
+    <!-- Credit purchase -->
+    <string name="bot_credits_title">AI Algo Tokens</string>
+    <string name="bot_credits_explainer">One AI Algo Token = one AI scan of your chart, with any trade it finds included. Every scan is a real AI call, so it is charged whether or not it finds a setup. A scan that gets no answer at all is refunded.</string>
+    <string name="bot_pack_credits">%1$d tokens</string>
+    <string name="bot_pack_saving">SAVE %1$d%%</string>
+    <string name="bot_credits_terms">Payments are processed by PayFast in ZAR. Tokens never expire and are tied to this device. All trading carries risk — the bot can and will lose money.</string>
+    <string name="bot_pay_secure">Secure checkout</string>
+    <string name="bot_pay_done">Done</string>
+    <string name="bot_pay_success_title">%1$d tokens added</string>
+    <string name="bot_pay_success_body">%1$d AI Algo Tokens added — that is %1$d bot trades. They never expire.</string>
+    <string name="bot_pay_cancelled">Payment cancelled.</string>
+    <string name="bot_pay_cancel_title">Cancel payment?</string>
+    <string name="bot_pay_cancel_body">You have not been charged yet. Leaving now cancels the checkout.</string>
+    <string name="bot_pay_cancel_yes">Yes, cancel</string>
+    <string name="bot_pay_cancel_continue">Keep paying</string>
+
+    <!-- Notifications -->
+    <string name="bot_channel_status">Bot status</string>
+    <string name="bot_channel_status_desc">The quiet ongoing notice showing the bot is armed and what it last did.</string>
+    <string name="bot_channel_trades">Bot trades</string>
+    <string name="bot_channel_trades_desc">A trade the bot placed, or could not place.</string>
+    <string name="bot_channel_alerts">Bot alerts</string>
+    <string name="bot_channel_alerts_desc">The bot stopped itself — out of tokens, daily limit, or a problem it cannot retry past.</string>
+
+    <string name="bot_notif_status_title">AI-Algo Bot · %1$s %2$s</string>
+    <string name="bot_notif_trade_title">%1$s %2$s sent</string>
+    <string name="bot_notif_trade_body">%1$.2f lots at %2$d%% confidence</string>
+    <string name="bot_notif_trade_levels">SL %1$s · TP %2$s</string>
+    <string name="bot_notif_credits_left">%1$d tokens left</string>
+    <string name="bot_notif_failed_title">%1$s %2$s could not be sent</string>
+    <string name="bot_notif_failed_body">%1$s\n\nNo token was charged for the order — the scan that found it was.</string>
+    <string name="bot_notif_stopped_title">AI-Algo Bot stopped</string>
+    <string name="bot_notif_no_credits_title">Bot stopped — out of tokens</string>
+    <string name="bot_notif_no_credits_body">The bot used its last AI Algo Token and has stopped. Top up to start it again.</string>
+    <string name="bot_notif_cap_title">Daily trade limit reached</string>
+    <string name="bot_notif_cap_body">The bot has sent its %1$d trades for today. It resumes at midnight.</string>
+    <string name="bot_stopped_failures">Stopped after %1$d failed scans in a row: %2$s</string>
+
+    <!-- Home card -->
+    <string name="bot_card_title">AI-Algo Bot</string>
+    <string name="bot_card_body">Pick a pair and a strategy — it scans and trades on its own</string>
+    <string name="bot_card_tag">✦ Uses your scan balance · one scan per check</string>
+
+    <!-- AI-Algo Bot — on-device scanning & diagnostics -->
+    <string name="bot_ok">OK</string>
+    <string name="bot_grant">Grant</string>
+    <string name="bot_preflight_no_overlay">"Draw over other apps" is off — the bot cannot render a chart to scan. Tap to turn it on.</string>
+    <string name="bot_overlay_open_failed">Could not open the overlay permission screen. Grant it from Settings → Apps → MentorApp.</string>
+
+    <string name="bot_test_scan">Run a test scan</string>
+    <string name="bot_test_scan_running">Scanning…</string>
+    <string name="bot_test_scan_ok">Test scan worked</string>
+    <string name="bot_test_scan_failed">Test scan failed</string>
+    <string name="bot_test_scan_body">%1$s · %2$s\n\nRead: %3$s at %4$d%% confidence\nSL %5$s · TP %6$s\n\n%7$s\n\n%8$s</string>
+    <string name="bot_test_scan_failed_body">%1$s\n\nNothing was traded and no token was used.</string>
+    <string name="bot_test_scan_no_tokens">A test scan is a real AI scan, so it costs one token. You have none left.</string>
+    <string name="bot_test_would_trade">→ The bot WOULD place this trade.</string>
+    <string name="bot_test_would_pass_confidence">→ The bot would pass — below your %1$d%% floor.</string>
+    <string name="bot_test_no_setup">→ No setup right now. The bot would pass and log why.</string>
+
+    <!-- Aggression / trading mode -->
+    <string name="bot_section_aggression">3 · HOW OFTEN IT TRADES</string>
+    <string name="bot_aggression_warning">⚠ Aggressive takes more trades AND more losing trades — it lowers the bar for what counts as a setup, it does not find better ones. Use the smallest lot size and a demo account first.</string>
+    <string name="bot_frequency_hint_floor">Up to %1$d scans a day — the floor for %2$s charts. Scanning faster than every %3$d min just re-reads the same candle and wastes AI calls.</string>
+
+    <string name="bot_mode_line">%1$s mode · orders via %2$s</string>
+
+    <!-- Home-screen live bot panel -->
+    <string name="bot_panel_title">AI-ALGO BOT · LIVE</string>
+    <string name="bot_panel_today">TODAY</string>
+    <string name="bot_panel_scans">SCANS</string>
+    <string name="bot_panel_next">NEXT</string>
+    <string name="bot_panel_open">Open bot</string>
+    <string name="bot_panel_stop">Stop</string>
+    <string name="bot_panel_paused">AI-ALGO BOT · PAUSED</string>
+    <string name="bot_panel_pair">%1$s · %2$s</string>
+    <string name="bot_panel_tokens">%1$d ◈</string>
+    <string name="bot_panel_trades_value">%1$d/%2$d</string>
+    <string name="bot_panel_waiting">Waiting for the first scan…</string>
+    <string name="bot_panel_next_none">—</string>
+
+    <string name="bot_panel_next_due">due</string>
+    <string name="bot_panel_next_minutes">%1$d min</string>
+    <string name="bot_panel_next_hours">%1$d h</string>
+
+    <!-- Profile · AI look -->
+    <string name="style_section_title">APP SKINS</string>
+    <string name="style_section_blurb">One tap re-skins the whole app — colour, buttons, cards and menu bar together. Nothing changes how the app works.</string>
+    <string name="style_reset">RESET</string>
+    <string name="style_row_buttons">BUTTONS</string>
+    <string name="style_row_cards">CARDS</string>
+    <string name="style_row_menu">MENU BAR</string>
+    <string name="style_row_density">SPACING</string>
+    <string name="style_swatch_sample">Aa</string>
+    <string name="style_applied">%1$s applied</string>
+    <string name="style_reset_done">Back to the original look</string>
+
+    <string name="style_finetune_title">FINE-TUNE</string>
+    <string name="style_finetune_blurb">Adjust any single part. Changing one makes your look Custom.</string>
+    <string name="skin_applied">%1$s skin applied</string>
+
+    <!-- Mentor branding / skin codes -->
+    <string name="mentor_skin_applied">%1$s look applied for your licence</string>
+    <string name="skin_code_title">Share this look</string>
+    <string name="skin_code_body">Anyone who enters this code gets the exact look you are using now.</string>
+    <string name="skin_code_copy">Copy code</string>
+    <string name="skin_code_enter">Enter a code</string>
+    <string name="skin_code_hint">ITB-XXXXX</string>
+    <string name="skin_code_copied">Code copied</string>
+    <string name="skin_code_bad">That code is not valid</string>
+    <string name="skin_code_ok">Look applied from code</string>
+    <string name="skin_code_row">SHARE CODE</string>
+    <string name="mentor_branding_label">Use my licence\'s branding</string>
+    <string name="mentor_branding_blurb">Let the EA you activate choose the app\'s look</string>
+
+    <!-- Home performance tiles -->
+    <string name="home_stats_title">TRADES TAKEN</string>
+    <string name="home_stats_open">Open journal ›</string>
+
+    <!-- Home hero -->
+    <string name="hero_live">● LIVE</string>
+
+    <string name="style_row_type">LETTERING</string>
+    <string name="style_row_motion">MOTION</string>
+    <string name="mentor_branding_on">ON</string>
+    <string name="mentor_branding_off">OFF</string>
+    <string name="skin_preview_title">%1$s</string>
+    <string name="skin_preview_apply">Use this skin</string>
+    <string name="skin_preview_close">Not now</string>
+    <string name="skin_first_run_title">Pick your look</string>
+    <string name="skin_first_run_body">Your app, your way. You can change this any time in Profile.</string>
+
+    <string name="home_stat_trades_unit">total</string>
+    <string name="home_stat_breakdown_bot">Bot %1$d</string>
+    <string name="home_stat_breakdown_signal">Signals %1$d</string>
+    <string name="home_stat_breakdown_manual">Manual %1$d</string>
+
+    <!-- AI scan redemption codes -->
+    <string name="scan_code_or">OR</string>
+    <string name="scan_code_title">HAVE A SCAN CODE?</string>
+    <string name="scan_code_blurb">Enter a code from your mentor to add scans to your balance.</string>
+    <string name="scan_code_hint">SCAN-XXXXX-XXXXX-XXXXX</string>
+    <string name="scan_code_redeem">REDEEM</string>
+    <string name="scan_code_checking">CHECKING…</string>
+    <string name="scan_code_success">✅ %1$d scans added. You now have %2$d code scans.</string>
+    <string name="scan_code_already_used">You have already redeemed that code on this device.</string>
+    <string name="scan_code_empty">Enter the code from your mentor.</string>
+
+    <string name="scan_code_success_balance">✅ %1$d scans added. Balance: %2$d.</string>
+
+    <string name="scan_code_sign_in_required">Sign in to your account first — scan codes are credited to your account, not to this phone.</string>
+    <string name="scan_code_sign_in_action">SIGN IN</string>
+
+    <!-- Signal row -->
+    <string name="signal_entry">ENTRY</string>
+    <string name="signal_tp">TAKE PROFIT</string>
+    <string name="signal_sl">STOP LOSS</string>
+
+    <string name="signals_clear">CLEAR</string>
+
+</resources>

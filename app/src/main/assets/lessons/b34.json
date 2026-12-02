@@ -1,0 +1,37 @@
+{
+  "id": "b34", "title": "Fair Value Gaps (FVG)", "moduleNumber": 6, "reward": 200,
+  "cards": [
+    {
+      "id": "b34_c1", "kicker": "BONUS · LESSON 34",
+      "heading": "The gap price wants to fill",
+      "keyPoints": [
+        { "icon": "🕳️", "text": "A fair value gap is an imbalance left by a fast move — a gap between candles." },
+        { "icon": "⚖️", "text": "It forms when one candle is so strong the wicks don't overlap." },
+        { "icon": "🔙", "text": "Price often comes back to 'fill' the gap before continuing." }
+      ]
+    },
+    {
+      "id": "b34_c2", "heading": "Spotting and filling an FVG",
+      "chart": { "symbol": "XAU/USD", "timeframe": "15M",
+        "candles": [
+          {"o":50,"h":55,"l":48,"c":53},{"o":53,"h":58,"l":51,"c":56},{"o":56,"h":63,"l":54,"c":61},
+          {"o":61,"h":75,"l":60,"c":73},{"o":73,"h":78,"l":68,"c":76},{"o":76,"h":80,"l":74,"c":78},
+          {"o":78,"h":81,"l":72,"c":74},{"o":74,"h":76,"l":66,"c":68},{"o":68,"h":72,"l":65,"c":70},
+          {"o":70,"h":77,"l":68,"c":75},{"o":75,"h":80,"l":73,"c":78},{"o":78,"h":82,"l":76,"c":80}
+        ],
+        "annotations": [ { "type": "ZONE", "priceTop": 68, "priceBottom": 63, "color": "#2563EB", "animate": false } ] },
+      "keyPoints": [
+        { "icon": "🟦", "text": "The blue band is the gap left by that big surge candle." },
+        { "icon": "↩️", "text": "Price pulled back into the gap…" },
+        { "icon": "🚀", "text": "…then continued higher. The gap acted as a springboard." }
+      ],
+      "tip": "FVGs work best when they line up with an order block or a key level — confluence beats any single tool."
+    },
+    {
+      "id": "b34_c3", "heading": "Quick check",
+      "prompt": "A fair value gap is created by…",
+      "interaction": { "type": "QUIZ", "choices": ["A slow, quiet market", "A fast, strong move leaving an imbalance", "The weekend"] },
+      "reveal": { "correct": "A fast, strong move leaving an imbalance", "explanation": "A powerful candle moves so fast it leaves a gap between surrounding candles' ranges — an imbalance price often returns to fill." }
+    }
+  ]
+}

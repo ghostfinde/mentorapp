@@ -1,0 +1,31 @@
+{
+  "id": "b38", "title": "US30 Trading", "moduleNumber": 6, "reward": 200,
+  "cards": [
+    {
+      "id": "b38_c1", "kicker": "BONUS · LESSON 38",
+      "heading": "Trading the Dow (US30)",
+      "infographic": { "type": "COMPARISON", "a": "US30 index", "b": "A forex pair",
+        "labels": ["30 big US companies|Two currencies", "Moves in points|Moves in pips", "Strong trends|Varies"] },
+      "keyPoints": [
+        { "icon": "🏙️", "text": "US30 tracks 30 large US companies (the Dow Jones)." },
+        { "icon": "📈", "text": "It tends to trend strongly, especially during the New York session." },
+        { "icon": "🔢", "text": "It's measured in points, and moves can be large — size carefully." }
+      ]
+    },
+    {
+      "id": "b38_c2", "heading": "What drives it",
+      "keyPoints": [
+        { "icon": "💼", "text": "US economic data, earnings and overall risk sentiment move it." },
+        { "icon": "🌙", "text": "It can gap between sessions — be mindful of holding overnight." },
+        { "icon": "🛡️", "text": "Like gold, treat its bigger range with smaller, well-sized positions." }
+      ],
+      "tip": "Indices like US30 trend beautifully but punish oversized trades. Risk management rules still apply."
+    },
+    {
+      "id": "b38_c3", "heading": "Quick check",
+      "prompt": "US30 is an index made up of…",
+      "interaction": { "type": "QUIZ", "choices": ["30 large US companies", "30 currency pairs", "30 commodities"] },
+      "reveal": { "correct": "30 large US companies", "explanation": "US30 tracks the Dow Jones — 30 major US companies — so it reflects US stock-market sentiment, not a currency pair." }
+    }
+  ]
+}

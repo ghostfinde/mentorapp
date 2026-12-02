@@ -1,0 +1,65 @@
+{
+  "id": "m1s3",
+  "title": "What Is a Pip?",
+  "moduleNumber": 1,
+  "reward": 100,
+  "cards": [
+    {
+      "id": "m1s3_c1",
+      "kicker": "MODULE 1 · LESSON 3",
+      "heading": "What is a pip?",
+      "infographic": {
+        "type": "PIP_RULER",
+        "values": [1.1050, 1.1054],
+        "c": "4 pips"
+      },
+      "keyPoints": [
+        { "icon": "📏", "text": "A pip is the smallest standard price move on most pairs." },
+        { "icon": "4️⃣", "text": "It's the 4th decimal place — 1.1050 → 1.1054 is a 4-pip move." },
+        { "icon": "💰", "text": "Pips are how traders measure profit and loss." }
+      ],
+      "tip": "For pairs with JPY (like USD/JPY), a pip is the 2nd decimal place instead of the 4th."
+    },
+    {
+      "id": "m1s3_c2",
+      "heading": "What's a pipette?",
+      "infographic": {
+        "type": "PIP_RULER",
+        "values": [1.10500, 1.10505],
+        "c": "5 pipettes = 0.5 pip"
+      },
+      "keyPoints": [
+        { "icon": "🔬", "text": "A pipette is one-tenth of a pip — the 5th decimal place." },
+        { "icon": "🔢", "text": "Brokers show it as the small last digit, e.g. 1.10505." },
+        { "icon": "🎯", "text": "It lets prices move in finer steps than whole pips." }
+      ]
+    },
+    {
+      "id": "m1s3_c3",
+      "heading": "Pips measure your result",
+      "infographic": {
+        "type": "BAR_FILL",
+        "a": "Trade gained",
+        "values": [60]
+      },
+      "keyPoints": [
+        { "icon": "🟢", "text": "You buy EUR/USD at 1.1000 and it rises to 1.1060." },
+        { "icon": "➕", "text": "That's a 60-pip gain — the distance the price travelled in your favour." },
+        { "icon": "📊", "text": "How much money 60 pips is worth depends on your lot size (next lesson)." }
+      ]
+    },
+    {
+      "id": "m1s3_c4",
+      "heading": "Quick check",
+      "prompt": "Price moves from 1.2000 to 1.2025. How many pips is that?",
+      "interaction": {
+        "type": "QUIZ",
+        "choices": ["2.5 pips", "25 pips", "250 pips"]
+      },
+      "reveal": {
+        "correct": "25 pips",
+        "explanation": "Count the 4th decimal place: 1.2000 → 1.2025 moved 25 steps in that digit, so it's 25 pips."
+      }
+    }
+  ]
+}

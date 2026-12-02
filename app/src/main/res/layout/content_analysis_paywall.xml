@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Paywall, shared by both orientations via <include>.
+
+  Sells the whole subscription rather than this one feature. Someone who pays
+  to unlock Pair Analysis also gets every subscription licence and the rest of
+  the premium set, and saying so makes the price look smaller than framing it
+  as the cost of a single screen.
+-->
+<androidx.core.widget.NestedScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/analysis_paywall"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#F5F5F5"
+    android:visibility="gone"
+    android:clipToPadding="false"
+    android:paddingStart="20dp"
+    android:paddingEnd="20dp"
+    android:paddingTop="24dp"
+    android:paddingBottom="28dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="4dp"
+            app:cardBackgroundColor="#FFFFFF">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="22dp">
+
+                <LinearLayout
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    android:gravity="center"
+                    android:background="@drawable/bg_analysis_icon">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="🔒"
+                        android:textSize="26sp" />
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:text="Unlock Pair Analysis"
+                    android:textSize="21sp"
+                    android:textStyle="bold"
+                    android:textColor="#10193D" />
+
+                <TextView
+                    android:id="@+id/analysis_paywall_message"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:textSize="14sp"
+                    android:lineSpacingMultiplier="1.45"
+                    android:textColor="#5A6478"
+                    android:text="Pair Analysis is part of the app subscription. One subscription unlocks it along with every other premium feature." />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginTop="20dp"
+                    android:background="#E4E7F0" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="18dp"
+                    android:layout_marginBottom="12dp"
+                    android:text="WHAT YOU GET"
+                    android:textSize="11sp"
+                    android:textStyle="bold"
+                    android:letterSpacing="0.08"
+                    android:textColor="#6B7488" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingTop="5dp"
+                    android:paddingBottom="5dp"
+                    android:textSize="14sp"
+                    android:lineSpacingMultiplier="1.35"
+                    android:textColor="#10193D"
+                    android:text="✓  Price action read on any pair — structure, support and resistance, trendlines, gaps and patterns drawn on the chart" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingTop="5dp"
+                    android:paddingBottom="5dp"
+                    android:textSize="14sp"
+                    android:lineSpacingMultiplier="1.35"
+                    android:textColor="#10193D"
+                    android:text="✓  Possible take profit, stop loss and risk-to-reward, read off real market structure" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingTop="5dp"
+                    android:paddingBottom="5dp"
+                    android:textSize="14sp"
+                    android:lineSpacingMultiplier="1.35"
+                    android:textColor="#10193D"
+                    android:text="✓  MACD, RSI and Parabolic SAR signals, plus MACD divergence" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingTop="5dp"
+                    android:paddingBottom="5dp"
+                    android:textSize="14sp"
+                    android:lineSpacingMultiplier="1.35"
+                    android:textColor="#10193D"
+                    android:text="✓  Forex, gold and synthetic indices on every timeframe" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingTop="5dp"
+                    android:paddingBottom="5dp"
+                    android:textSize="14sp"
+                    android:lineSpacingMultiplier="1.35"
+                    android:textColor="#10193D"
+                    android:text="✓  Every subscription licence and the rest of the premium features" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/analysis_paywall_button"
+                    android:layout_width="match_parent"
+                    android:layout_height="54dp"
+                    android:layout_marginTop="22dp"
+                    android:text="Get app subscription"
+                    android:textSize="15sp"
+                    android:textStyle="bold"
+                    android:letterSpacing="0.03"
+                    android:textColor="#FFFFFF"
+                    app:backgroundTint="#3D5AFE"
+                    app:cornerRadius="12dp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:gravity="center"
+                    android:textSize="11sp"
+                    android:lineSpacingMultiplier="1.35"
+                    android:textColor="#6B7488"
+                    android:text="Already subscribed? Pull down to refresh after payment confirms." />
+
+            </LinearLayout>
+
+        </com.google.android.material.card.MaterialCardView>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:textSize="11sp"
+            android:lineSpacingMultiplier="1.35"
+            android:textColor="#6B7488"
+            android:text="@string/analysis_disclaimer" />
+
+    </LinearLayout>
+
+</androidx.core.widget.NestedScrollView>

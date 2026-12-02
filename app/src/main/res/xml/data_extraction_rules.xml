@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  API 31+ equivalent of backup_rules.xml.
+
+  cloud-backup and device-transfer are listed separately on purpose: moving to a
+  new phone directly (device-transfer) should carry the user's real state, but a
+  cloud restore must not be able to rewind a paid counter.
+-->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="sharedpref" path="ai_prefs.xml" />
+        <exclude domain="database" path="ai_scans.db" />
+    </cloud-backup>
+
+    <device-transfer>
+        <!-- A direct phone-to-phone transfer is not a rewind, so the counter
+             travels with the user as they would expect. -->
+    </device-transfer>
+</data-extraction-rules>

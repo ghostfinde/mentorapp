@@ -1,0 +1,1133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/profileRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#000000"
+    android:fitsSystemWindows="true">
+
+    <!-- Top Bar -->
+    <LinearLayout
+        android:id="@+id/topBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:padding="10dp"
+        android:gravity="center_vertical"
+        android:background="#1A1A1A"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <ImageView
+            android:id="@+id/btnBack"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:src="@android:drawable/ic_menu_revert"
+            app:tint="#FFFFFF"
+            android:clickable="true"
+            android:focusable="true"
+            android:background="?android:attr/selectableItemBackground"
+            android:contentDescription="Back" />
+
+        <TextView
+            android:id="@+id/tvTopBarTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Profile Settings"
+            android:textColor="#FFFFFF"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:layout_marginStart="10dp" />
+    </LinearLayout>
+
+    <!-- Scrollable Content -->
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        app:layout_constraintTop_toBottomOf="@id/topBar"
+        app:layout_constraintBottom_toTopOf="@id/bottom_navigation">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="12dp">
+
+            <!-- Profile Avatar -->
+            <androidx.cardview.widget.CardView
+                android:id="@+id/avatarCard"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                app:cardCornerRadius="33dp"
+                app:cardElevation="4dp"
+                app:cardBackgroundColor="#00E5FF">
+
+                <ImageView
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
+                    android:layout_gravity="center"
+                    android:src="@drawable/itradelogot"
+            android:tag="brand_logo" 
+            android:importantForAccessibility="no"/>
+            </androidx.cardview.widget.CardView>
+
+            <TextView
+                android:id="@+id/tvSubtitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Set Theme and Manage Keys"
+                android:textColor="#FFFFFF"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="10dp" />
+
+            <!-- Manage Licenses Button -->
+            <androidx.cardview.widget.CardView
+                android:id="@+id/btnManageLicenses"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:layout_marginTop="16dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="?android:attr/selectableItemBackground"
+                app:cardCornerRadius="22dp"
+                app:cardElevation="4dp"
+                app:cardBackgroundColor="#1A1A1A">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:orientation="horizontal"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp">
+
+                    <ImageView
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:src="@android:drawable/ic_lock_lock"
+                        app:tint="#00E5FF"
+                        android:layout_marginEnd="8dp" 
+            android:importantForAccessibility="no"/>
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Manage Licenses"
+                        android:textColor="#FFFFFF"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+
+                    <ImageView
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:src="@android:drawable/ic_menu_edit"
+                        app:tint="#888888" 
+            android:importantForAccessibility="no"/>
+                </LinearLayout>
+            </androidx.cardview.widget.CardView>
+
+            <!-- Trading UI Settings Section -->
+            <TextView
+                android:id="@+id/tvTradingLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="TRADING SETTINGS"
+                android:textColor="#888888"
+                android:textSize="10sp"
+                android:letterSpacing="0.1"
+                android:layout_marginTop="20dp"
+                android:layout_marginBottom="8dp" />
+
+            <!-- Show Trading UI Toggle -->
+            <androidx.cardview.widget.CardView
+                android:id="@+id/tradingUICard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="6dp"
+                app:cardCornerRadius="10dp"
+                app:cardElevation="2dp"
+                app:cardBackgroundColor="#1A1A1A">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="12dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical">
+
+                        <ImageView
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:src="@android:drawable/ic_menu_view"
+                            app:tint="#00E5FF"
+                            android:layout_marginEnd="10dp" 
+            android:importantForAccessibility="no"/>
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Show Trading UI"
+                                android:textColor="#FFFFFF"
+                                android:textSize="14sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Display trading window during execution"
+                                android:textColor="#888888"
+                                android:textSize="11sp"
+                                android:layout_marginTop="2dp" />
+                        </LinearLayout>
+
+                        <Switch
+                            android:id="@+id/switchTradingUI"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:checked="false" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="When OFF: Trades run silently in background with logs"
+                        android:textColor="#FFB300"
+                        android:textSize="10sp"
+                        android:layout_marginTop="6dp"
+                        android:background="#33FFB300"
+                        android:padding="6dp"
+                        android:layout_marginStart="30dp" />
+                </LinearLayout>
+            </androidx.cardview.widget.CardView>
+
+            <!-- Theme Customization Section -->
+            <TextView
+                android:id="@+id/tvThemeLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="THEME COLOR"
+                android:textColor="#888888"
+                android:textSize="10sp"
+                android:letterSpacing="0.1"
+                android:layout_marginTop="16dp"
+                android:layout_marginBottom="8dp" />
+
+            <!-- Color Picker Grid -->
+            <GridLayout
+                android:id="@+id/legacyColorGrid"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:columnCount="5"
+                android:rowCount="4"
+                android:alignmentMode="alignMargins">
+
+                <!-- Red -->
+                <androidx.cardview.widget.CardView
+                    android:id="@+id/colorRed"
+                    android:layout_width="0dp"
+                    android:layout_height="55dp"
+                    android:layout_columnWeight="1"
+                    android:layout_margin="4dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?android:attr/selectableItemBackground"
+                    app:cardCornerRadius="8dp"
+                    app:cardElevation="2dp"
+                    app:cardBackgroundColor="#FF5252">
+                    <ImageView
+                        android:id="@+id/checkRed"
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:layout_gravity="center"
+                        android:src="@android:drawable/checkbox_on_background"
+                        app:tint="#FFFFFF"
+                        android:visibility="visible" 
+            android:importantForAccessibility="no"/>
+                </androidx.cardview.widget.CardView>
+
+                <!-- Blue -->
+                <androidx.cardview.widget.CardView
+                    android:id="@+id/colorBlue"
+                    android:layout_width="0dp"
+                    android:layout_height="55dp"
+                    android:layout_columnWeight="1"
+                    android:layout_margin="4dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?android:attr/selectableItemBackground"
+                    app:cardCornerRadius="8dp"
+                    app:cardElevation="2dp"
+                    app:cardBackgroundColor="#448AFF">
+                    <ImageView
+                        android:id="@+id/checkBlue"
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:layout_gravity="center"
+                        android:src="@android:drawable/checkbox_on_background"
+                        app:tint="#FFFFFF"
+                        android:visibility="gone" 
+            android:importantForAccessibility="no"/>
+                </androidx.cardview.widget.CardView>
+
+                <!-- Cyan -->
+                <androidx.cardview.widget.CardView
+                    android:id="@+id/colorCyan"
+                    android:layout_width="0dp"
+                    android:layout_height="55dp"
+                    android:layout_columnWeight="1"
+                    android:layout_margin="4dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?android:attr/selectableItemBackground"
+                    app:cardCornerRadius="8dp"
+                    app:cardElevation="2dp"
+                    app:cardBackgroundColor="#00E5FF">
+                    <ImageView
+                        android:id="@+id/checkCyan"
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:layout_gravity="center"
+                        android:src="@android:drawable/checkbox_on_background"
+                        app:tint="#FFFFFF"
+                        android:visibility="gone" 
+            android:importantForAccessibility="no"/>
+                </androidx.cardview.widget.CardView>
+
+                <!-- Green -->
+                <androidx.cardview.widget.CardView
+                    android:id="@+id/colorGreen"
+                    android:layout_width="0dp"
+                    android:layout_height="55dp"
+                    android:layout_columnWeight="1"
+                    android:layout_margin="4dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?android:attr/selectableItemBackground"
+                    app:cardCornerRadius="8dp"
+                    app:cardElevation="2dp"
+                    app:cardBackgroundColor="#69F0AE">
+                    <ImageView
+                        android:id="@+id/checkGreen"
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:layout_gravity="center"
+                        android:src="@android:drawable/checkbox_on_background"
+                        app:tint="#FFFFFF"
+                        android:visibility="gone" 
+            android:importantForAccessibility="no"/>
+                </androidx.cardview.widget.CardView>
+
+                <!-- Purple -->
+                <androidx.cardview.widget.CardView
+                    android:id="@+id/colorPurple"
+                    android:layout_width="0dp"
+                    android:layout_height="55dp"
+                    android:layout_columnWeight="1"
+                    android:layout_margin="4dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?android:attr/selectableItemBackground"
+                    app:cardCornerRadius="8dp"
+                    app:cardElevation="2dp"
+                    app:cardBackgroundColor="#B388FF">
+                    <ImageView
+                        android:id="@+id/checkPurple"
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:layout_gravity="center"
+                        android:src="@android:drawable/checkbox_on_background"
+                        app:tint="#FFFFFF"
+                        android:visibility="gone" 
+            android:importantForAccessibility="no"/>
+                </androidx.cardview.widget.CardView>
+
+                <!-- Orange -->
+                <androidx.cardview.widget.CardView
+                    android:id="@+id/colorOrange"
+                    android:layout_width="0dp"
+                    android:layout_height="55dp"
+                    android:layout_columnWeight="1"
+                    android:layout_margin="4dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?android:attr/selectableItemBackground"
+                    app:cardCornerRadius="8dp"
+                    app:cardElevation="2dp"
+                    app:cardBackgroundColor="#FF6E40">
+                    <ImageView
+                        android:id="@+id/checkOrange"
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:layout_gravity="center"
+                        android:src="@android:drawable/checkbox_on_background"
+                        app:tint="#FFFFFF"
+                        android:visibility="gone" 
+            android:importantForAccessibility="no"/>
+                </androidx.cardview.widget.CardView>
+
+                <!-- Pink -->
+                <androidx.cardview.widget.CardView
+                    android:id="@+id/colorPink"
+                    android:layout_width="0dp"
+                    android:layout_height="55dp"
+                    android:layout_columnWeight="1"
+                    android:layout_margin="4dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?android:attr/selectableItemBackground"
+                    app:cardCornerRadius="8dp"
+                    app:cardElevation="2dp"
+                    app:cardBackgroundColor="#FF4081">
+                    <ImageView
+                        android:id="@+id/checkPink"
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:layout_gravity="center"
+                        android:src="@android:drawable/checkbox_on_background"
+                        app:tint="#FFFFFF"
+                        android:visibility="gone" 
+            android:importantForAccessibility="no"/>
+                </androidx.cardview.widget.CardView>
+
+                <!-- Yellow -->
+                <androidx.cardview.widget.CardView
+                    android:id="@+id/colorYellow"
+                    android:layout_width="0dp"
+                    android:layout_height="55dp"
+                    android:layout_columnWeight="1"
+                    android:layout_margin="4dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?android:attr/selectableItemBackground"
+                    app:cardCornerRadius="8dp"
+                    app:cardElevation="2dp"
+                    app:cardBackgroundColor="#FFD740">
+                    <ImageView
+                        android:id="@+id/checkYellow"
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:layout_gravity="center"
+                        android:src="@android:drawable/checkbox_on_background"
+                        app:tint="#FFFFFF"
+                        android:visibility="gone" 
+            android:importantForAccessibility="no"/>
+                </androidx.cardview.widget.CardView>
+
+                <!-- Lime -->
+                <androidx.cardview.widget.CardView
+                    android:id="@+id/colorLime"
+                    android:layout_width="0dp"
+                    android:layout_height="55dp"
+                    android:layout_columnWeight="1"
+                    android:layout_margin="4dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?android:attr/selectableItemBackground"
+                    app:cardCornerRadius="8dp"
+                    app:cardElevation="2dp"
+                    app:cardBackgroundColor="#C6FF00">
+                    <ImageView
+                        android:id="@+id/checkLime"
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:layout_gravity="center"
+                        android:src="@android:drawable/checkbox_on_background"
+                        app:tint="#000000"
+                        android:visibility="gone" 
+            android:importantForAccessibility="no"/>
+                </androidx.cardview.widget.CardView>
+
+                <!-- Deep Red -->
+                <androidx.cardview.widget.CardView
+                    android:id="@+id/colorDeepRed"
+                    android:layout_width="0dp"
+                    android:layout_height="55dp"
+                    android:layout_columnWeight="1"
+                    android:layout_margin="4dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?android:attr/selectableItemBackground"
+                    app:cardCornerRadius="8dp"
+                    app:cardElevation="2dp"
+                    app:cardBackgroundColor="#D32F2F">
+                    <ImageView
+                        android:id="@+id/checkDeepRed"
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:layout_gravity="center"
+                        android:src="@android:drawable/checkbox_on_background"
+                        app:tint="#FFFFFF"
+                        android:visibility="gone" 
+            android:importantForAccessibility="no"/>
+                </androidx.cardview.widget.CardView>
+
+                <!-- Teal (replaces Silver) -->
+                <androidx.cardview.widget.CardView
+                    android:id="@+id/colorTeal"
+                    android:layout_width="0dp"
+                    android:layout_height="55dp"
+                    android:layout_columnWeight="1"
+                    android:layout_margin="4dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?android:attr/selectableItemBackground"
+                    app:cardCornerRadius="8dp"
+                    app:cardElevation="2dp"
+                    app:cardBackgroundColor="#14B8A6">
+                    <ImageView
+                        android:id="@+id/checkTeal"
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:layout_gravity="center"
+                        android:src="@android:drawable/checkbox_on_background"
+                        app:tint="#FFFFFF"
+                        android:visibility="gone" 
+            android:importantForAccessibility="no"/>
+                </androidx.cardview.widget.CardView>
+
+                <!-- Gold -->
+                <androidx.cardview.widget.CardView
+                    android:id="@+id/colorGold"
+                    android:layout_width="0dp"
+                    android:layout_height="55dp"
+                    android:layout_columnWeight="1"
+                    android:layout_margin="4dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?android:attr/selectableItemBackground"
+                    app:cardCornerRadius="8dp"
+                    app:cardElevation="2dp"
+                    app:cardBackgroundColor="#FFB300">
+                    <ImageView
+                        android:id="@+id/checkGold"
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:layout_gravity="center"
+                        android:src="@android:drawable/checkbox_on_background"
+                        app:tint="#000000"
+                        android:visibility="gone" 
+            android:importantForAccessibility="no"/>
+                </androidx.cardview.widget.CardView>
+
+                <!-- Neon Green -->
+                <androidx.cardview.widget.CardView
+                    android:id="@+id/colorNeonGreen"
+                    android:layout_width="0dp"
+                    android:layout_height="55dp"
+                    android:layout_columnWeight="1"
+                    android:layout_margin="4dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?android:attr/selectableItemBackground"
+                    app:cardCornerRadius="8dp"
+                    app:cardElevation="2dp"
+                    app:cardBackgroundColor="#00FF11">
+                    <ImageView
+                        android:id="@+id/checkNeonGreen"
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:layout_gravity="center"
+                        android:src="@android:drawable/checkbox_on_background"
+                        app:tint="#000000"
+                        android:visibility="gone" 
+            android:importantForAccessibility="no"/>
+                </androidx.cardview.widget.CardView>
+
+                <!-- Pure Red -->
+                <androidx.cardview.widget.CardView
+                    android:id="@+id/colorPureRed"
+                    android:layout_width="0dp"
+                    android:layout_height="55dp"
+                    android:layout_columnWeight="1"
+                    android:layout_margin="4dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?android:attr/selectableItemBackground"
+                    app:cardCornerRadius="8dp"
+                    app:cardElevation="2dp"
+                    app:cardBackgroundColor="#FF0000">
+                    <ImageView
+                        android:id="@+id/checkPureRed"
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:layout_gravity="center"
+                        android:src="@android:drawable/checkbox_on_background"
+                        app:tint="#FFFFFF"
+                        android:visibility="gone" 
+            android:importantForAccessibility="no"/>
+                </androidx.cardview.widget.CardView>
+
+                <!-- Pure Blue -->
+                <androidx.cardview.widget.CardView
+                    android:id="@+id/colorPureBlue"
+                    android:layout_width="0dp"
+                    android:layout_height="55dp"
+                    android:layout_columnWeight="1"
+                    android:layout_margin="4dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?android:attr/selectableItemBackground"
+                    app:cardCornerRadius="8dp"
+                    app:cardElevation="2dp"
+                    app:cardBackgroundColor="#0000FF">
+                    <ImageView
+                        android:id="@+id/checkPureBlue"
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:layout_gravity="center"
+                        android:src="@android:drawable/checkbox_on_background"
+                        app:tint="#FFFFFF"
+                        android:visibility="gone" 
+            android:importantForAccessibility="no"/>
+                </androidx.cardview.widget.CardView>
+
+                <!-- Indigo (replaces Black) -->
+                <androidx.cardview.widget.CardView
+                    android:id="@+id/colorIndigo"
+                    android:layout_width="0dp"
+                    android:layout_height="55dp"
+                    android:layout_columnWeight="1"
+                    android:layout_margin="4dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?android:attr/selectableItemBackground"
+                    app:cardCornerRadius="8dp"
+                    app:cardElevation="2dp"
+                    app:cardBackgroundColor="#6366F1">
+                    <ImageView
+                        android:id="@+id/checkIndigo"
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:layout_gravity="center"
+                        android:src="@android:drawable/checkbox_on_background"
+                        app:tint="#FFFFFF"
+                        android:visibility="gone" 
+            android:importantForAccessibility="no"/>
+                </androidx.cardview.widget.CardView>
+
+                <!-- Magenta -->
+                <androidx.cardview.widget.CardView
+                    android:id="@+id/colorMagenta"
+                    android:layout_width="0dp"
+                    android:layout_height="55dp"
+                    android:layout_columnWeight="1"
+                    android:layout_margin="4dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?android:attr/selectableItemBackground"
+                    app:cardCornerRadius="8dp"
+                    app:cardElevation="2dp"
+                    app:cardBackgroundColor="#FF00FF">
+                    <ImageView
+                        android:id="@+id/checkMagenta"
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:layout_gravity="center"
+                        android:src="@android:drawable/checkbox_on_background"
+                        app:tint="#FFFFFF"
+                        android:visibility="gone" 
+            android:importantForAccessibility="no"/>
+                </androidx.cardview.widget.CardView>
+
+                <!-- Coral -->
+                <androidx.cardview.widget.CardView
+                    android:id="@+id/colorCoral"
+                    android:layout_width="0dp"
+                    android:layout_height="55dp"
+                    android:layout_columnWeight="1"
+                    android:layout_margin="4dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?android:attr/selectableItemBackground"
+                    app:cardCornerRadius="8dp"
+                    app:cardElevation="2dp"
+                    app:cardBackgroundColor="#FF7F50">
+                    <ImageView
+                        android:id="@+id/checkCoral"
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:layout_gravity="center"
+                        android:src="@android:drawable/checkbox_on_background"
+                        app:tint="#FFFFFF"
+                        android:visibility="gone" 
+            android:importantForAccessibility="no"/>
+                </androidx.cardview.widget.CardView>
+
+                <!-- Turquoise -->
+                <androidx.cardview.widget.CardView
+                    android:id="@+id/colorTurquoise"
+                    android:layout_width="0dp"
+                    android:layout_height="55dp"
+                    android:layout_columnWeight="1"
+                    android:layout_margin="4dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?android:attr/selectableItemBackground"
+                    app:cardCornerRadius="8dp"
+                    app:cardElevation="2dp"
+                    app:cardBackgroundColor="#40E0D0">
+                    <ImageView
+                        android:id="@+id/checkTurquoise"
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:layout_gravity="center"
+                        android:src="@android:drawable/checkbox_on_background"
+                        app:tint="#000000"
+                        android:visibility="gone" 
+            android:importantForAccessibility="no"/>
+                </androidx.cardview.widget.CardView>
+
+                <!-- Amber (replaces White) -->
+                <androidx.cardview.widget.CardView
+                    android:id="@+id/colorAmber"
+                    android:layout_width="0dp"
+                    android:layout_height="55dp"
+                    android:layout_columnWeight="1"
+                    android:layout_margin="4dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?android:attr/selectableItemBackground"
+                    app:cardCornerRadius="8dp"
+                    app:cardElevation="2dp"
+                    app:cardBackgroundColor="#F59E0B">
+                    <ImageView
+                        android:id="@+id/checkAmber"
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:layout_gravity="center"
+                        android:src="@android:drawable/checkbox_on_background"
+                        app:tint="#FFFFFF"
+                        android:visibility="gone" 
+            android:importantForAccessibility="no"/>
+                </androidx.cardview.widget.CardView>
+            </GridLayout>
+
+            <!-- ══════════════════════════════════════════════════════════
+                 AI LOOK
+
+                 The second theming axis: palette above decides COLOUR, these
+                 rows decide SHAPE. Every row is built in code from its enum, so
+                 adding a style never touches this file — and every swatch is
+                 painted with the drawable the style actually produces under the
+                 live palette, not a static picture of it.
+                 ══════════════════════════════════════════════════════════ -->
+            <LinearLayout
+                android:id="@+id/aiLookSection"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="22dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:letterSpacing="0.1"
+                        android:text="@string/style_section_title"
+                        android:textColor="#888888"
+                        android:textSize="10sp" />
+
+                    <TextView
+                        android:id="@+id/btnResetStyle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="?android:attr/selectableItemBackground"
+                        android:padding="6dp"
+                        android:text="@string/style_reset"
+                        android:textColor="#8A99A8"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="12dp"
+                    android:text="@string/style_section_blurb"
+                    android:textColor="#6E7D8C"
+                    android:textSize="11sp" />
+
+                <!-- ══ SKIN GALLERY ══
+                     The headline. Each tile is a live miniature of the whole app
+                     in that skin — painted in code from the skin's own palette
+                     and style drawables, so it can never drift from the result.
+                     Populated by SkinGalleryBinder; nothing here is per-skin. -->
+                <GridLayout
+                    android:id="@+id/gridAppSkins"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:columnCount="2" />
+
+                <!-- ══ FINE-TUNE ══
+                     The individual axes a skin bundles. Changing one drops the
+                     gallery selection to nothing, which is honest: the look is
+                     no longer any named skin. -->
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="22dp"
+                    android:letterSpacing="0.1"
+                    android:text="@string/style_finetune_title"
+                    android:textColor="#888888"
+                    android:textSize="10sp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/style_finetune_blurb"
+                    android:textColor="#6E7D8C"
+                    android:textSize="11sp" />
+
+                <!-- Buttons -->
+                <TextView style="@style/StyleRowLabel" android:text="@string/style_row_buttons" />
+
+                <HorizontalScrollView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:clipToPadding="false"
+                    android:scrollbars="none">
+
+                    <LinearLayout
+                        android:id="@+id/rowButtonStyles"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal" />
+                </HorizontalScrollView>
+
+                <!-- Cards -->
+                <TextView style="@style/StyleRowLabel" android:text="@string/style_row_cards" />
+
+                <HorizontalScrollView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:clipToPadding="false"
+                    android:scrollbars="none">
+
+                    <LinearLayout
+                        android:id="@+id/rowSurfaceStyles"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal" />
+                </HorizontalScrollView>
+
+                <!-- Menu -->
+                <TextView style="@style/StyleRowLabel" android:text="@string/style_row_menu" />
+
+                <HorizontalScrollView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:clipToPadding="false"
+                    android:scrollbars="none">
+
+                    <LinearLayout
+                        android:id="@+id/rowNavStyles"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal" />
+                </HorizontalScrollView>
+
+                <!-- Typeface -->
+                <TextView style="@style/StyleRowLabel" android:text="@string/style_row_type" />
+
+                <HorizontalScrollView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:clipToPadding="false"
+                    android:scrollbars="none">
+
+                    <LinearLayout
+                        android:id="@+id/rowTypeStyles"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal" />
+                </HorizontalScrollView>
+
+                <!-- Motion -->
+                <TextView style="@style/StyleRowLabel" android:text="@string/style_row_motion" />
+
+                <HorizontalScrollView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:clipToPadding="false"
+                    android:scrollbars="none">
+
+                    <LinearLayout
+                        android:id="@+id/rowMotionStyles"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal" />
+                </HorizontalScrollView>
+
+                <!-- Spacing -->
+                <TextView style="@style/StyleRowLabel" android:text="@string/style_row_density" />
+
+                <HorizontalScrollView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:clipToPadding="false"
+                    android:scrollbars="none">
+
+                    <LinearLayout
+                        android:id="@+id/rowDensityStyles"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal" />
+                </HorizontalScrollView>
+
+                <!-- ══ SHARE CODE ══
+                     A mentor composes a look, reads the code, posts it. Students
+                     paste it and get the identical app. No backend. -->
+                <TextView style="@style/StyleRowLabel" android:text="@string/skin_code_row" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/tvSkinCode"
+                        android:layout_width="0dp"
+                        android:layout_height="48dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_style_option_off"
+                        android:gravity="center"
+                        android:letterSpacing="0.18"
+                        android:textColor="#FFFFFF"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/btnCopySkinCode"
+                        android:layout_width="wrap_content"
+                        android:layout_height="48dp"
+                        android:layout_marginStart="8dp"
+                        android:background="@drawable/bg_ai_btn_primary"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:paddingStart="14dp"
+                        android:paddingEnd="14dp"
+                        android:text="@string/skin_code_copy"
+                        android:textColor="#061018"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/btnEnterSkinCode"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:background="?android:attr/selectableItemBackground"
+                    android:gravity="center"
+                    android:padding="10dp"
+                    android:text="@string/skin_code_enter"
+                    android:textColor="#00A3C4"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <!-- ══ MENTOR BRANDING ══ -->
+                <LinearLayout
+                    android:id="@+id/rowMentorBranding"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:background="?android:attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="10dp">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/mentor_branding_label"
+                            android:textColor="#FFFFFF"
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/mentor_branding_blurb"
+                            android:textColor="#8A99A8"
+                            android:textSize="11sp" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tvMentorBrandingState"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Preview Section -->
+            <TextView
+                android:id="@+id/tvPreviewLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="THEME PREVIEW"
+                android:textColor="#888888"
+                android:textSize="10sp"
+                android:letterSpacing="0.1"
+                android:layout_marginTop="16dp"
+                android:layout_marginBottom="8dp" />
+
+            <androidx.cardview.widget.CardView
+                android:id="@+id/previewCard"
+                android:layout_width="match_parent"
+                android:layout_height="130dp"
+                app:cardCornerRadius="12dp"
+                app:cardElevation="4dp"
+                app:cardBackgroundColor="#FF5252">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:orientation="vertical"
+                    android:padding="12dp"
+                    android:gravity="center">
+
+                    <TextView
+                        android:id="@+id/tvThemeName"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Crimson Fire"
+                        android:textColor="#FF5252"
+                        android:textSize="16sp"
+                        android:textStyle="bold"
+                        android:layout_marginBottom="10dp" />
+
+                    <androidx.cardview.widget.CardView
+                        android:id="@+id/previewButton"
+                        android:layout_width="100dp"
+                        android:layout_height="36dp"
+                        app:cardCornerRadius="18dp"
+                        app:cardElevation="2dp"
+                        app:cardBackgroundColor="#FF5252"
+                        android:layout_marginBottom="8dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center"
+                            android:text="Button"
+                            android:textColor="#FFFFFF"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
+                    </androidx.cardview.widget.CardView>
+
+                    <androidx.cardview.widget.CardView
+                        android:id="@+id/previewInfoCard"
+                        android:layout_width="match_parent"
+                        android:layout_height="36dp"
+                        app:cardCornerRadius="8dp"
+                        app:cardElevation="2dp"
+                        app:cardBackgroundColor="#1A1A1A">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center"
+                            android:text="Info Card"
+                            android:textColor="#FFFFFF"
+                            android:textSize="11sp" />
+                    </androidx.cardview.widget.CardView>
+
+                </LinearLayout>
+            </androidx.cardview.widget.CardView>
+
+            <!-- Save Button -->
+            <androidx.cardview.widget.CardView
+                android:id="@+id/btnSaveTheme"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:layout_marginTop="16dp"
+                android:layout_marginBottom="16dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="?android:attr/selectableItemBackground"
+                app:cardCornerRadius="22dp"
+                app:cardElevation="4dp"
+                app:cardBackgroundColor="#00E5FF">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:src="@android:drawable/ic_menu_save"
+                        app:tint="#000000"
+                        android:layout_marginEnd="6dp" 
+            android:importantForAccessibility="no"/>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Save Theme"
+                        android:textColor="#000000"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+            </androidx.cardview.widget.CardView>
+
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- Bottom Navigation -->
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/bottom_navigation"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/white"
+        app:itemIconTint="@color/bottom_nav_color"
+        app:itemTextColor="@color/bottom_nav_color"
+        app:menu="@menu/bottom_navigation_menu"
+        app:labelVisibilityMode="labeled"
+        app:itemIconSize="22dp"
+        android:minHeight="60dp"
+        app:itemPaddingTop="8dp"
+        app:itemPaddingBottom="8dp"
+        app:itemTextAppearanceActive="@style/BottomNavLabelActive"
+        app:itemTextAppearanceInactive="@style/BottomNavLabelInactive"
+        android:elevation="8dp"
+        app:layout_constraintBottom_toBottomOf="parent" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

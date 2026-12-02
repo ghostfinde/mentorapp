@@ -1,0 +1,839 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Mentor OS · Home / command centre.
+
+    Every view id MainActivity, MentorHome and the theme code look up is kept
+    (with the same view type), so licences, signals, the bot, the scanner,
+    messages and module switching work unchanged. Colours here are neutral
+    defaults; HomeStyler repaints everything from the mentor's skin at runtime.
+-->
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#070B14"
+    android:fitsSystemWindows="true">
+
+    <!-- Living backdrop -->
+    <com.mticon.mentorapp.views.AuroraView
+        android:id="@+id/home_aurora"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <ScrollView
+        android:id="@+id/home_scroll"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:fillViewport="true"
+        android:paddingBottom="96dp"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:id="@+id/home_column"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <!-- Mentor bar: greeting, logo, store / WhatsApp / settings (built in code). -->
+            <LinearLayout
+                android:id="@+id/mentor_brand_bar"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+            <!-- ═════════ FIRST RUN: no signal channel yet ═════════ -->
+            <LinearLayout
+                android:id="@+id/no_license_container"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_marginTop="8dp"
+                android:layout_marginEnd="16dp"
+                android:background="@drawable/bg_os_glass"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:padding="22dp"
+                android:visibility="gone">
+
+                <com.mticon.mentorapp.views.OrbitView
+                    android:layout_width="120dp"
+                    android:layout_height="120dp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:tag="brand_name"
+                    android:text="Welcome"
+                    android:textColor="#FFFFFF"
+                    android:textSize="20sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:gravity="center"
+                    android:text="Connect your mentor's signal channel to let trades flow straight to your MetaTrader."
+                    android:textColor="#9FB3D1"
+                    android:textSize="13sp" />
+
+                <androidx.cardview.widget.CardView
+                    android:id="@+id/add_robot_button_centered"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:layout_marginTop="18dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?android:attr/selectableItemBackground"
+                    app:cardBackgroundColor="#3B82F6"
+                    app:cardCornerRadius="26dp"
+                    app:cardElevation="0dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:gravity="center"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_os_key"
+                            app:tint="#FFFFFF" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="10dp"
+                            android:text="Activate a licence key"
+                            android:textColor="#FFFFFF"
+                            android:textSize="15sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+                </androidx.cardview.widget.CardView>
+            </LinearLayout>
+
+            <!-- ═════════ CHANNEL CORE (signal engine hero) ═════════ -->
+            <androidx.cardview.widget.CardView
+                android:id="@+id/header_card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_marginTop="8dp"
+                android:layout_marginEnd="16dp"
+                app:cardBackgroundColor="#101826"
+                app:cardCornerRadius="26dp"
+                app:cardElevation="0dp">
+
+                <FrameLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+
+                    <View
+                        android:id="@+id/header_background"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent" />
+
+                    <!-- Channel artwork, faded into the panel -->
+                    <ImageView
+                        android:id="@+id/robot_avatar"
+                        android:layout_width="match_parent"
+                        android:layout_height="220dp"
+                        android:alpha="0.28"
+                        android:importantForAccessibility="no"
+                        android:scaleType="centerCrop" />
+
+                    <View
+                        android:id="@+id/hero_backdrop"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent" />
+
+                    <View
+                        android:id="@+id/text_overlay_gradient"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent" />
+
+                    <View
+                        android:id="@+id/vignette_overlay"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="18dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:id="@+id/hero_live_pill"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:letterSpacing="0.22"
+                                    android:text="SIGNAL CHANNEL"
+                                    android:textColor="#7FA6FF"
+                                    android:textSize="10sp"
+                                    android:textStyle="bold" />
+
+                                <TextView
+                                    android:id="@+id/product_name_header"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="6dp"
+                                    android:maxLines="2"
+                                    android:text="Your channel"
+                                    android:textColor="#FFFFFF"
+                                    android:textSize="24sp"
+                                    android:textStyle="bold" />
+
+                                <TextView
+                                    android:id="@+id/hero_powered_by"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="4dp"
+                                    android:text="Powered by MentorApp"
+                                    android:textColor="#B7C4D8"
+                                    android:textSize="12sp" />
+                            </LinearLayout>
+
+                            <com.mticon.mentorapp.views.OrbitView
+                                android:id="@+id/hero_orbit"
+                                android:layout_width="92dp"
+                                android:layout_height="92dp" />
+                        </LinearLayout>
+
+                        <!-- Live engine status -->
+                        <LinearLayout
+                            android:id="@+id/status_strip"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="14dp"
+                            android:background="@drawable/bg_os_glass"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:paddingStart="14dp"
+                            android:paddingTop="10dp"
+                            android:paddingEnd="14dp"
+                            android:paddingBottom="10dp">
+
+                            <com.mticon.mentorapp.views.LiveStatusDot
+                                android:id="@+id/status_dot"
+                                android:layout_width="10dp"
+                                android:layout_height="10dp" />
+
+                            <TextView
+                                android:id="@+id/status_text"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="10dp"
+                                android:layout_weight="1"
+                                android:maxLines="1"
+                                android:text="Stopped"
+                                android:textColor="#D6E2F5"
+                                android:textSize="12sp" />
+                        </LinearLayout>
+
+                        <!-- Engine controls: power pill + pairs + feed -->
+                        <LinearLayout
+                            android:id="@+id/action_buttons_container"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:baselineAligned="false"
+                            android:orientation="horizontal">
+
+                            <androidx.cardview.widget.CardView
+                                android:id="@+id/start_button"
+                                android:layout_width="0dp"
+                                android:layout_height="56dp"
+                                android:layout_weight="1.6"
+                                android:clickable="true"
+                                android:focusable="true"
+                                android:foreground="?android:attr/selectableItemBackground"
+                                app:cardBackgroundColor="#3B82F6"
+                                app:cardCornerRadius="28dp"
+                                app:cardElevation="0dp">
+
+                                <LinearLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="match_parent"
+                                    android:gravity="center"
+                                    android:orientation="horizontal">
+
+                                    <com.mticon.mentorapp.views.LiveStatusDot
+                                        android:id="@+id/startLiveDot"
+                                        android:layout_width="10dp"
+                                        android:layout_height="10dp"
+                                        android:layout_marginEnd="8dp"
+                                        android:visibility="gone" />
+
+                                    <ImageView
+                                        android:id="@+id/btnStartIcon"
+                                        android:layout_width="20dp"
+                                        android:layout_height="20dp"
+                                        android:importantForAccessibility="no"
+                                        android:src="@drawable/ic_os_power"
+                                        app:tint="#FFFFFF" />
+
+                                    <TextView
+                                        android:id="@+id/btnStartText"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginStart="8dp"
+                                        android:letterSpacing="0.12"
+                                        android:text="START"
+                                        android:textColor="#FFFFFF"
+                                        android:textSize="15sp"
+                                        android:textStyle="bold" />
+                                </LinearLayout>
+                            </androidx.cardview.widget.CardView>
+
+                            <androidx.cardview.widget.CardView
+                                android:id="@+id/symbols_button"
+                                android:layout_width="0dp"
+                                android:layout_height="56dp"
+                                android:layout_marginStart="8dp"
+                                android:layout_weight="1"
+                                android:clickable="true"
+                                android:focusable="true"
+                                android:foreground="?android:attr/selectableItemBackground"
+                                app:cardBackgroundColor="#1AFFFFFF"
+                                app:cardCornerRadius="28dp"
+                                app:cardElevation="0dp">
+
+                                <LinearLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="match_parent"
+                                    android:gravity="center"
+                                    android:orientation="vertical">
+
+                                    <ImageView
+                                        android:id="@+id/symbols_icon"
+                                        android:layout_width="18dp"
+                                        android:layout_height="18dp"
+                                        android:importantForAccessibility="no"
+                                        android:src="@drawable/ic_os_pairs"
+                                        app:tint="#FFFFFF" />
+
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginTop="2dp"
+                                        android:text="Pairs"
+                                        android:textColor="#FFFFFF"
+                                        android:textSize="11sp"
+                                        android:textStyle="bold" />
+                                </LinearLayout>
+                            </androidx.cardview.widget.CardView>
+
+                            <androidx.cardview.widget.CardView
+                                android:id="@+id/signals_button"
+                                android:layout_width="0dp"
+                                android:layout_height="56dp"
+                                android:layout_marginStart="8dp"
+                                android:layout_weight="1"
+                                android:clickable="true"
+                                android:focusable="true"
+                                android:foreground="?android:attr/selectableItemBackground"
+                                app:cardBackgroundColor="#1AFFFFFF"
+                                app:cardCornerRadius="28dp"
+                                app:cardElevation="0dp">
+
+                                <FrameLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="match_parent">
+
+                                    <LinearLayout
+                                        android:layout_width="match_parent"
+                                        android:layout_height="match_parent"
+                                        android:gravity="center"
+                                        android:orientation="vertical">
+
+                                        <ImageView
+                                            android:id="@+id/signals_icon"
+                                            android:layout_width="18dp"
+                                            android:layout_height="18dp"
+                                            android:importantForAccessibility="no"
+                                            android:src="@drawable/ic_os_signal"
+                                            app:tint="#FFFFFF" />
+
+                                        <TextView
+                                            android:layout_width="wrap_content"
+                                            android:layout_height="wrap_content"
+                                            android:layout_marginTop="2dp"
+                                            android:text="Feed"
+                                            android:textColor="#FFFFFF"
+                                            android:textSize="11sp"
+                                            android:textStyle="bold" />
+                                    </LinearLayout>
+
+                                    <TextView
+                                        android:id="@+id/signals_today_badge"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="18dp"
+                                        android:layout_gravity="top|end"
+                                        android:layout_marginTop="6dp"
+                                        android:layout_marginEnd="10dp"
+                                        android:background="@drawable/bg_notification_badge"
+                                        android:gravity="center"
+                                        android:minWidth="18dp"
+                                        android:paddingStart="5dp"
+                                        android:paddingEnd="5dp"
+                                        android:textColor="#FFFFFF"
+                                        android:textSize="10sp"
+                                        android:textStyle="bold"
+                                        android:visibility="gone" />
+                                </FrameLayout>
+                            </androidx.cardview.widget.CardView>
+                        </LinearLayout>
+                    </LinearLayout>
+                </FrameLayout>
+            </androidx.cardview.widget.CardView>
+
+            <!-- Subscription needed for this channel -->
+            <androidx.cardview.widget.CardView
+                android:id="@+id/subscription_warning_card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_marginTop="10dp"
+                android:layout_marginEnd="16dp"
+                android:visibility="gone"
+                app:cardBackgroundColor="#2A1B0B"
+                app:cardCornerRadius="20dp"
+                app:cardElevation="0dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="14dp">
+
+                    <TextView
+                        android:id="@+id/subscription_warning_text"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="This channel needs an active subscription."
+                        android:textColor="#FFD59A"
+                        android:textSize="13sp" />
+
+                    <androidx.cardview.widget.CardView
+                        android:id="@+id/subscribe_now_button"
+                        android:layout_width="wrap_content"
+                        android:layout_height="38dp"
+                        android:layout_marginStart="10dp"
+                        android:clickable="true"
+                        android:focusable="true"
+                        app:cardBackgroundColor="#F5B700"
+                        app:cardCornerRadius="19dp"
+                        app:cardElevation="0dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="match_parent"
+                            android:gravity="center"
+                            android:paddingStart="16dp"
+                            android:paddingEnd="16dp"
+                            android:text="Subscribe"
+                            android:textColor="#1A1200"
+                            android:textStyle="bold" />
+                    </androidx.cardview.widget.CardView>
+                </LinearLayout>
+            </androidx.cardview.widget.CardView>
+
+            <!-- Live AI-bot panel and performance tiles -->
+            <include layout="@layout/panel_bot_live" />
+
+            <include layout="@layout/panel_home_stats" />
+
+            <!-- ═════════ TOOLS GRID ═════════ -->
+            <TextView
+                android:id="@+id/tools_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="20dp"
+                android:layout_marginTop="22dp"
+                android:layout_marginBottom="8dp"
+                android:letterSpacing="0.22"
+                android:text="YOUR TOOLS"
+                android:textColor="#7F95B4"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:id="@+id/tools_row_1"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_marginEnd="12dp"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
+
+                <!-- AI chart scanner -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardAiChartScan"
+                    style="@style/OsTile"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1">
+
+                    <LinearLayout style="@style/OsTileBody">
+
+                        <ImageView
+                            android:id="@+id/iconScanner"
+                            style="@style/OsTileIcon"
+                            android:src="@drawable/ic_os_scan" />
+
+                        <TextView
+                            android:id="@+id/tvScannerCardTitle"
+                            style="@style/OsTileTitle"
+                            android:text="AI Chart Scanner" />
+
+                        <TextView
+                            android:id="@+id/tvScannerSub"
+                            style="@style/OsTileText"
+                            android:text="Snap any chart. Get entry, stop and target." />
+
+                        <TextView
+                            android:id="@+id/tvScannerTag"
+                            style="@style/OsTileStatus"
+                            android:text="Scans ready" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- AI-algo bot -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardAiAlgoBot"
+                    style="@style/OsTile"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1">
+
+                    <LinearLayout style="@style/OsTileBody">
+
+                        <ImageView
+                            android:id="@+id/iconBot"
+                            style="@style/OsTileIcon"
+                            android:src="@drawable/ic_os_bot" />
+
+                        <TextView
+                            android:id="@+id/tvBotTitle"
+                            style="@style/OsTileTitle"
+                            android:text="@string/bot_card_title" />
+
+                        <TextView
+                            android:id="@+id/tvBotSub"
+                            style="@style/OsTileText"
+                            android:text="Scans your market on a schedule and trades for you." />
+
+                        <TextView
+                            android:id="@+id/tvAlgoBotStatus"
+                            style="@style/OsTileStatus"
+                            android:text="@string/bot_card_tag" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/tools_row_2"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_marginEnd="12dp"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
+
+                <!-- Pair analysis -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardPairAnalysis"
+                    style="@style/OsTile"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1">
+
+                    <LinearLayout style="@style/OsTileBody">
+
+                        <ImageView
+                            android:id="@+id/iconPairAnalysis"
+                            style="@style/OsTileIcon"
+                            android:src="@drawable/ic_os_pulse" />
+
+                        <TextView
+                            android:id="@+id/tvPulseTitle"
+                            style="@style/OsTileTitle"
+                            android:text="Market Pulse" />
+
+                        <TextView
+                            android:id="@+id/tvPulseSub"
+                            style="@style/OsTileText"
+                            android:text="Live structure, levels and setups drawn for you." />
+
+                        <TextView
+                            style="@style/OsTileStatus"
+                            android:text="Forex · Synthetics" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Academy -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardLearnForex"
+                    style="@style/OsTile"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1">
+
+                    <LinearLayout style="@style/OsTileBody">
+
+                        <ImageView
+                            android:id="@+id/iconAcademy"
+                            style="@style/OsTileIcon"
+                            android:src="@drawable/ic_os_academy" />
+
+                        <TextView
+                            android:id="@+id/tvAcademyTitle"
+                            style="@style/OsTileTitle"
+                            android:text="Academy" />
+
+                        <TextView
+                            android:id="@+id/lessons_progress_text"
+                            style="@style/OsTileText"
+                            android:text="Interactive lessons, zero to first trade." />
+
+                        <ProgressBar
+                            android:id="@+id/lessons_progress_bar"
+                            style="?android:attr/progressBarStyleHorizontal"
+                            android:layout_width="match_parent"
+                            android:layout_height="4dp"
+                            android:layout_marginTop="10dp"
+                            android:visibility="gone" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
+
+            <!-- Legacy "Live analysis" entry: kept for code compatibility, always hidden (Market Pulse replaces it). -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardAnalysis"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:visibility="gone" />
+
+            <!-- ═════════ CONNECT ═════════ -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="20dp"
+                android:layout_marginTop="18dp"
+                android:layout_marginBottom="8dp"
+                android:letterSpacing="0.22"
+                android:text="CONNECT"
+                android:textColor="#7F95B4"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <!-- Mentor inbox -->
+            <androidx.cardview.widget.CardView
+                android:id="@+id/mentor_messages_card"
+                style="@style/OsRow">
+
+                <LinearLayout style="@style/OsRowBody">
+
+                    <ImageView
+                        android:id="@+id/iconInbox"
+                        style="@style/OsRowIcon"
+                        android:src="@drawable/ic_os_inbox" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="14dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/OsTileTitle"
+                            android:layout_marginTop="0dp"
+                            android:text="Mentor inbox" />
+
+                        <TextView
+                            style="@style/OsTileText"
+                            android:text="Updates, setups and notes from your mentor" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tv_unread_count"
+                        android:layout_width="wrap_content"
+                        android:layout_height="24dp"
+                        android:background="@drawable/bg_notification_badge"
+                        android:gravity="center"
+                        android:minWidth="24dp"
+                        android:paddingStart="7dp"
+                        android:paddingEnd="7dp"
+                        android:text="0"
+                        android:textColor="#FFFFFF"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        android:visibility="gone" />
+
+                    <ImageView
+                        style="@style/OsChevron"
+                        android:src="@drawable/ic_os_chevron" />
+                </LinearLayout>
+            </androidx.cardview.widget.CardView>
+
+            <!-- Community -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardCommunity"
+                style="@style/OsRow"
+                app:strokeWidth="0dp">
+
+                <LinearLayout style="@style/OsRowBody">
+
+                    <ImageView
+                        android:id="@+id/iconCommunity"
+                        style="@style/OsRowIcon"
+                        android:src="@drawable/ic_os_people" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="14dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/OsTileTitle"
+                            android:layout_marginTop="0dp"
+                            android:text="Community" />
+
+                        <TextView
+                            style="@style/OsTileText"
+                            android:text="Share ideas and learn with fellow students" />
+                    </LinearLayout>
+
+                    <ImageView
+                        style="@style/OsChevron"
+                        android:src="@drawable/ic_os_chevron" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- News, broker links, disclaimer (built in code) -->
+            <LinearLayout
+                android:id="@+id/mentor_extras_container"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+            <!-- ═════════ SIGNAL CHANNEL MANAGEMENT ═════════ -->
+            <TextView
+                android:id="@+id/select_ea_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="20dp"
+                android:layout_marginTop="18dp"
+                android:layout_marginBottom="8dp"
+                android:letterSpacing="0.22"
+                android:text="ACTIVE CHANNEL"
+                android:textColor="#7F95B4"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <androidx.cardview.widget.CardView
+                android:id="@+id/ea_selection_card"
+                style="@style/OsRow">
+
+                <LinearLayout style="@style/OsRowBody">
+
+                    <ImageView
+                        android:id="@+id/robot_icon"
+                        android:layout_width="42dp"
+                        android:layout_height="42dp"
+                        android:importantForAccessibility="no"
+                        android:scaleType="centerCrop" />
+
+                    <TextView
+                        android:id="@+id/ea_name_text"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="14dp"
+                        android:layout_weight="1"
+                        android:text="Your channel"
+                        android:textColor="#FFFFFF"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+            </androidx.cardview.widget.CardView>
+
+            <androidx.cardview.widget.CardView
+                android:id="@+id/add_robot_button"
+                style="@style/OsRow">
+
+                <LinearLayout style="@style/OsRowBody">
+
+                    <ImageView
+                        android:id="@+id/iconAddLicence"
+                        style="@style/OsRowIcon"
+                        android:src="@drawable/ic_os_key" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="14dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/OsTileTitle"
+                            android:layout_marginTop="0dp"
+                            android:text="Licences" />
+
+                        <TextView
+                            style="@style/OsTileText"
+                            android:text="Add or switch the licence your mentor gave you" />
+                    </LinearLayout>
+
+                    <ImageView
+                        style="@style/OsChevron"
+                        android:src="@drawable/ic_os_chevron" />
+                </LinearLayout>
+            </androidx.cardview.widget.CardView>
+
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- Floating glass dock -->
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/bottom_navigation"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_alignParentBottom="true"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="12dp"
+        android:background="@drawable/bg_os_glass"
+        android:elevation="12dp"
+        android:minHeight="62dp"
+        app:itemIconSize="22dp"
+        app:itemPaddingBottom="8dp"
+        app:itemPaddingTop="8dp"
+        app:itemTextAppearanceActive="@style/BottomNavLabelActive"
+        app:itemTextAppearanceInactive="@style/BottomNavLabelInactive"
+        app:labelVisibilityMode="labeled"
+        app:menu="@menu/bottom_navigation_menu" />
+</RelativeLayout>

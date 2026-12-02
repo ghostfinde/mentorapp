@@ -1,0 +1,38 @@
+{
+  "id": "m3s13", "title": "Trendlines", "moduleNumber": 3, "reward": 100,
+  "cards": [
+    {
+      "id": "m3s13_c1", "kicker": "MODULE 3 · LESSON 13",
+      "heading": "Trendlines connect the swings",
+      "infographic": { "type": "COMPARISON", "a": "Valid line", "b": "Forced line",
+        "labels": ["Touches 2–3+ points|Cuts through candles", "Follows real swings|Bends to fit a guess", "Respected by price|Ignored by price"] },
+      "keyPoints": [
+        { "icon": "📐", "text": "An uptrend line connects the rising swing lows." },
+        { "icon": "✌️", "text": "You need at least two points — three or more makes it stronger." },
+        { "icon": "🚫", "text": "If you have to force it through candles, it isn't valid." }
+      ]
+    },
+    {
+      "id": "m3s13_c2", "heading": "A clean uptrend line",
+      "chart": { "symbol": "EUR/USD", "timeframe": "4H",
+        "candles": [
+          {"o":48,"h":54,"l":46,"c":52},{"o":52,"h":55,"l":47,"c":49},{"o":49,"h":58,"l":48,"c":56},
+          {"o":56,"h":60,"l":53,"c":54},{"o":54,"h":63,"l":52,"c":61},{"o":61,"h":65,"l":58,"c":59},
+          {"o":59,"h":66,"l":57,"c":64},{"o":64,"h":70,"l":62,"c":68},{"o":68,"h":71,"l":64,"c":66},
+          {"o":66,"h":74,"l":63,"c":72},{"o":72,"h":77,"l":70,"c":75},{"o":75,"h":79,"l":72,"c":77}
+        ],
+        "annotations": [ { "type": "TRENDLINE", "i1": 1, "p1": 47, "i2": 8, "p2": 64, "color": "#2563EB", "animate": false } ] },
+      "keyPoints": [
+        { "icon": "📈", "text": "The line rests under price, connecting the higher lows." },
+        { "icon": "🛡️", "text": "As long as price stays above it, the uptrend is intact." },
+        { "icon": "⚠️", "text": "A clean break below the line is an early warning the trend may be ending." }
+      ]
+    },
+    {
+      "id": "m3s13_c3", "heading": "Quick check",
+      "prompt": "An uptrend line is drawn by connecting the…",
+      "interaction": { "type": "QUIZ", "choices": ["Swing highs", "Rising swing lows", "Candle closes only"] },
+      "reveal": { "correct": "Rising swing lows", "explanation": "In an uptrend you connect the higher lows with a line beneath price. (In a downtrend you'd connect the lower highs above price.)" }
+    }
+  ]
+}

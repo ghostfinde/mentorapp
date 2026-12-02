@@ -1,0 +1,32 @@
+{
+  "id": "m4s21", "title": "Why Most Traders Lose", "moduleNumber": 4, "reward": 100,
+  "cards": [
+    {
+      "id": "m4s21_c1", "kicker": "MODULE 4 · LESSON 21",
+      "heading": "It's rarely the strategy",
+      "infographic": { "type": "COMPARISON", "a": "Losing habits", "b": "Winning habits",
+        "labels": ["Overtrading|Patience", "Trading on emotion|Following a plan", "No stop loss|Always defined risk"] },
+      "keyPoints": [
+        { "icon": "🔁", "text": "Overtrading — taking too many low-quality trades out of boredom." },
+        { "icon": "😤", "text": "Emotional trading — revenge trades and chasing after a loss." },
+        { "icon": "🛑", "text": "No stop loss — one bad trade wipes out many good ones." }
+      ]
+    },
+    {
+      "id": "m4s21_c2", "heading": "Survival is the real skill",
+      "infographic": { "type": "BAR_FILL", "a": "Edge that comes from risk control", "values": [90] },
+      "keyPoints": [
+        { "icon": "🛡️", "text": "Protecting your capital matters more than any single winning trade." },
+        { "icon": "📉", "text": "You only need to be right often enough — IF your losses stay small." },
+        { "icon": "⏳", "text": "Staying in the game long enough is what lets your edge play out." }
+      ],
+      "tip": "Most blown accounts come from risk mistakes, not bad analysis. Fix risk first and everything else improves."
+    },
+    {
+      "id": "m4s21_c3", "heading": "Quick check",
+      "prompt": "What's the biggest reason new traders blow accounts?",
+      "interaction": { "type": "QUIZ", "choices": ["Bad indicators", "Poor risk management", "Slow internet"] },
+      "reveal": { "correct": "Poor risk management", "explanation": "Oversized trades, no stop loss and emotional decisions sink far more accounts than weak analysis ever does." }
+    }
+  ]
+}

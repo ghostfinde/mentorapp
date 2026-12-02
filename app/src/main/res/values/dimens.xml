@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Pair Card Dimensions -->
+    <dimen name="pair_card_height">50dp</dimen>
+    <dimen name="pair_card_margin_horizontal">4dp</dimen>
+    <dimen name="pair_card_margin_vertical">4dp</dimen>
+    <dimen name="pair_card_corner_radius">8dp</dimen>
+    <dimen name="pair_card_elevation">2dp</dimen>
+    <dimen name="pair_card_padding">8dp</dimen>
+    <!-- Bottom Navigation Dimensions -->
+    <dimen name="bottom_nav_height">48dp</dimen>
+    <dimen name="bottom_nav_icon_size">22dp</dimen>
+    <dimen name="bottom_nav_text_size">11sp</dimen>
+    <dimen name="bottom_nav_icon_text_gap">2dp</dimen>
+</resources>

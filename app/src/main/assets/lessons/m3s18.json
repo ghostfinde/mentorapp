@@ -1,0 +1,31 @@
+{
+  "id": "m3s18", "title": "MACD Indicator", "moduleNumber": 3, "reward": 100,
+  "cards": [
+    {
+      "id": "m3s18_c1", "kicker": "MODULE 3 · LESSON 18",
+      "heading": "MACD: momentum & crossovers",
+      "infographic": { "type": "COMPARISON", "a": "Bullish", "b": "Bearish",
+        "labels": ["MACD crosses up|MACD crosses down", "Histogram turns green|Histogram turns red", "Momentum building up|Momentum building down"] },
+      "keyPoints": [
+        { "icon": "⚙️", "text": "MACD compares a fast and slow moving average to measure momentum." },
+        { "icon": "❎", "text": "A crossover of its two lines is the classic signal." },
+        { "icon": "📶", "text": "The histogram shows how strong that momentum is." }
+      ]
+    },
+    {
+      "id": "m3s18_c2", "heading": "Use it to confirm, not predict",
+      "infographic": { "type": "BAR_FILL", "a": "Signal reliability with trend", "values": [85] },
+      "keyPoints": [
+        { "icon": "🤝", "text": "MACD is strongest when it agrees with the trend and structure." },
+        { "icon": "⏳", "text": "It lags a little — it confirms moves rather than calling tops and bottoms." },
+        { "icon": "🚫", "text": "Crossovers in choppy, sideways markets give lots of false signals." }
+      ]
+    },
+    {
+      "id": "m3s18_c3", "heading": "Quick check",
+      "prompt": "MACD is best used to…",
+      "interaction": { "type": "QUIZ", "choices": ["Predict exact tops", "Confirm momentum and trend", "Replace risk management"] },
+      "reveal": { "correct": "Confirm momentum and trend", "explanation": "MACD confirms the strength and direction of momentum. It lags slightly, so it's a confirmation tool, not a crystal ball." }
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+api/config.local.php
+uploads/**/*
+!uploads/.htaccess
+!uploads/index.html
+!uploads/*/
+!uploads/*/index.html

@@ -1,0 +1,14 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="300dp"
+    android:height="60dp"
+    android:viewportWidth="300"
+    android:viewportHeight="60">
+
+    <!-- This would contain the actual path data from your text converted to vectors -->
+    <!-- You can create this using tools like Adobe Illustrator, Figma, or online converters -->
+    <path
+        android:name="product_name"
+        android:fillColor="#FFFFFF"
+        android:pathData="M10,30 L50,10 L90,30 L50,50 Z" />
+    <!-- Add more paths for each letter -->
+</vector>

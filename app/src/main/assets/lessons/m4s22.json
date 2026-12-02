@@ -1,0 +1,55 @@
+{
+  "id": "m4s22", "title": "Stop Loss & Take Profit", "moduleNumber": 4, "reward": 100,
+  "cards": [
+    {
+      "id": "m4s22_c1", "kicker": "MODULE 4 · LESSON 22",
+      "heading": "Decide your exits BEFORE you enter",
+      "keyPoints": [
+        { "icon": "🛑", "text": "A stop loss closes the trade automatically if you're wrong — capping the loss." },
+        { "icon": "🎯", "text": "A take profit closes it once your target is reached." },
+        { "icon": "🧊", "text": "Setting both up front removes emotion from the decision." }
+      ],
+      "tip": "Place your stop where your idea is proven wrong — e.g. just beyond the level — not at a random distance."
+    },
+    {
+      "id": "m4s22_c2", "heading": "Risk-to-reward is the magic",
+      "infographic": { "type": "STACK_BARS", "title": "1 : 2 risk-to-reward",
+        "labels": ["Risk", "Reward"], "values": [1, 2] },
+      "keyPoints": [
+        { "icon": "⚖️", "text": "Risk-to-reward compares what you risk vs what you aim to win." },
+        { "icon": "💡", "text": "At 1:2, you can be wrong more than half the time and still profit." },
+        { "icon": "📐", "text": "Aim for at least 1:2 so winners outweigh losers." }
+      ]
+    },
+    {
+      "id": "m4s22_c3", "heading": "Anatomy of a live trade",
+      "body": "Tap through the screen below to see exactly what happens when you open a trade.",
+      "tradeSim": {
+        "mode": "GUIDED", "direction": "buy", "symbol": "EUR/USD",
+        "entry": 1.16100, "takeProfit": 1.16220, "stopLoss": 1.16040,
+        "steps": [
+          "See the gap between the Buy and Sell prices? That's the spread — the broker's fee. Your goal is to make more than the spread on every trade.",
+          "You clicked Buy, opening a trade at the entry price. From here you profit if price rises above it.",
+          "The green Take Profit line is your target. If price reaches it, the trade closes automatically in profit.",
+          "The red Stop Loss line caps your risk. If price falls to it, the trade closes for a small, controlled loss.",
+          "Price climbed into your Take Profit and the trade closed in profit — hands-free. That's why you set TP and SL before entering."
+        ]
+      }
+    },
+    {
+      "id": "m4s22_c4", "heading": "Your turn — place a trade",
+      "body": "Tap Buy or Sell to open a trade. Watch how the Take Profit and Stop Loss decide your result automatically. Tap again to try as many times as you like.",
+      "tradeSim": {
+        "mode": "FREE", "symbol": "EUR/USD",
+        "entry": 1.16100, "takeProfit": 1.16220, "stopLoss": 1.16040
+      },
+      "tip": "Notice: whether you win or lose, your loss is always the small Stop Loss amount. That's risk control in action."
+    },
+    {
+      "id": "m4s22_c5", "heading": "Quick check",
+      "prompt": "With a 1:2 risk-to-reward, risking $50 targets a profit of…",
+      "interaction": { "type": "QUIZ", "choices": ["$50", "$100", "$150"] },
+      "reveal": { "correct": "$100", "explanation": "1:2 means the reward is twice the risk: $50 risk → $100 target. That ratio lets you profit even when more than half your trades lose." }
+    }
+  ]
+}

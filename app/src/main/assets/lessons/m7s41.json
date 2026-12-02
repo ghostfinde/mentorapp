@@ -1,0 +1,23 @@
+{
+  "id": "m7s41", "title": "Are You Ready for Real?", "moduleNumber": 7, "reward": 100,
+  "cards": [
+    {
+      "id": "m7s41_c1", "kicker": "MODULE 7 · LESSON 41",
+      "heading": "Are you ready for a real account?",
+      "infographic": { "type": "COMPARISON", "a": "Ready", "b": "Not yet",
+        "labels": ["Consistent demo month|Still breaking rules", "Written trading plan|Trading on feel", "Risk rules followed|Oversizing trades"] },
+      "keyPoints": [
+        { "icon": "✅", "text": "You've completed a 30-day demo run following your rules." },
+        { "icon": "📋", "text": "You have a written plan: setup, entry, stop, target, risk %." },
+        { "icon": "🧘", "text": "You can take a loss calmly without revenge trading." }
+      ],
+      "tip": "There's no rush. The market will still be here next month — but a blown account is hard to undo."
+    },
+    {
+      "id": "m7s41_c2", "heading": "Quick check",
+      "prompt": "The best sign you're ready to go live is…",
+      "interaction": { "type": "QUIZ", "choices": ["A few lucky demo wins", "A consistent, rule-following demo month", "Getting bored of demo"] },
+      "reveal": { "correct": "A consistent, rule-following demo month", "explanation": "Consistency and discipline on demo — not a lucky streak — is what shows you're ready for the emotion of real money." }
+    }
+  ]
+}

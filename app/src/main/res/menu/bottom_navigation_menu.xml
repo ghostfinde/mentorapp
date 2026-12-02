@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mentor OS dock. Item ids are unchanged so every screen's navigation keeps working. -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/nav_home" android:icon="@drawable/ic_os_home" android:title="Home" />
+    <item android:id="@+id/nav_metatrader" android:icon="@drawable/ic_os_terminal" android:title="Terminal" />
+    <item android:id="@+id/nav_profile" android:icon="@drawable/ic_os_user" android:title="Me" />
+    <item android:id="@+id/nav_help" android:icon="@drawable/ic_os_help" android:title="Help" />
+</menu>

@@ -1,0 +1,32 @@
+{
+  "id": "m4s23", "title": "Position Sizing", "moduleNumber": 4, "reward": 100,
+  "cards": [
+    {
+      "id": "m4s23_c1", "kicker": "MODULE 4 · LESSON 23",
+      "heading": "Risk a small % per trade",
+      "infographic": { "type": "BAR_FILL", "a": "Risk per trade", "values": [1] },
+      "keyPoints": [
+        { "icon": "🎚️", "text": "Pros risk only 1–2% of the account on any single trade." },
+        { "icon": "🧮", "text": "Your lot size is chosen so that hitting your stop loss = that small %." },
+        { "icon": "🛟", "text": "This way no single loss can seriously hurt you." }
+      ]
+    },
+    {
+      "id": "m4s23_c2", "heading": "A simple worked example",
+      "infographic": { "type": "COMPARISON", "a": "Risk 1%", "b": "Risk 10%",
+        "labels": ["$10 on a $1,000 acct|$100 on a $1,000 acct", "10 losses in a row survivable|3 losses really hurt", "Calm decisions|Panic decisions"] },
+      "keyPoints": [
+        { "icon": "💵", "text": "On a $1,000 account, 1% risk = $10 at stake per trade." },
+        { "icon": "📏", "text": "Distance to your stop (in pips) decides the lot size that keeps risk at $10." },
+        { "icon": "🔁", "text": "Same % every time keeps your risk consistent as the account grows or shrinks." }
+      ],
+      "tip": "A free position-size calculator (or your broker's) does the lot-size maths for you — use one every trade."
+    },
+    {
+      "id": "m4s23_c3", "heading": "Quick check",
+      "prompt": "How much do most pros risk on a single trade?",
+      "interaction": { "type": "QUIZ", "choices": ["1–2% of the account", "About 25%", "Whatever feels right"] },
+      "reveal": { "correct": "1–2% of the account", "explanation": "Keeping risk to 1–2% per trade means even a string of losses barely dents the account, so you stay in the game." }
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Base application theme. -->
+    <style name="Base.Theme.Tradelinkea" parent="Theme.Material3.DayNight.NoActionBar">
+        <!-- Mentor OS: every AlertDialog in the app is dark glass, not stock white. -->
+        <item name="alertDialogTheme">@style/OsDialog</item>
+        <item name="materialAlertDialogTheme">@style/OsDialog</item>
+    </style>
+
+    <style name="OsDialog" parent="ThemeOverlay.MaterialComponents.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/bg_os_dialog</item>
+        <item name="android:textColorPrimary">#FFFFFF</item>
+        <item name="android:textColorSecondary">#B7C4D8</item>
+        <item name="android:textColorAlertDialogListItem">#FFFFFF</item>
+        <item name="colorAccent">#7FA6FF</item>
+        <item name="colorPrimary">#7FA6FF</item>
+        <item name="colorSurface">#121A2A</item>
+        <item name="colorOnSurface">#FFFFFF</item>
+        <item name="buttonBarPositiveButtonStyle">@style/OsDialogButton</item>
+        <item name="buttonBarNegativeButtonStyle">@style/OsDialogButton.Muted</item>
+        <item name="buttonBarNeutralButtonStyle">@style/OsDialogButton.Muted</item>
+    </style>
+
+    <style name="OsDialogButton" parent="Widget.MaterialComponents.Button.TextButton.Dialog">
+        <item name="android:textColor">#7FA6FF</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+
+    <style name="OsDialogButton.Muted">
+        <item name="android:textColor">#9FB0C8</item>
+    </style>
+
+    <style name="Theme.Tradelinkea" parent="Base.Theme.Tradelinkea" />
+
+    <!--
+        Host theme for the API-mode execution overlay.
+
+        The Activity exists only to give the overlay a window, so it must not
+        paint anything itself: whatever the user was looking at when the signal
+        arrived stays visible behind the dim. Without windowIsTranslucent the
+        transparent background renders black and the overlay looks like a
+        full-screen takeover instead of a popup.
+    -->
+    <!--
+        Bottom sheets in Live Analysis.
+
+        Without this the sheets render on Material3's own container background,
+        which is white when the device is in light mode — so a dark sheet sits
+        inside a white card with white rounded corners poking out. Making the
+        container transparent lets each sheet's own drawable be the whole
+        surface. The app is dark-only by design; the device's mode is not ours.
+    -->
+    <style name="Theme.LiveBottomSheet" parent="Theme.Material3.DayNight.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/Widget.LiveBottomSheet</item>
+        <item name="android:navigationBarColor">#0D1020</item>
+    </style>
+
+    <style name="Widget.LiveBottomSheet" parent="Widget.Material3.BottomSheet.Modal">
+        <item name="android:background">@android:color/transparent</item>
+        <item name="backgroundTint">@android:color/transparent</item>
+    </style>
+
+    <style name="Theme.ApiTradeExecution" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowContentOverlay">@null</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:backgroundDimEnabled">true</item>
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
+</resources>

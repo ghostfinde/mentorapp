@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Auto Backup rules for API 30 and below.
+
+  Everything is backed up by default, which is wrong for entitlement state: a
+  restore rewinds the scan counter to whatever the last cloud snapshot held, so
+  the number moves on its own, and clearing data then restoring is a free way to
+  reset the free-scan allowance.
+
+  Only the counters are excluded. Preferences, theme and licence details still
+  ride along so a user moving to a new phone is not starting from scratch.
+-->
+<full-backup-content>
+    <!-- Free / starter scan counts. -->
+    <exclude domain="sharedpref" path="ai_prefs.xml" />
+    <!-- AI scan history DB — large, and rebuildable by scanning again. -->
+    <exclude domain="database" path="ai_scans.db" />
+</full-backup-content>

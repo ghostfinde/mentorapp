@@ -1,0 +1,31 @@
+{
+  "id": "m5s29", "title": "Demo Trading Challenge", "moduleNumber": 5, "reward": 100,
+  "cards": [
+    {
+      "id": "m5s29_c1", "kicker": "MODULE 5 · LESSON 29",
+      "heading": "The 30-day demo challenge",
+      "infographic": { "type": "STACK_BARS", "title": "Build consistency, week by week",
+        "labels": ["Wk 1", "Wk 2", "Wk 3", "Wk 4"], "values": [1, 2, 3, 4] },
+      "keyPoints": [
+        { "icon": "🗓️", "text": "Trade your tested strategy on a demo for 30 days straight." },
+        { "icon": "🎯", "text": "Goal isn't profit — it's following your rules every single time." },
+        { "icon": "📓", "text": "Journal every trade and review at the end of each week." }
+      ]
+    },
+    {
+      "id": "m5s29_c2", "heading": "Consistency over winning",
+      "keyPoints": [
+        { "icon": "🧘", "text": "Practise managing trades calmly: leaving stops alone, letting winners run." },
+        { "icon": "🚫", "text": "Breaking your own rules counts as a fail — even on a winning trade." },
+        { "icon": "💪", "text": "30 disciplined days builds the habit that real money demands." }
+      ],
+      "tip": "If you can't follow your rules on demo, you definitely won't with real money on the line."
+    },
+    {
+      "id": "m5s29_c3", "heading": "Quick check",
+      "prompt": "The real goal of the demo challenge is…",
+      "interaction": { "type": "QUIZ", "choices": ["Maximum profit", "Following your rules consistently", "Trading as often as possible"] },
+      "reveal": { "correct": "Following your rules consistently", "explanation": "Demo is where you build discipline. Consistency with your rules — not the profit number — is what proves you're ready." }
+    }
+  ]
+}

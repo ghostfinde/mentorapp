@@ -1,0 +1,36 @@
+{
+  "id": "b33", "title": "Order Blocks", "moduleNumber": 6, "reward": 200,
+  "cards": [
+    {
+      "id": "b33_c1", "kicker": "BONUS · LESSON 33",
+      "heading": "The footprint before a big move",
+      "keyPoints": [
+        { "icon": "🧱", "text": "An order block is the last candle against the move, just before a strong push." },
+        { "icon": "🏦", "text": "It marks where institutions likely loaded up their positions." },
+        { "icon": "🔙", "text": "Price often returns to that zone later and reacts from it." }
+      ]
+    },
+    {
+      "id": "b33_c2", "heading": "An order block in action",
+      "chart": { "symbol": "GBP/USD", "timeframe": "1H",
+        "candles": [
+          {"o":70,"h":72,"l":64,"c":66},{"o":66,"h":67,"l":60,"c":62},{"o":62,"h":63,"l":57,"c":58},
+          {"o":58,"h":78,"l":57,"c":76},{"o":76,"h":82,"l":74,"c":80},{"o":80,"h":84,"l":78,"c":82},
+          {"o":82,"h":85,"l":74,"c":76},{"o":76,"h":78,"l":62,"c":64},{"o":64,"h":68,"l":60,"c":66},
+          {"o":66,"h":75,"l":62,"c":73},{"o":73,"h":80,"l":71,"c":78},{"o":78,"h":83,"l":76,"c":81}
+        ],
+        "annotations": [ { "type": "ZONE", "priceTop": 62, "priceBottom": 57, "color": "#16A34A", "animate": false } ] },
+      "keyPoints": [
+        { "icon": "🟩", "text": "The green band is the down-candle right before the big rally — the order block." },
+        { "icon": "🚀", "text": "Price exploded up from there." },
+        { "icon": "↩️", "text": "When price dipped back into the zone, buyers stepped in again." }
+      ]
+    },
+    {
+      "id": "b33_c3", "heading": "Quick check",
+      "prompt": "A bullish order block is usually the…",
+      "interaction": { "type": "QUIZ", "choices": ["Last down candle before a strong rally", "Biggest up candle of the day", "First candle of the week"] },
+      "reveal": { "correct": "Last down candle before a strong rally", "explanation": "That final down candle before price surges marks where big buyers likely positioned — a zone price often respects on the return." }
+    }
+  ]
+}

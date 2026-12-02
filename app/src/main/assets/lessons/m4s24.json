@@ -1,0 +1,31 @@
+{
+  "id": "m4s24", "title": "Building a Risk Plan", "moduleNumber": 4, "reward": 100,
+  "cards": [
+    {
+      "id": "m4s24_c1", "kicker": "MODULE 4 · LESSON 24",
+      "heading": "Set your limits in advance",
+      "infographic": { "type": "STACK_BARS", "title": "Example loss limits",
+        "labels": ["Per trade", "Daily", "Weekly"], "values": [1, 3, 6] },
+      "keyPoints": [
+        { "icon": "🚦", "text": "Daily loss limit — stop trading once you hit it. Walk away." },
+        { "icon": "📅", "text": "Weekly loss limit — protects you from a single bad week." },
+        { "icon": "🎯", "text": "Monthly target — a realistic goal, not a fantasy number." }
+      ]
+    },
+    {
+      "id": "m4s24_c2", "heading": "Rules beat willpower",
+      "keyPoints": [
+        { "icon": "✍️", "text": "Write the limits down before the week starts." },
+        { "icon": "🛑", "text": "When a limit is hit, the trading day is over — no exceptions." },
+        { "icon": "🧘", "text": "Pre-set rules protect you from yourself in the heat of the moment." }
+      ],
+      "tip": "Hitting your daily loss limit isn't failure — it's the plan working. It stops a bad day becoming a disaster."
+    },
+    {
+      "id": "m4s24_c3", "heading": "Quick check",
+      "prompt": "You hit your daily loss limit by midday. You should…",
+      "interaction": { "type": "QUIZ", "choices": ["Double size to win it back", "Stop trading for the day", "Remove your stop losses"] },
+      "reveal": { "correct": "Stop trading for the day", "explanation": "The limit exists to stop a bad day spiralling. Walk away, reset, and come back tomorrow with a clear head." }
+    }
+  ]
+}

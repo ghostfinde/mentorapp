@@ -1,0 +1,57 @@
+{
+  "id": "m2s8",
+  "title": "Understanding Price Charts",
+  "moduleNumber": 2,
+  "reward": 100,
+  "cards": [
+    {
+      "id": "m2s8_c1",
+      "kicker": "MODULE 2 · LESSON 8",
+      "heading": "Three ways to see price",
+      "infographic": {
+        "type": "COMPARISON",
+        "a": "Line chart",
+        "b": "Candlesticks",
+        "labels": [
+          "Only closing price|Full price story",
+          "Clean & simple|Open, high, low, close",
+          "Less detail|Most popular"
+        ]
+      },
+      "keyPoints": [
+        { "icon": "➖", "text": "Line chart — connects closing prices. Simple, big-picture." },
+        { "icon": "📊", "text": "Bar chart — shows open, high, low, close as bars." },
+        { "icon": "🕯️", "text": "Candlestick — the trader favourite, easiest to read at a glance." }
+      ]
+    },
+    {
+      "id": "m2s8_c2",
+      "heading": "Why traders love candlesticks",
+      "chart": {
+        "symbol": "EUR/USD",
+        "timeframe": "1H",
+        "candles": [
+          {"o":50,"h":58,"l":47,"c":55},{"o":55,"h":60,"l":52,"c":53},{"o":53,"h":62,"l":51,"c":60},
+          {"o":60,"h":64,"l":57,"c":58},{"o":58,"h":66,"l":56,"c":64},{"o":64,"h":68,"l":61,"c":62},
+          {"o":62,"h":67,"l":58,"c":66},{"o":66,"h":72,"l":64,"c":70},{"o":70,"h":73,"l":66,"c":68},
+          {"o":68,"h":74,"l":66,"c":73},{"o":73,"h":78,"l":71,"c":76},{"o":76,"h":79,"l":72,"c":74}
+        ]
+      },
+      "keyPoints": [
+        { "icon": "🟢", "text": "Green candles close higher than they opened (buyers won)." },
+        { "icon": "🔴", "text": "Red candles close lower than they opened (sellers won)." },
+        { "icon": "👀", "text": "One glance tells you who's in control and how strongly." }
+      ]
+    },
+    {
+      "id": "m2s8_c3",
+      "heading": "Quick check",
+      "prompt": "Which chart shows open, high, low and close at a glance?",
+      "interaction": { "type": "QUIZ", "choices": ["Line", "Candlestick", "Dot"] },
+      "reveal": {
+        "correct": "Candlestick",
+        "explanation": "Candlesticks pack all four prices — open, high, low, close — into one shape, which is why traders prefer them."
+      }
+    }
+  ]
+}

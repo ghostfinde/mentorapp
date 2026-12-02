@@ -1,0 +1,227 @@
+package com.mticon.mentorapp.store
+
+import android.content.Intent
+import android.graphics.Color
+import android.net.Uri
+import android.os.Bundle
+import android.text.InputFilter
+import android.text.InputType
+import android.view.Gravity
+import android.view.ViewGroup
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
+import com.mticon.mentorapp.R
+import com.mticon.mentorapp.ai.ScanManager
+import com.mticon.mentorapp.api.ApiClient
+import com.mticon.mentorapp.tenant.TenantConfig
+import com.mticon.mentorapp.tenant.TenantRepository
+import com.mticon.mentorapp.tenant.ThemeManager
+import com.mticon.mentorapp.ui.ScreenKit
+import com.mticon.mentorapp.utils.UiFeedback
+import com.mticon.mentorapp.utils.confirmHaptic
+import kotlinx.coroutines.launch
+
+/**
+ * The mentor's scan packs, their prices, and the ways to get scans:
+ * pay (PayFast), redeem a code from the mentor, or WhatsApp the mentor.
+ * Balances are per mentor and owned by the server.
+ */
+class ScanStoreActivity : AppCompatActivity() {
+
+    private lateinit var kit: ScreenKit
+    private lateinit var scanManager: ScanManager
+    private lateinit var balanceText: TextView
+    private lateinit var balanceSub: TextView
+    private var tenant: TenantConfig? = null
+    private var busy = false
+
+    private val checkoutLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { res ->
+        val data = res.data
+        val state = data?.getStringExtra(PayFastCheckoutActivity.EXTRA_STATE)
+        val message = data?.getStringExtra(PayFastCheckoutActivity.EXTRA_MESSAGE)
+        when (state) {
+            PaymentState.COMPLETE.name -> {
+                val bal = data.getIntExtra(PayFastCheckoutActivity.EXTRA_BALANCE, -1)
+                if (bal >= 0) scanManager.setCachedBalance(bal)
+                renderBalance()
+                confirmHaptic()
+                AlertDialog.Builder(this)
+                    .setTitle("Payment received ✓")
+                    .setMessage(message ?: "Your scans have been added.")
+                    .setPositiveButton(R.string.bot_pay_done) { _, _ -> setResult(RESULT_OK); refreshBalance() }
+                    .show()
+            }
+            PaymentState.CANCELLED.name -> UiFeedback.info(this, getString(R.string.bot_pay_cancelled))
+            PaymentState.FAILED.name -> UiFeedback.error(this, message ?: "The payment did not go through.")
+            PaymentState.PENDING.name -> UiFeedback.info(this, message ?: "Payment pending.")
+        }
+        refreshBalance()
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        kit = ScreenKit(this)
+        scanManager = ScanManager(this)
+        tenant = TenantRepository.current(this)
+        val appName = ThemeManager.appName(this)
+
+        val col = kit.scaffold(this, getString(R.string.store_title), "$appName · ${ThemeManager.scannerName(this)}")
+
+        intent.getStringExtra(EXTRA_REASON)?.takeIf { it.isNotBlank() }?.let { reason ->
+            col.addView(kit.card(12).apply {
+                background = kit.cardDrawable(Color.parseColor("#66FFB300"))
+                addView(kit.text(reason, 13f, Color.parseColor("#FFE082")))
+            })
+        }
+
+        // Balance
+        val balCard = kit.card()
+        balCard.addView(kit.text("YOUR SCANS", 11f, kit.colors.textSecondary, bold = true))
+        balanceText = kit.text("—", 34f, kit.colors.primary, bold = true)
+        balanceSub = kit.text("with $appName", 12f, kit.colors.textSecondary)
+        balCard.addView(balanceText)
+        balCard.addView(balanceSub)
+        col.addView(balCard)
+
+        // Packs
+        val packs = tenant?.scanPacks.orEmpty()
+        col.addView(kit.sectionLabel("Scan packs"))
+        if (packs.isEmpty()) {
+            col.addView(kit.card().apply {
+                addView(kit.text("Your mentor hasn't listed scan packs yet. Use a code or WhatsApp your mentor below.", 13f, kit.colors.textSecondary))
+            })
+        }
+        packs.forEach { col.addView(packCard(it)) }
+
+        if (packs.isNotEmpty()) {
+            col.addView(kit.text(
+                "Payments are processed securely by PayFast in ZAR. Scans are added to your balance with " +
+                    "$appName as soon as PayFast confirms the payment and never expire.",
+                11f, kit.colors.textSecondary
+            ).apply { setPadding(kit.dp(4), kit.dp(4), kit.dp(4), kit.dp(8)) })
+        }
+
+        // Redeem
+        col.addView(kit.sectionLabel(getString(R.string.scan_code_title)))
+        val redeem = kit.card()
+        redeem.addView(kit.text(getString(R.string.scan_code_blurb), 13f, kit.colors.textSecondary))
+        val input = kit.input(getString(R.string.scan_code_hint)).apply {
+            filters = arrayOf(InputFilter.AllCaps(), InputFilter.LengthFilter(40))
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS
+            gravity = Gravity.CENTER
+        }
+        redeem.addView(input)
+        lateinit var redeemBtn: TextView
+        redeemBtn = kit.button(getString(R.string.scan_code_redeem)) {
+            if (busy) return@button
+            busy = true
+            redeemBtn.text = getString(R.string.scan_code_checking)
+            lifecycleScope.launch {
+                when (val r = scanManager.redeem(input.text.toString())) {
+                    is ScanManager.RedeemResult.Success -> {
+                        input.setText("")
+                        renderBalance()
+                        redeemBtn.confirmHaptic()
+                        UiFeedback.success(this@ScanStoreActivity, getString(R.string.scan_code_success_balance, r.scans, r.balance))
+                        setResult(RESULT_OK)
+                    }
+                    is ScanManager.RedeemResult.Failure -> UiFeedback.error(this@ScanStoreActivity, r.message)
+                }
+                busy = false
+                redeemBtn.text = getString(R.string.scan_code_redeem)
+            }
+        }
+        redeem.addView(redeemBtn)
+        col.addView(redeem)
+
+        // WhatsApp
+        tenant?.whatsappUrl("Hi, I'd like to buy AI scans for $appName.")?.let { wa ->
+            col.addView(kit.sectionLabel("Need help?"))
+            col.addView(kit.button("💬  WhatsApp your mentor", filled = false) {
+                runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(wa))) }
+                    .onFailure { UiFeedback.error(this, "WhatsApp isn't installed") }
+            })
+        }
+
+        col.addView(kit.text(ThemeManager.disclaimer(this), 10f, kit.colors.textSecondary).apply {
+            setPadding(kit.dp(4), kit.dp(24), kit.dp(4), 0)
+        })
+
+        renderBalance()
+        refreshBalance()
+    }
+
+    private fun packCard(pack: TenantConfig.ScanPack): LinearLayout {
+        val card = kit.card()
+        if (pack.popular) card.background = kit.cardDrawable(kit.colors.primary)
+        val top = kit.row()
+        val left = kit.column()
+        left.addView(kit.text(pack.name, 16f, kit.colors.textPrimary, bold = true))
+        left.addView(kit.text("${pack.scans} AI scans", 12f, kit.colors.textSecondary))
+        top.addView(left, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        if (pack.popular) top.addView(kit.pill("POPULAR"))
+        card.addView(top)
+
+        val perScan = if (pack.scans > 0) pack.priceZar / pack.scans else 0.0
+        card.addView(kit.row().apply {
+            setPadding(0, kit.dp(8), 0, 0)
+            addView(kit.text(pack.priceLabel, 24f, kit.colors.primary, bold = true))
+            addView(kit.text("  · R%.2f per scan".format(perScan), 12f, kit.colors.textSecondary))
+        })
+        card.addView(kit.button("Buy ${pack.scans} scans · ${pack.priceLabel}") { buy(pack) })
+        return card
+    }
+
+    private fun buy(pack: TenantConfig.ScanPack) {
+        if (busy) return
+        val providers = PaymentProviders.available(tenant)
+        if (providers.isEmpty()) {
+            UiFeedback.error(this, "Online payment isn't available. Use a code from your mentor.")
+            return
+        }
+        val provider = providers.first()
+        busy = true
+        lifecycleScope.launch {
+            try {
+                val session = provider.createCheckout(
+                    this@ScanStoreActivity,
+                    PurchaseItem("scan_pack", pack.id, pack.name, pack.priceZar, pack.scans)
+                )
+                checkoutLauncher.launch(PayFastCheckoutActivity.intent(this@ScanStoreActivity, provider, session))
+            } catch (e: ApiClient.UnreachableException) {
+                UiFeedback.error(this@ScanStoreActivity, e.message ?: "You're offline.")
+            } catch (e: Exception) {
+                UiFeedback.error(this@ScanStoreActivity, e.message ?: "Couldn't start the payment.")
+            } finally {
+                busy = false
+            }
+        }
+    }
+
+    private fun renderBalance() {
+        val b = scanManager.cachedBalance()
+        balanceText.text = if (b < 0) "—" else b.toString()
+        balanceText.setTextColor(if (b == 0) Color.parseColor("#FF5252") else kit.colors.primary)
+    }
+
+    private fun refreshBalance() {
+        lifecycleScope.launch {
+            runCatching { scanManager.refreshBalance() }
+                .onSuccess {
+                    renderBalance()
+                    if (it.freeRemaining > 0) balanceSub.text = "with ${ThemeManager.appName(this@ScanStoreActivity)} · includes ${it.freeRemaining} free"
+                }
+                .onFailure { if (scanManager.cachedBalance() < 0) balanceSub.text = "Couldn't load your balance — check your connection" }
+        }
+    }
+
+    private fun confirmHaptic() = window.decorView.confirmHaptic()
+
+    companion object {
+        const val EXTRA_REASON = "reason"
+    }
+}

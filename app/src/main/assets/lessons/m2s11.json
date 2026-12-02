@@ -1,0 +1,39 @@
+{
+  "id": "m2s11",
+  "title": "Market Structure",
+  "moduleNumber": 2,
+  "reward": 100,
+  "cards": [
+    {
+      "id": "m2s11_c1",
+      "kicker": "MODULE 2 · LESSON 11",
+      "heading": "Trends are built from swings",
+      "infographic": { "type": "MARKET_STRUCTURE", "a": "up" },
+      "keyPoints": [
+        { "icon": "📈", "text": "An uptrend makes higher highs (HH) and higher lows (HL)." },
+        { "icon": "🪜", "text": "Price climbs like a staircase — push up, small pullback, push higher." },
+        { "icon": "🟢", "text": "While that pattern holds, the trend is still up." }
+      ]
+    },
+    {
+      "id": "m2s11_c2",
+      "heading": "Downtrends flip the pattern",
+      "infographic": { "type": "MARKET_STRUCTURE", "a": "down" },
+      "keyPoints": [
+        { "icon": "📉", "text": "A downtrend makes lower highs (LH) and lower lows (LL)." },
+        { "icon": "↔️", "text": "When highs and lows stop progressing, the market is ranging (sideways)." }
+      ],
+      "tip": "Trade with the trend. Buying in an uptrend and selling in a downtrend keeps the odds on your side."
+    },
+    {
+      "id": "m2s11_c3",
+      "heading": "Quick check",
+      "prompt": "An uptrend is a series of…",
+      "interaction": { "type": "QUIZ", "choices": ["Lower highs and lower lows", "Higher highs and higher lows", "Equal highs and lows"] },
+      "reveal": {
+        "correct": "Higher highs and higher lows",
+        "explanation": "Each swing peaks higher than the last and each dip stays higher than the last — that staircase up defines an uptrend."
+      }
+    }
+  ]
+}

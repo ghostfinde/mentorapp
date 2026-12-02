@@ -1,0 +1,31 @@
+{
+  "id": "b31", "title": "Smart Money Concepts (SMC)", "moduleNumber": 6, "reward": 200,
+  "cards": [
+    {
+      "id": "b31_c1", "kicker": "BONUS · LESSON 31",
+      "heading": "Trading like the institutions",
+      "infographic": { "type": "COMPARISON", "a": "Retail thinking", "b": "Smart money",
+        "labels": ["Chases breakouts|Waits at key zones", "Stops in obvious spots|Hunts those stops", "Reacts late|Plans ahead"] },
+      "keyPoints": [
+        { "icon": "🏦", "text": "SMC tries to read what large institutions ('smart money') are doing." },
+        { "icon": "💧", "text": "It focuses on liquidity, order blocks and fair value gaps — the next few lessons." },
+        { "icon": "🧩", "text": "It's an advanced lens — build it on top of solid basics, not instead of them." }
+      ],
+      "tip": "SMC is powerful but easy to over-complicate. Master structure and risk first."
+    },
+    {
+      "id": "b31_c2", "heading": "The core idea",
+      "keyPoints": [
+        { "icon": "🎯", "text": "Big players need to fill huge orders, so they push price to where liquidity sits." },
+        { "icon": "🔄", "text": "That often means grabbing stops, then reversing in their true direction." },
+        { "icon": "👀", "text": "SMC traders try to enter WITH that smart money, not against it." }
+      ]
+    },
+    {
+      "id": "b31_c3", "heading": "Quick check",
+      "prompt": "Smart Money Concepts mainly tries to…",
+      "interaction": { "type": "QUIZ", "choices": ["Copy retail breakouts", "Follow what large institutions are likely doing", "Ignore risk management"] },
+      "reveal": { "correct": "Follow what large institutions are likely doing", "explanation": "SMC reads the footprints of big players — liquidity, order blocks, gaps — to trade alongside them rather than against them." }
+    }
+  ]
+}

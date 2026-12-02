@@ -1,0 +1,227 @@
+package com.mticon.mentorapp.tenant
+
+import android.app.Activity
+import android.content.Intent
+import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
+import android.net.Uri
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
+import com.mticon.mentorapp.R
+import com.mticon.mentorapp.ai.ScanManager
+import com.mticon.mentorapp.bot.BotScannerService
+import com.mticon.mentorapp.bot.data.BotRepository
+import com.mticon.mentorapp.news.NewsActivity
+import com.mticon.mentorapp.settings.SettingsActivity
+import com.mticon.mentorapp.store.ScanStoreActivity
+import com.mticon.mentorapp.ui.ScreenKit
+import com.mticon.mentorapp.utils.UiFeedback
+import com.mticon.mentorapp.utils.tapHaptic
+
+/**
+ * Applies the mentor's config to the home screen: the brand bar, which module
+ * cards show, the scanner name, news / broker links / WhatsApp, and the
+ * disclaimer. Safe to call repeatedly (onCreate, onResume, after a refresh).
+ */
+object MentorHome {
+
+    /** Module → the home views it owns. */
+    private val SCANNER_VIEWS = intArrayOf(R.id.cardAiChartScan, R.id.cardPairAnalysis)
+    private val BOT_VIEWS = intArrayOf(R.id.cardAiAlgoBot, R.id.panelBotLive)
+    private val SIGNAL_VIEWS = intArrayOf(
+        R.id.header_card, R.id.action_buttons_container, R.id.select_ea_title, R.id.ea_selection_card,
+        R.id.add_robot_button, R.id.no_license_container, R.id.subscription_warning_card, R.id.status_strip
+    )
+    private val EDUCATION_VIEWS = intArrayOf(R.id.cardLearnForex)
+    private val NEWS_VIEWS = intArrayOf(R.id.cardCommunity)
+
+    fun bind(activity: Activity) {
+        val tenant = TenantRepository.current(activity)
+
+        buildBrandBar(activity, tenant)
+        applyModules(activity, tenant)
+        applyTexts(activity, tenant)
+        buildExtras(activity, tenant)
+    }
+
+    /**
+     * Only hides; never forces a view visible, so the licence-driven logic
+     * in MainActivity keeps deciding which signal views show when signals are on.
+     */
+    fun applyModules(activity: Activity, tenant: TenantConfig? = TenantRepository.current(activity)) {
+        val m = tenant?.modules ?: TenantConfig.Modules()
+        fun hide(ids: IntArray, enabled: Boolean) {
+            if (enabled) return
+            ids.forEach { activity.findViewById<View>(it)?.visibility = View.GONE }
+        }
+        hide(SCANNER_VIEWS, m.scanner)
+        hide(BOT_VIEWS, m.bot)
+        hide(SIGNAL_VIEWS, m.signals)
+        hide(EDUCATION_VIEWS, m.education)
+        hide(NEWS_VIEWS, m.news)
+
+        // The old Live Analysis card now opens the same Pair Analysis screen; show one entry only.
+        activity.findViewById<View>(R.id.cardAnalysis)?.visibility = View.GONE
+
+        // A mentor who switched the bot off must not leave a bot trading.
+        if (!m.bot) {
+            val repo = BotRepository(activity)
+            if (repo.currentSession() != null) {
+                repo.stopSession("Your mentor turned the AI bot off")
+                BotScannerService.stop(activity)
+            }
+        }
+    }
+
+    private fun applyTexts(activity: Activity, tenant: TenantConfig?) {
+        val name = ThemeManager.appName(activity)
+        activity.findViewById<TextView>(R.id.hero_powered_by)?.text = "Powered by $name"
+        activity.findViewById<TextView>(R.id.tvScannerCardTitle)?.text =
+            ThemeManager.layout(activity).title("scanner") ?: ThemeManager.scannerName(activity)
+        activity.findViewById<TextView>(R.id.tvScannerTag)?.text = when {
+            (tenant?.freeScans ?: 0) > 0 -> "✦ ${tenant!!.freeScans} free scans to start"
+            else -> "✦ Uses your scan balance"
+        }
+        val balance = ScanManager(activity).cachedBalance()
+        if (balance >= 0) {
+            activity.findViewById<TextView>(R.id.tvScannerTag)?.text = "✦ $balance scans left · tap to scan"
+        }
+    }
+
+    private fun greeting(): String = when (java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)) {
+        in 5..11 -> "Good morning"
+        in 12..16 -> "Good afternoon"
+        in 17..21 -> "Good evening"
+        else -> "Markets never sleep"
+    }
+
+    private fun buildBrandBar(activity: Activity, tenant: TenantConfig?) {
+        val bar = activity.findViewById<LinearLayout>(R.id.mentor_brand_bar) ?: return
+        bar.removeAllViews()
+        val kit = ScreenKit(activity)
+        val c = kit.colors
+
+        val row = kit.row().apply { setPadding(kit.dp(18), kit.dp(14), kit.dp(12), kit.dp(10)) }
+
+        // Logo inside a glowing ring
+        val ring = android.widget.FrameLayout(activity).apply {
+            layoutParams = LinearLayout.LayoutParams(kit.dp(46), kit.dp(46))
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(c.primary, c.accent)).apply {
+                shape = GradientDrawable.OVAL
+            }
+            setPadding(kit.dp(2), kit.dp(2), kit.dp(2), kit.dp(2))
+        }
+        val logo = ImageView(activity).apply {
+            scaleType = ImageView.ScaleType.CENTER_CROP
+            clipToOutline = true
+            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(c.background) }
+        }
+        ring.addView(logo, android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        ThemeManager.loadLogo(logo)
+        row.addView(ring)
+
+        val texts = kit.column().apply { setPadding(kit.dp(12), 0, 0, 0) }
+        if (ThemeManager.layout(activity).showGreeting) texts.addView(kit.text(greeting().uppercase(), 10f, com.mticon.mentorapp.utils.ThemeHelper.lightenColor(c.primary, 0.35f), bold = true).apply {
+            letterSpacing = 0.2f
+        })
+        texts.addView(kit.text(ThemeManager.appName(activity), 18f, Color.WHITE, bold = true).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END })
+        row.addView(texts, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+
+        fun icon(res: Int, cd: String, onClick: () -> Unit) = ImageView(activity).apply {
+            setImageResource(res)
+            imageTintList = android.content.res.ColorStateList.valueOf(Color.WHITE)
+            contentDescription = cd
+            setPadding(kit.dp(10), kit.dp(10), kit.dp(10), kit.dp(10))
+            background = com.mticon.mentorapp.ui.HomeStyler.glass(activity, 999f, 0.2f, 0.08f)
+            layoutParams = LinearLayout.LayoutParams(kit.dp(40), kit.dp(40)).apply { marginStart = kit.dp(8) }
+            setOnClickListener { it.tapHaptic(); onClick() }
+        }
+        if (tenant?.modules?.scanner != false) {
+            row.addView(icon(R.drawable.ic_os_store, activity.getString(R.string.store_title)) {
+                activity.startActivity(Intent(activity, ScanStoreActivity::class.java))
+            })
+        }
+        tenant?.whatsappUrl()?.let { url ->
+            row.addView(icon(R.drawable.ic_os_chat, "WhatsApp your mentor") {
+                runCatching { activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+                    .onFailure { UiFeedback.error(activity, "WhatsApp isn't installed") }
+            })
+        }
+        row.addView(icon(R.drawable.ic_os_settings, activity.getString(R.string.cd_settings)) {
+            activity.startActivity(Intent(activity, SettingsActivity::class.java))
+        })
+        bar.addView(row)
+    }
+
+    private fun buildExtras(activity: Activity, tenant: TenantConfig?) {
+        val box = activity.findViewById<LinearLayout>(R.id.mentor_extras_container) ?: return
+        box.removeAllViews()
+        val kit = ScreenKit(activity)
+        val side = kit.dp(16)
+        fun LinearLayout.margins(): LinearLayout = apply {
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                setMargins(side, kit.dp(12), side, 0)
+            }
+        }
+
+        if (tenant?.modules?.news != false) {
+            val news = kit.row().apply {
+                setPadding(kit.dp(14), kit.dp(14), kit.dp(14), kit.dp(14))
+                background = com.mticon.mentorapp.ui.HomeStyler.glass(activity, 20f)
+                layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                    setMargins(side, kit.dp(0), side, kit.dp(8))
+                }
+                isClickable = true
+                setOnClickListener { it.tapHaptic(); activity.startActivity(Intent(activity, NewsActivity::class.java)) }
+            }
+            news.addView(ImageView(activity).apply {
+                setImageResource(R.drawable.ic_os_news)
+                imageTintList = android.content.res.ColorStateList.valueOf(Color.WHITE)
+                setPadding(kit.dp(10), kit.dp(10), kit.dp(10), kit.dp(10))
+                background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(kit.colors.secondary, kit.colors.accent)).apply {
+                    cornerRadius = kit.dp(14).toFloat()
+                }
+                layoutParams = LinearLayout.LayoutParams(kit.dp(42), kit.dp(42))
+            })
+            val t = kit.column().apply { setPadding(kit.dp(14), 0, 0, 0) }
+            t.addView(kit.text("Market news", 15f, Color.WHITE, bold = true))
+            t.addView(kit.text("Updates and analysis from ${ThemeManager.appName(activity)}", 12f, Color.parseColor("#9FB0C8")))
+            news.addView(t, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            news.addView(ImageView(activity).apply {
+                setImageResource(R.drawable.ic_os_chevron)
+                imageTintList = android.content.res.ColorStateList.valueOf(Color.parseColor("#7F95B4"))
+                layoutParams = LinearLayout.LayoutParams(kit.dp(20), kit.dp(20))
+            })
+            box.addView(news)
+        }
+
+        val brokers = tenant?.brokerLinks.orEmpty()
+        if (brokers.isNotEmpty()) {
+            box.addView(kit.sectionLabel("Recommended brokers").apply { setPadding(side + kit.dp(4), kit.dp(18), 0, 0) })
+            brokers.forEach { b ->
+                val card = kit.card(14).margins()
+                card.isClickable = true
+                card.setOnClickListener {
+                    runCatching { activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(b.url))) }
+                        .onFailure { UiFeedback.error(activity, "No browser available") }
+                }
+                card.addView(kit.row().apply {
+                    val t = kit.column()
+                    t.addView(kit.text(b.name, 15f, kit.colors.textPrimary, bold = true))
+                    b.note?.let { t.addView(kit.text(it, 12f, kit.colors.textSecondary)) }
+                    addView(t, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                    addView(kit.pill("Open account"))
+                })
+                box.addView(card)
+            }
+        }
+
+        box.addView(kit.text(ThemeManager.disclaimer(activity), 10f, kit.colors.textSecondary).apply {
+            setPadding(side + kit.dp(4), kit.dp(18), side, kit.dp(12))
+        })
+    }
+}

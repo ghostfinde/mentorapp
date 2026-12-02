@@ -1,0 +1,31 @@
+{
+  "id": "m5s26", "title": "What Is a Trading Strategy?", "moduleNumber": 5, "reward": 100,
+  "cards": [
+    {
+      "id": "m5s26_c1", "kicker": "MODULE 5 · LESSON 26",
+      "heading": "Rules, not feelings",
+      "infographic": { "type": "COMPARISON", "a": "Strategy", "b": "Guessing",
+        "labels": ["Clear rules|Gut feeling", "Repeatable|Random", "Measurable edge|Hope"] },
+      "keyPoints": [
+        { "icon": "📋", "text": "A strategy is a fixed set of rules for when to enter, exit and how much to risk." },
+        { "icon": "🔁", "text": "Because it's repeatable, you can test it and improve it." },
+        { "icon": "🎲", "text": "Without rules you're gambling — results are random and impossible to fix." }
+      ]
+    },
+    {
+      "id": "m5s26_c2", "heading": "Why rules win",
+      "keyPoints": [
+        { "icon": "🧊", "text": "Rules keep you calm — the decision is already made before the trade." },
+        { "icon": "📊", "text": "They turn trading into data you can analyse, not stories you tell yourself." },
+        { "icon": "🛠️", "text": "A losing rule can be fixed. A random feeling can't." }
+      ],
+      "tip": "A simple strategy you actually follow beats a brilliant one you abandon under pressure."
+    },
+    {
+      "id": "m5s26_c3", "heading": "Quick check",
+      "prompt": "The main benefit of a rules-based strategy is that it's…",
+      "interaction": { "type": "QUIZ", "choices": ["Always profitable", "Repeatable and testable", "Faster than other traders"] },
+      "reveal": { "correct": "Repeatable and testable", "explanation": "Rules make your trading repeatable, which means you can measure it, test it and improve it — that's how an edge is built." }
+    }
+  ]
+}

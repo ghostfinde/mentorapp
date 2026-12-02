@@ -1,0 +1,31 @@
+{
+  "id": "m3s17", "title": "RSI Indicator", "moduleNumber": 3, "reward": 100,
+  "cards": [
+    {
+      "id": "m3s17_c1", "kicker": "MODULE 3 · LESSON 17",
+      "heading": "RSI: a 0–100 momentum gauge",
+      "infographic": { "type": "METER", "values": [76] },
+      "keyPoints": [
+        { "icon": "📊", "text": "RSI measures how strong recent moves are, on a scale of 0 to 100." },
+        { "icon": "🔥", "text": "Above 70 = overbought: the up-move may be overstretched." },
+        { "icon": "🧊", "text": "Below 30 = oversold: the down-move may be overstretched." }
+      ]
+    },
+    {
+      "id": "m3s17_c2", "heading": "Oversold + divergence",
+      "infographic": { "type": "METER", "values": [22] },
+      "keyPoints": [
+        { "icon": "↩️", "text": "Oversold doesn't mean 'buy now' — it means watch for a turn." },
+        { "icon": "🔀", "text": "Divergence: price makes a new low but RSI doesn't — momentum is fading." },
+        { "icon": "🎯", "text": "RSI works best alongside structure and levels, not alone." }
+      ],
+      "tip": "In a strong trend, RSI can stay overbought or oversold for a long time. Don't fight the trend with it."
+    },
+    {
+      "id": "m3s17_c3", "heading": "Quick check",
+      "prompt": "An RSI reading of 78 suggests price is…",
+      "interaction": { "type": "QUIZ", "choices": ["Oversold", "Overbought", "Neutral"] },
+      "reveal": { "correct": "Overbought", "explanation": "Above 70 is the overbought zone — the recent rally is strong and possibly overstretched, so a pullback becomes more likely." }
+    }
+  ]
+}

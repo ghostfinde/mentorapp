@@ -1,0 +1,31 @@
+{
+  "id": "b36", "title": "News Trading", "moduleNumber": 6, "reward": 200,
+  "cards": [
+    {
+      "id": "b36_c1", "kicker": "BONUS · LESSON 36",
+      "heading": "When the calendar moves the market",
+      "infographic": { "type": "COMPARISON", "a": "Before news", "b": "On release",
+        "labels": ["Calm, ranging|Sudden spikes", "Normal spreads|Spreads widen", "Plan ahead|Chaos for seconds"] },
+      "keyPoints": [
+        { "icon": "🗞️", "text": "High-impact news (rates, jobs, inflation) can move price violently in seconds." },
+        { "icon": "📅", "text": "An economic calendar tells you exactly when these releases hit." },
+        { "icon": "↔️", "text": "Spreads widen and price can whipsaw both ways before settling." }
+      ]
+    },
+    {
+      "id": "b36_c2", "heading": "Two safe approaches",
+      "keyPoints": [
+        { "icon": "🚪", "text": "Avoid: close or skip trades around big news to dodge the chaos." },
+        { "icon": "🎯", "text": "React: wait for the dust to settle, then trade the clear direction." },
+        { "icon": "🚫", "text": "Beginners should NOT gamble on the spike itself — it traps both sides." }
+      ],
+      "tip": "Know what's on the calendar each day. Getting caught by surprise news is avoidable."
+    },
+    {
+      "id": "b36_c3", "heading": "Quick check",
+      "prompt": "For a beginner, the safest way to handle big news is to…",
+      "interaction": { "type": "QUIZ", "choices": ["Bet big on the first spike", "Avoid it, or wait for the dust to settle", "Remove all stop losses"] },
+      "reveal": { "correct": "Avoid it, or wait for the dust to settle", "explanation": "The initial spike whipsaws both directions and spreads blow out. Sidestep it, or wait for a clear post-news direction." }
+    }
+  ]
+}

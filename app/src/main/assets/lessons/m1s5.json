@@ -1,0 +1,53 @@
+{
+  "id": "m1s5",
+  "title": "Understanding Leverage",
+  "moduleNumber": 1,
+  "reward": 100,
+  "cards": [
+    {
+      "id": "m1s5_c1",
+      "kicker": "MODULE 1 · LESSON 5",
+      "heading": "Leverage = borrowed buying power",
+      "infographic": {
+        "type": "STACK_BARS",
+        "title": "Buying power multiplier",
+        "labels": ["1:100", "1:500", "1:1000"],
+        "values": [100, 500, 1000]
+      },
+      "keyPoints": [
+        { "icon": "💪", "text": "Leverage lets a small deposit control a much bigger position." },
+        { "icon": "🔢", "text": "At 1:100, $100 controls $10,000 in the market." },
+        { "icon": "🚀", "text": "Higher leverage = more buying power from the same cash." }
+      ],
+      "tip": "Leverage doesn't change your risk by itself — your lot size does. Big leverage just makes big lots possible."
+    },
+    {
+      "id": "m1s5_c2",
+      "heading": "A double-edged sword",
+      "infographic": {
+        "type": "COMPARISON",
+        "a": "Benefit",
+        "b": "Risk",
+        "labels": [
+          "Control big positions|Lose money faster",
+          "Small capital needed|Account wiped quicker",
+          "More flexibility|Margin calls"
+        ]
+      },
+      "keyPoints": [
+        { "icon": "✅", "text": "Used carefully, leverage makes small accounts viable." },
+        { "icon": "⚠️", "text": "Used recklessly, it magnifies losses just as fast as gains." }
+      ]
+    },
+    {
+      "id": "m1s5_c3",
+      "heading": "Quick check",
+      "prompt": "With 1:100 leverage, how much can $100 control?",
+      "interaction": { "type": "QUIZ", "choices": ["$1,000", "$10,000", "$100"] },
+      "reveal": {
+        "correct": "$10,000",
+        "explanation": "1:100 means each $1 controls $100, so $100 controls $10,000. Powerful — and exactly why position sizing and stop losses matter."
+      }
+    }
+  ]
+}

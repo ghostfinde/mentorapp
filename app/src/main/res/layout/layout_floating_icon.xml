@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="80dp"
+    android:layout_height="80dp"
+    android:clipChildren="false"
+    android:clipToPadding="false">
+
+    <!-- Holographic glow effect layer - orbital arcs, ripples, particles -->
+    <com.mticon.mentorapp.views.HolographicGlowView
+        android:id="@+id/holographic_glow"
+        android:layout_width="80dp"
+        android:layout_height="80dp"
+        android:layout_gravity="center" />
+
+    <!-- Outer soft halo - blurred glow behind the neon border -->
+    <View
+        android:id="@+id/outer_halo"
+        android:layout_width="52dp"
+        android:layout_height="52dp"
+        android:layout_gravity="center"
+        android:alpha="0.5" />
+
+    <!-- Neon border ring - animated color cycling rim -->
+    <View
+        android:id="@+id/neon_border_ring"
+        android:layout_width="46dp"
+        android:layout_height="46dp"
+        android:layout_gravity="center" />
+
+    <!-- Main icon card with animated energy core background -->
+    <androidx.cardview.widget.CardView
+        android:id="@+id/floating_card"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_gravity="center"
+        app:cardCornerRadius="20dp"
+        app:cardElevation="6dp"
+        app:cardBackgroundColor="#0F0F10">
+
+        <!-- Energy core background - rotating plasma, sparkles, grid -->
+        <!-- This animates behind the transparent icon -->
+        <com.mticon.mentorapp.views.EnergyCoreBgView
+            android:id="@+id/energy_core_bg"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <!-- Transparent app icon sits on top of the energy core -->
+        <ImageView
+            android:id="@+id/floating_money_icon"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:src="@drawable/itradelogot"
+            android:scaleType="centerCrop"
+            android:contentDescription="Trading bot status" />
+
+    </androidx.cardview.widget.CardView>
+
+</FrameLayout>

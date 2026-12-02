@@ -1,0 +1,31 @@
+{
+  "id": "b37", "title": "Gold (XAUUSD) Trading", "moduleNumber": 6, "reward": 200,
+  "cards": [
+    {
+      "id": "b37_c1", "kicker": "BONUS · LESSON 37",
+      "heading": "Gold moves differently",
+      "infographic": { "type": "STACK_BARS", "title": "Relative daily movement",
+        "labels": ["EUR/USD", "GBP/USD", "Gold"], "values": [2, 3, 6] },
+      "keyPoints": [
+        { "icon": "🥇", "text": "Gold (XAU/USD) is a safe-haven asset — money flows in during uncertainty." },
+        { "icon": "🎢", "text": "It's far more volatile than most forex pairs — bigger, faster swings." },
+        { "icon": "🛡️", "text": "That means wider stops and SMALLER position sizes to keep risk equal." }
+      ]
+    },
+    {
+      "id": "b37_c2", "heading": "Respect its size",
+      "keyPoints": [
+        { "icon": "📏", "text": "Gold's pip value and movement are larger — your usual lot size is too big." },
+        { "icon": "📰", "text": "It reacts hard to USD news, interest rates and global fear." },
+        { "icon": "🧮", "text": "Always recalculate position size for gold — don't reuse your EUR/USD size." }
+      ],
+      "tip": "Many accounts blow up on gold by using forex-sized positions. Size down for its volatility."
+    },
+    {
+      "id": "b37_c3", "heading": "Quick check",
+      "prompt": "Because gold is more volatile than forex, you should generally use…",
+      "interaction": { "type": "QUIZ", "choices": ["Bigger positions", "Smaller positions and wider stops", "No stop loss"] },
+      "reveal": { "correct": "Smaller positions and wider stops", "explanation": "Gold swings hard, so wider stops are needed — which means a smaller position to keep the money risked the same as any other trade." }
+    }
+  ]
+}

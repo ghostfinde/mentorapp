@@ -1,0 +1,33 @@
+{
+  "id": "m5s27", "title": "Strategy Components", "moduleNumber": 5, "reward": 100,
+  "cards": [
+    {
+      "id": "m5s27_c1", "kicker": "MODULE 5 · LESSON 27",
+      "heading": "The five building blocks",
+      "infographic": { "type": "STACK_BARS", "title": "A trade, step by step",
+        "labels": ["Trend", "Setup", "Entry", "Stop", "Target"], "values": [1, 2, 3, 2, 4] },
+      "keyPoints": [
+        { "icon": "🧭", "text": "Trend — which way is the market going? Trade with it." },
+        { "icon": "🎯", "text": "Setup — the specific condition you wait for (e.g. pullback to support)." },
+        { "icon": "🚪", "text": "Entry — the exact trigger to get in." }
+      ]
+    },
+    {
+      "id": "m5s27_c2", "heading": "Don't forget the exits",
+      "infographic": { "type": "COMPARISON", "a": "Complete plan", "b": "Missing a piece",
+        "labels": ["Entry + stop + target|Entry only", "Knows where it's wrong|Hopes for the best", "Defined risk|Unknown risk"] },
+      "keyPoints": [
+        { "icon": "🛑", "text": "Stop loss — where the idea is proven wrong." },
+        { "icon": "🏁", "text": "Take profit — where you cash in." },
+        { "icon": "✅", "text": "All five together = a complete, tradeable plan." }
+      ],
+      "tip": "If a 'strategy' doesn't tell you where to place your stop, it isn't finished yet."
+    },
+    {
+      "id": "m5s27_c3", "heading": "Quick check",
+      "prompt": "Which piece tells you where your trade idea is WRONG?",
+      "interaction": { "type": "QUIZ", "choices": ["Entry", "Stop loss", "Trend"] },
+      "reveal": { "correct": "Stop loss", "explanation": "Your stop loss marks the price where your idea is invalid. Knowing it before entry is what defines your risk." }
+    }
+  ]
+}

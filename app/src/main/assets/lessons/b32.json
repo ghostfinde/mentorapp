@@ -1,0 +1,37 @@
+{
+  "id": "b32", "title": "Liquidity", "moduleNumber": 6, "reward": 200,
+  "cards": [
+    {
+      "id": "b32_c1", "kicker": "BONUS · LESSON 32",
+      "heading": "Where the stops are resting",
+      "keyPoints": [
+        { "icon": "💧", "text": "Liquidity = clusters of stop-loss and pending orders." },
+        { "icon": "📍", "text": "It piles up above equal highs and below equal lows — obvious spots." },
+        { "icon": "🎣", "text": "Price is often drawn to these pools to 'fill' big orders." }
+      ]
+    },
+    {
+      "id": "b32_c2", "heading": "A liquidity grab",
+      "chart": { "symbol": "EUR/USD", "timeframe": "1H",
+        "candles": [
+          {"o":50,"h":55,"l":48,"c":54},{"o":54,"h":62,"l":52,"c":60},{"o":60,"h":70,"l":58,"c":67},
+          {"o":67,"h":71,"l":64,"c":65},{"o":65,"h":68,"l":60,"c":62},{"o":62,"h":70,"l":60,"c":66},
+          {"o":66,"h":71,"l":63,"c":64},{"o":64,"h":67,"l":58,"c":60},{"o":60,"h":66,"l":58,"c":64},
+          {"o":64,"h":78,"l":62,"c":68},{"o":68,"h":71,"l":60,"c":62},{"o":62,"h":66,"l":56,"c":58}
+        ],
+        "annotations": [ { "type": "HLINE", "price": 71, "label": "Liquidity (equal highs)", "color": "#F59E0B", "animate": false } ] },
+      "keyPoints": [
+        { "icon": "📈", "text": "Price made equal highs around 71 — stops piled up just above." },
+        { "icon": "⚡", "text": "It then spiked above to grab that liquidity…" },
+        { "icon": "↩️", "text": "…and reversed. Classic stop-hunt then reverse." }
+      ],
+      "tip": "Obvious equal highs/lows are magnets. Be cautious putting your stop right where everyone else does."
+    },
+    {
+      "id": "b32_c3", "heading": "Quick check",
+      "prompt": "Liquidity tends to build up…",
+      "interaction": { "type": "QUIZ", "choices": ["In the middle of nowhere", "Above equal highs and below equal lows", "Only on weekends"] },
+      "reveal": { "correct": "Above equal highs and below equal lows", "explanation": "Stops cluster just beyond obvious equal highs and lows, creating liquidity pools price is often drawn to." }
+    }
+  ]
+}

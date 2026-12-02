@@ -1,0 +1,31 @@
+{
+  "id": "m5s30", "title": "Going Live", "moduleNumber": 5, "reward": 100,
+  "cards": [
+    {
+      "id": "m5s30_c1", "kicker": "MODULE 5 · LESSON 30",
+      "heading": "From demo to real money",
+      "infographic": { "type": "COMPARISON", "a": "Demo", "b": "Live",
+        "labels": ["No emotion|Real emotion", "Easy to follow rules|Discipline tested", "Practice|The real game"] },
+      "keyPoints": [
+        { "icon": "✅", "text": "Go live only after a consistent, rule-following demo month." },
+        { "icon": "🐤", "text": "Start small — tiny position sizes while your emotions adjust." },
+        { "icon": "📈", "text": "Scale up slowly, only as your results stay consistent." }
+      ]
+    },
+    {
+      "id": "m5s30_c2", "heading": "Becoming independent",
+      "keyPoints": [
+        { "icon": "🧠", "text": "Real money triggers real emotion — expect it, and lean on your rules." },
+        { "icon": "🌱", "text": "Grow the account through compounding and discipline, not bigger gambles." },
+        { "icon": "🏆", "text": "An independent trader trusts their process and manages risk relentlessly." }
+      ],
+      "tip": "You've finished the core course! The bonus module covers advanced concepts when you're ready."
+    },
+    {
+      "id": "m5s30_c3", "heading": "Quick check",
+      "prompt": "When you first go live, you should…",
+      "interaction": { "type": "QUIZ", "choices": ["Trade your biggest size for fast gains", "Start small and scale up slowly", "Skip stop losses to save room"] },
+      "reveal": { "correct": "Start small and scale up slowly", "explanation": "Small size lets you adjust to the emotion of real money while keeping risk tiny. Scale up only as consistency holds." }
+    }
+  ]
+}

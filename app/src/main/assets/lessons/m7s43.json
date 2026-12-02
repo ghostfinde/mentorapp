@@ -1,0 +1,38 @@
+{
+  "id": "m7s43", "title": "Open Your Account", "moduleNumber": 7, "reward": 200,
+  "cards": [
+    {
+      "id": "m7s43_c1", "kicker": "MODULE 7 · LESSON 43",
+      "heading": "Open an account with a trusted broker",
+      "body": "These are brokers popular with South African traders. Tap one to open an account, start on a demo, then go live small.",
+      "actions": [
+        { "icon": "📊", "title": "JustMarkets", "subtitle": "Low spreads · quick sign-up", "url": "https://one.justmarkets.link/a/bs2iz0egty" },
+        { "icon": "🌐", "title": "Deriv", "subtitle": "Beginner-friendly · forex & synthetics", "url": "https://track.deriv.com/_fG7P2T8cE6LUC5-fI8wshmNd7ZgqdRLk/1/" },
+        { "icon": "⚡", "title": "Exness", "subtitle": "Popular in SA · fast withdrawals", "url": "https://one.exnesstrack.net/a/h94sw3cov1" }
+      ],
+      "tip": "Partner links — we may earn a commission at no extra cost to you. Trading carries risk; only trade money you can afford to lose, and practise on a demo first."
+    },
+    {
+      "id": "m7s43_c2", "heading": "Not sure about your analysis?",
+      "body": "Before you risk real money, get a second opinion. The AI Chart Scanner built into this app reads any chart and gives you an instant trend analysis.",
+      "actions": [
+        { "icon": "🤖", "title": "Open AI Chart Scanner", "subtitle": "Instant AI read on any chart", "openScanner": true }
+      ],
+      "keyPoints": [
+        { "icon": "📷", "text": "Scan any pair or timeframe in seconds." },
+        { "icon": "🧠", "text": "Use the AI's reasoning to double-check your own analysis." },
+        { "icon": "🎓", "text": "Compare it to what you learned here — it's a great teacher." }
+      ],
+      "tip": "Try it on a demo trade first. Let the scanner confirm your idea before you commit real money."
+    },
+    {
+      "id": "m7s43_c3", "heading": "You're ready 🎉",
+      "keyPoints": [
+        { "icon": "🐤", "text": "Start small — tiny position sizes while real-money emotions settle." },
+        { "icon": "📓", "text": "Keep journaling every trade and reviewing weekly." },
+        { "icon": "📋", "text": "Follow your written plan and your risk rules, every single time." }
+      ],
+      "tip": "Trade safe, grow slowly, and come back to these lessons any time. You've got the foundation — now build the habit."
+    }
+  ]
+}

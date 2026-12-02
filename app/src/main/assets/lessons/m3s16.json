@@ -1,0 +1,32 @@
+{
+  "id": "m3s16", "title": "Moving Averages", "moduleNumber": 3, "reward": 100,
+  "cards": [
+    {
+      "id": "m3s16_c1", "kicker": "MODULE 3 · LESSON 16",
+      "heading": "Smoothing out the noise",
+      "infographic": { "type": "COMPARISON", "a": "SMA", "b": "EMA",
+        "labels": ["Simple average|Exponential average", "Treats all bars equally|Weights recent bars more", "Smoother, slower|Faster to react"] },
+      "keyPoints": [
+        { "icon": "〰️", "text": "A moving average plots the average price over the last N candles." },
+        { "icon": "🐢", "text": "SMA is smoother and slower to turn." },
+        { "icon": "🐇", "text": "EMA reacts faster because it favours recent prices." }
+      ]
+    },
+    {
+      "id": "m3s16_c2", "heading": "Dynamic support & resistance",
+      "infographic": { "type": "BAR_FILL", "a": "Price respecting the MA", "values": [80] },
+      "keyPoints": [
+        { "icon": "🛡️", "text": "In an uptrend, price often bounces off a rising MA like a moving floor." },
+        { "icon": "🧭", "text": "Price above the MA = bias up; below = bias down." },
+        { "icon": "🔀", "text": "When a fast MA crosses a slow MA, traders watch for a trend change." }
+      ],
+      "tip": "Common settings: the 50 and 200 MAs for the big trend, the 20 EMA for shorter moves."
+    },
+    {
+      "id": "m3s16_c3", "heading": "Quick check",
+      "prompt": "Which moving average reacts faster to recent price?",
+      "interaction": { "type": "QUIZ", "choices": ["SMA", "EMA", "They're identical"] },
+      "reveal": { "correct": "EMA", "explanation": "The EMA weights recent candles more heavily, so it turns faster than the equally-weighted SMA." }
+    }
+  ]
+}

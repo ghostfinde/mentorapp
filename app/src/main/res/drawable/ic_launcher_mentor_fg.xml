@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MentorApp launcher mark: a rising chart line over an "M". 108dp adaptive canvas, 66dp safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M30,74 L30,36 L40,36 L54,56 L68,36 L78,36 L78,74 L69,74 L69,51 L54,72 L39,51 L39,74 Z" />
+    <path
+        android:strokeColor="#3B82F6"
+        android:strokeWidth="5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:fillColor="#00000000"
+        android:pathData="M28,82 L44,70 L56,76 L80,56" />
+    <path
+        android:fillColor="#3B82F6"
+        android:pathData="M80,56 m-5,0 a5,5 0,1 1,10 0 a5,5 0,1 1,-10 0" />
+</vector>

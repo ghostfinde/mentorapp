@@ -1,0 +1,78 @@
+# MentorApp - root .htaccess (Apache / cPanel)
+
+Options -Indexes
+DirectoryIndex index.php index.html
+ServerSignature Off
+AddDefaultCharset UTF-8
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Pass the Authorization header through to PHP (CGI/FastCGI hosts drop it otherwise)
+  RewriteCond %{HTTP:Authorization} .
+  RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+  # Force HTTPS
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+  # Block sensitive paths
+  RewriteRule ^(database|includes|api/lib|admin/inc)(/|$) - [F,L]
+  RewriteRule ^api/config(\.local)?(\.example)?\.php$ - [F,L]
+  RewriteRule (^|/)\.(?!well-known/) - [F,L]
+  RewriteCond %{REQUEST_URI} !^/\.well-known/
+  RewriteRule \.(sql|md|json|log|ini|bak|sh|lock)$ - [F,L,NC]
+
+  # Pretty student join link used by the app: /join?code=XXXX
+  RewriteRule ^join/?$ join.php [L,QSA]
+
+  # Old app builds load product images from /assets/uploads/products/
+  RewriteRule ^assets/uploads/(.*)$ uploads/$1 [L]
+</IfModule>
+
+# Fallback deny rules when mod_rewrite is unavailable.
+# Only the config.local files hold secrets. Do NOT match plain "config.php":
+# FilesMatch applies in every folder and would also block the public
+# endpoint api/tenant/config.php (that caused the app's 403).
+<FilesMatch "^config\.local(\.example)?\.php$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+<FilesMatch "\.(sql|md|log|ini|bak|sh)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Strict-Transport-Security "max-age=31536000" env=HTTPS
+</IfModule>
+
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/css "access plus 7 days"
+  ExpiresByType application/javascript "access plus 7 days"
+  ExpiresByType image/png "access plus 30 days"
+  ExpiresByType image/jpeg "access plus 30 days"
+  ExpiresByType image/webp "access plus 30 days"
+</IfModule>
+
+# Large chart images are posted as base64 JSON (only effective on mod_php hosts;
+# on PHP-FPM set these in cPanel > MultiPHP INI Editor instead).
+<IfModule mod_php.c>
+  php_value post_max_size 12M
+  php_value upload_max_filesize 5M
+  php_value max_execution_time 120
+</IfModule>

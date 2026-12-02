@@ -1,0 +1,48 @@
+{
+  "id": "m2s9",
+  "title": "Candlestick Basics",
+  "moduleNumber": 2,
+  "reward": 100,
+  "cards": [
+    {
+      "id": "m2s9_c1",
+      "kicker": "MODULE 2 · LESSON 9",
+      "heading": "Anatomy of a candle",
+      "infographic": { "type": "CANDLE_ANATOMY" },
+      "keyPoints": [
+        { "icon": "🟩", "text": "The body shows where price opened and closed." },
+        { "icon": "📍", "text": "The wicks (thin lines) show the highest and lowest price reached." },
+        { "icon": "🎨", "text": "Green = closed up, red = closed down." }
+      ],
+      "tip": "A long body means strong momentum. Long wicks mean price was rejected from that level."
+    },
+    {
+      "id": "m2s9_c2",
+      "heading": "Bull vs bear candle",
+      "infographic": {
+        "type": "COMPARISON",
+        "a": "Bullish",
+        "b": "Bearish",
+        "labels": [
+          "Close above open|Close below open",
+          "Usually green|Usually red",
+          "Buyers won|Sellers won"
+        ]
+      },
+      "keyPoints": [
+        { "icon": "⬆️", "text": "A bullish candle means buyers pushed price up over that period." },
+        { "icon": "⬇️", "text": "A bearish candle means sellers dragged price down." }
+      ]
+    },
+    {
+      "id": "m2s9_c3",
+      "heading": "Quick check",
+      "prompt": "On a green (bullish) candle, the close is…",
+      "interaction": { "type": "QUIZ", "choices": ["Below the open", "Above the open", "The same as the open"] },
+      "reveal": {
+        "correct": "Above the open",
+        "explanation": "Bullish = price closed higher than it opened, so the close sits above the open. The body fills the space between them."
+      }
+    }
+  ]
+}

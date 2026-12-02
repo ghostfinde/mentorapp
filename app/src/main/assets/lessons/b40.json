@@ -1,0 +1,33 @@
+{
+  "id": "b40", "title": "Create Your Own Trading Plan", "moduleNumber": 6, "reward": 300,
+  "cards": [
+    {
+      "id": "b40_c1", "kicker": "BONUS · LESSON 40 · FINALE",
+      "heading": "Put it all together",
+      "infographic": { "type": "STACK_BARS", "title": "Your plan, in layers",
+        "labels": ["Markets", "Strategy", "Risk", "Routine"], "values": [2, 3, 4, 3] },
+      "keyPoints": [
+        { "icon": "🎯", "text": "Markets — which pairs/instruments and sessions you'll trade." },
+        { "icon": "📋", "text": "Strategy — your exact trend, setup, entry, stop and target rules." },
+        { "icon": "🛡️", "text": "Risk — % per trade, daily/weekly limits, max open trades." }
+      ]
+    },
+    {
+      "id": "b40_c2", "heading": "Write it down and live by it",
+      "infographic": { "type": "COMPARISON", "a": "Has a plan", "b": "No plan",
+        "labels": ["Consistent process|Random trades", "Reviews & improves|Repeats mistakes", "Grows steadily|Round-trips the account"] },
+      "keyPoints": [
+        { "icon": "🗓️", "text": "Routine — when you analyse, when you trade, when you journal and review." },
+        { "icon": "✍️", "text": "Write the whole plan on one page. If it doesn't fit, it's too complicated." },
+        { "icon": "🔁", "text": "Review monthly and refine — your plan is a living document." }
+      ],
+      "tip": "A trader with a written plan they follow beats a 'genius' with no plan, every single time."
+    },
+    {
+      "id": "b40_c3", "heading": "You made it 🎉",
+      "prompt": "What separates an independent trader from a gambler?",
+      "interaction": { "type": "QUIZ", "choices": ["A bigger account", "A written plan with strict risk rules, followed consistently", "A secret indicator"] },
+      "reveal": { "correct": "A written plan with strict risk rules, followed consistently", "explanation": "That's the whole journey: a clear plan, ruthless risk control and the discipline to follow it. You now have the foundation — keep practising on demo, journal everything, and grow slowly. Well done!" }
+    }
+  ]
+}

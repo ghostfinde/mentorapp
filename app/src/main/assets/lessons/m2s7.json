@@ -1,0 +1,54 @@
+{
+  "id": "m2s7",
+  "title": "Why Markets Move",
+  "moduleNumber": 2,
+  "reward": 100,
+  "cards": [
+    {
+      "id": "m2s7_c1",
+      "kicker": "MODULE 2 · LESSON 7",
+      "heading": "It all comes down to supply & demand",
+      "infographic": {
+        "type": "COMPARISON",
+        "a": "Demand (buyers)",
+        "b": "Supply (sellers)",
+        "labels": [
+          "More buyers|More sellers",
+          "Price pushed up|Price pushed down",
+          "Bullish pressure|Bearish pressure"
+        ]
+      },
+      "keyPoints": [
+        { "icon": "🛒", "text": "When buyers outnumber sellers, price rises." },
+        { "icon": "🏷️", "text": "When sellers outnumber buyers, price falls." },
+        { "icon": "⚖️", "text": "Every price is a live tug-of-war between the two sides." }
+      ]
+    },
+    {
+      "id": "m2s7_c2",
+      "heading": "What stirs the buyers and sellers",
+      "infographic": {
+        "type": "STACK_BARS",
+        "title": "Typical market impact",
+        "labels": ["News", "Rates", "Inflation"],
+        "values": [8, 9, 7]
+      },
+      "keyPoints": [
+        { "icon": "📰", "text": "News events can move price in seconds." },
+        { "icon": "🏛️", "text": "Interest rates pull money toward higher-yielding currencies." },
+        { "icon": "📈", "text": "Inflation data shapes what central banks do next." }
+      ],
+      "tip": "You don't need to predict the news — you just need to read how price reacts to it."
+    },
+    {
+      "id": "m2s7_c3",
+      "heading": "Quick check",
+      "prompt": "If far more traders want to buy than sell, price will most likely…",
+      "interaction": { "type": "QUIZ", "choices": ["Fall", "Rise", "Stay flat"] },
+      "reveal": {
+        "correct": "Rise",
+        "explanation": "More demand than supply pushes price up. That imbalance between buyers and sellers is the engine behind every move."
+      }
+    }
+  ]
+}

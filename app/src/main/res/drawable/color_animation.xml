@@ -1,0 +1,6 @@
+<animation-list xmlns:android="http://schemas.android.com/apk/res/android"
+    android:oneshot="false">
+    <item android:drawable="@color/status_green" android:duration="1000" />
+    <item android:drawable="@color/accent_color" android:duration="1000" />
+    <item android:drawable="@color/status_blue" android:duration="1000" />
+</animation-list>

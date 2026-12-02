@@ -1,0 +1,9 @@
+# Serve the Expert Advisor source as a download; nothing here is executable.
+Options -Indexes
+RemoveHandler .php .phtml .phar
+<FilesMatch "\.mq5$">
+  ForceType application/octet-stream
+  <IfModule mod_headers.c>
+    Header set Content-Disposition "attachment"
+  </IfModule>
+</FilesMatch>

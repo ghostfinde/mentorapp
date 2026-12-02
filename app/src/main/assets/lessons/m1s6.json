@@ -1,0 +1,48 @@
+{
+  "id": "m1s6",
+  "title": "Margin & Free Margin",
+  "moduleNumber": 1,
+  "reward": 100,
+  "cards": [
+    {
+      "id": "m1s6_c1",
+      "kicker": "MODULE 1 · LESSON 6",
+      "heading": "Margin is your good-faith deposit",
+      "infographic": { "type": "BAR_FILL", "a": "Used margin", "values": [20] },
+      "keyPoints": [
+        { "icon": "🔒", "text": "Used margin is the money locked up to hold your open trades." },
+        { "icon": "🆓", "text": "Free margin is what's left — available to open new trades." },
+        { "icon": "📊", "text": "Margin level = equity ÷ used margin, shown as a %." }
+      ]
+    },
+    {
+      "id": "m1s6_c2",
+      "heading": "Margin call & stop out",
+      "infographic": {
+        "type": "COMPARISON",
+        "a": "Healthy",
+        "b": "Danger",
+        "labels": [
+          "High margin level|Low margin level",
+          "Free margin spare|Margin-call warning",
+          "Trades safe|Broker force-closes"
+        ]
+      },
+      "keyPoints": [
+        { "icon": "📞", "text": "A margin call is a warning that your losses are eating your margin." },
+        { "icon": "✂️", "text": "A stop out is when the broker auto-closes trades to protect itself." }
+      ],
+      "tip": "Keep your margin level high by not over-leveraging. Lots of free margin = lots of breathing room."
+    },
+    {
+      "id": "m1s6_c3",
+      "heading": "Quick check",
+      "prompt": "What happens at a stop out?",
+      "interaction": { "type": "QUIZ", "choices": ["You earn a bonus", "The broker automatically closes your trades", "Nothing changes"] },
+      "reveal": {
+        "correct": "The broker automatically closes your trades",
+        "explanation": "A stop out is the broker closing your positions because your margin dropped too low. Avoid it by keeping risk small and free margin healthy."
+      }
+    }
+  ]
+}

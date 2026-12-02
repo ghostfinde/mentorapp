@@ -1,0 +1,41 @@
+{
+  "id": "m3s14", "title": "Supply & Demand Zones", "moduleNumber": 3, "reward": 100,
+  "cards": [
+    {
+      "id": "m3s14_c1", "kicker": "MODULE 3 · LESSON 14",
+      "heading": "Where the big players act",
+      "infographic": { "type": "COMPARISON", "a": "Demand zone", "b": "Supply zone",
+        "labels": ["Heavy buying|Heavy selling", "Below price|Above price", "Price tends to bounce|Price tends to drop"] },
+      "keyPoints": [
+        { "icon": "🟩", "text": "A demand zone is an area where strong buying turned price up before." },
+        { "icon": "🟥", "text": "A supply zone is an area where strong selling turned price down before." },
+        { "icon": "🏦", "text": "These are areas (bands), not exact lines — that's where institutions left orders." }
+      ]
+    },
+    {
+      "id": "m3s14_c2", "heading": "Zones on a chart",
+      "chart": { "symbol": "GBP/USD", "timeframe": "1H",
+        "candles": [
+          {"o":50,"h":55,"l":46,"c":53},{"o":53,"h":60,"l":51,"c":58},{"o":58,"h":68,"l":56,"c":66},
+          {"o":66,"h":74,"l":64,"c":71},{"o":71,"h":75,"l":68,"c":69},{"o":69,"h":72,"l":60,"c":62},
+          {"o":62,"h":65,"l":54,"c":56},{"o":56,"h":58,"l":47,"c":49},{"o":49,"h":54,"l":46,"c":52},
+          {"o":52,"h":62,"l":50,"c":60},{"o":60,"h":70,"l":58,"c":68},{"o":68,"h":74,"l":65,"c":72}
+        ],
+        "annotations": [
+          { "type": "ZONE", "priceTop": 75, "priceBottom": 70, "color": "#EF4444", "animate": false },
+          { "type": "ZONE", "priceTop": 50, "priceBottom": 45, "color": "#16A34A", "animate": false }
+        ] },
+      "keyPoints": [
+        { "icon": "🔴", "text": "Top band = supply: price sold off from here twice." },
+        { "icon": "🟢", "text": "Bottom band = demand: price bounced from here." },
+        { "icon": "🎯", "text": "Traders look to sell near supply and buy near demand." }
+      ]
+    },
+    {
+      "id": "m3s14_c3", "heading": "Quick check",
+      "prompt": "Price is most likely to bounce UP from a…",
+      "interaction": { "type": "QUIZ", "choices": ["Supply zone", "Demand zone", "Random spot"] },
+      "reveal": { "correct": "Demand zone", "explanation": "Demand zones are where buyers previously stepped in hard, so price tends to bounce up when it returns there." }
+    }
+  ]
+}

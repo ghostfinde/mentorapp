@@ -1,0 +1,55 @@
+{
+  "id": "m1s4",
+  "title": "Lot Sizes Explained",
+  "moduleNumber": 1,
+  "reward": 100,
+  "cards": [
+    {
+      "id": "m1s4_c1",
+      "kicker": "MODULE 1 · LESSON 4",
+      "heading": "Lot size = how big your trade is",
+      "infographic": {
+        "type": "STACK_BARS",
+        "title": "Roughly $ per pip",
+        "labels": ["Micro", "Mini", "Standard"],
+        "values": [0.1, 1, 10]
+      },
+      "keyPoints": [
+        { "icon": "🐤", "text": "Micro lot (0.01) ≈ $0.10 per pip — perfect for beginners." },
+        { "icon": "🐥", "text": "Mini lot (0.10) ≈ $1 per pip." },
+        { "icon": "🦅", "text": "Standard lot (1.00) ≈ $10 per pip." }
+      ],
+      "tip": "Start with micro lots. Same skills, tiny risk — you learn without burning your account."
+    },
+    {
+      "id": "m1s4_c2",
+      "heading": "Position sizing in plain words",
+      "infographic": {
+        "type": "COMPARISON",
+        "title": "Bigger lot = bigger swings",
+        "a": "Small lot",
+        "b": "Big lot",
+        "labels": [
+          "Small wins|Big wins",
+          "Small losses|Big losses",
+          "Sleep easy|Stress high"
+        ]
+      },
+      "keyPoints": [
+        { "icon": "⚖️", "text": "Lot size controls how much each pip is worth in money." },
+        { "icon": "🎚️", "text": "You choose lot size based on how much you're willing to risk." },
+        { "icon": "🧠", "text": "Smaller size keeps emotions calm while you're learning." }
+      ]
+    },
+    {
+      "id": "m1s4_c3",
+      "heading": "Quick check",
+      "prompt": "On a standard lot, about how much is one pip worth?",
+      "interaction": { "type": "QUIZ", "choices": ["$0.10", "$1", "$10"] },
+      "reveal": {
+        "correct": "$10",
+        "explanation": "A standard lot (1.00) is worth roughly $10 per pip. A mini is ~$1, a micro ~$0.10. That's why lot size matters so much for risk."
+      }
+    }
+  ]
+}

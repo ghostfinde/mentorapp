@@ -1,0 +1,5 @@
+<!-- bg_probability_progress.xml -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="#00C896" />
+    <corners android:radius="999dp" />
+</shape>

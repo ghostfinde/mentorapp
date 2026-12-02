@@ -1,0 +1,30 @@
+{
+  "id": "m5s28", "title": "Backtesting", "moduleNumber": 5, "reward": 100,
+  "cards": [
+    {
+      "id": "m5s28_c1", "kicker": "MODULE 5 · LESSON 28",
+      "heading": "Test before you trust",
+      "infographic": { "type": "BAR_FILL", "a": "Sample size: aim for 100+ trades", "values": [100] },
+      "keyPoints": [
+        { "icon": "⏪", "text": "Backtesting = applying your rules to past charts to see how they'd have done." },
+        { "icon": "💯", "text": "Test at least 100 trades — a handful proves nothing." },
+        { "icon": "📒", "text": "Record win rate, average win, average loss and the worst losing streak." }
+      ]
+    },
+    {
+      "id": "m5s28_c2", "heading": "What good results look like",
+      "keyPoints": [
+        { "icon": "🧮", "text": "A positive expectancy means your rules make money over many trades." },
+        { "icon": "🎢", "text": "You'll learn your worst drawdown — so it won't shock you live." },
+        { "icon": "🤥", "text": "Be honest. Cherry-picking only the winners fools no one but you." }
+      ],
+      "tip": "Past results don't guarantee the future — but untested rules are pure hope."
+    },
+    {
+      "id": "m5s28_c3", "heading": "Quick check",
+      "prompt": "Roughly how many trades should you backtest before trusting a strategy?",
+      "interaction": { "type": "QUIZ", "choices": ["About 5", "100 or more", "Just one good one"] },
+      "reveal": { "correct": "100 or more", "explanation": "A large sample (100+) smooths out luck and shows the strategy's real behaviour, including its worst losing streaks." }
+    }
+  ]
+}

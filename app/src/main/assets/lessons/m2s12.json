@@ -1,0 +1,63 @@
+{
+  "id": "m2s12",
+  "title": "Support & Resistance",
+  "moduleNumber": 2,
+  "reward": 100,
+  "cards": [
+    {
+      "id": "m2s12_c1",
+      "kicker": "MODULE 2 · LESSON 12",
+      "heading": "Floors and ceilings for price",
+      "infographic": {
+        "type": "COMPARISON",
+        "a": "Support",
+        "b": "Resistance",
+        "labels": [
+          "Price floor|Price ceiling",
+          "Buyers step in|Sellers step in",
+          "Tends to bounce up|Tends to push down"
+        ]
+      },
+      "keyPoints": [
+        { "icon": "🟩", "text": "Support is a level where price keeps bouncing up." },
+        { "icon": "🟥", "text": "Resistance is a level where price keeps getting rejected down." },
+        { "icon": "🔁", "text": "The more times price reacts to a level, the stronger it is." }
+      ]
+    },
+    {
+      "id": "m2s12_c2",
+      "heading": "Now you draw it",
+      "prompt": "Tap where resistance is, then confirm.",
+      "body": "Tap on the chart where price keeps getting rejected, then press Confirm.",
+      "chart": {
+        "symbol": "GBP/USD",
+        "timeframe": "1H",
+        "candles": [
+          {"o":40,"h":52,"l":38,"c":50},{"o":50,"h":69,"l":48,"c":67},{"o":67,"h":71,"l":62,"c":64},
+          {"o":64,"h":66,"l":55,"c":58},{"o":58,"h":62,"l":52,"c":60},{"o":60,"h":70,"l":58,"c":68},
+          {"o":68,"h":71,"l":64,"c":63},{"o":63,"h":66,"l":54,"c":56},{"o":56,"h":61,"l":50,"c":59},
+          {"o":59,"h":70,"l":57,"c":69},{"o":69,"h":71,"l":63,"c":62},{"o":62,"h":65,"l":53,"c":55}
+        ]
+      },
+      "interaction": { "type": "TAP_DRAW" },
+      "reveal": {
+        "target": { "type": "HLINE", "price": 70, "label": "Resistance", "color": "#F59E0B" },
+        "tolerance": 3,
+        "annotations": [
+          { "type": "ZONE", "priceTop": 71, "priceBottom": 69, "color": "#F59E0B", "animate": false }
+        ],
+        "explanation": "Price tagged the ~70 area three times and got rejected each time — that's resistance. Drawing it as a thin zone is more realistic, because levels are areas, not exact lines."
+      }
+    },
+    {
+      "id": "m2s12_c3",
+      "heading": "Quick check",
+      "prompt": "When resistance is broken and price holds above it, that level often becomes…",
+      "interaction": { "type": "QUIZ", "choices": ["New support", "Stronger resistance", "Irrelevant"] },
+      "reveal": {
+        "correct": "New support",
+        "explanation": "This is role reversal: once buyers break and hold above old resistance, that same level tends to act as support on the way back down."
+      }
+    }
+  ]
+}

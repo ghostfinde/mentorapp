@@ -1,0 +1,83 @@
+{
+  "id": "m1s1",
+  "title": "What Is Trading?",
+  "moduleNumber": 1,
+  "reward": 100,
+  "cards": [
+    {
+      "id": "m1s1_c1",
+      "kicker": "MODULE 1 · LESSON 1",
+      "heading": "Investing vs. trading",
+      "infographic": {
+        "type": "INVEST_VS_TRADE",
+        "title": "Two different games",
+        "a": "Investing",
+        "b": "Trading",
+        "labels": [
+          "Holds for years|Holds minutes–days",
+          "Profits as it grows|Profits on each move",
+          "Slow & steady|Active & frequent"
+        ]
+      },
+      "keyPoints": [
+        { "icon": "🏦", "text": "A market is just a place where buyers and sellers meet to agree on a price." },
+        { "icon": "📈", "text": "Investing means buying and holding for the long term, hoping it grows." },
+        { "icon": "⚡", "text": "Trading means profiting from shorter price moves — up or down." }
+      ],
+      "tip": "You don't need price to go up to make money trading. You can profit when it falls too — you'll learn how soon."
+    },
+    {
+      "id": "m1s1_c2",
+      "heading": "What can you trade?",
+      "infographic": {
+        "type": "MARKET_TYPES",
+        "title": "Main markets",
+        "labels": ["Forex", "Stocks", "Indices", "Crypto", "Commodities"]
+      },
+      "keyPoints": [
+        { "icon": "💱", "text": "Forex — currencies like EUR/USD. The biggest market in the world." },
+        { "icon": "📈", "text": "Stocks — shares of companies like Apple or Tesla." },
+        { "icon": "🪙", "text": "Crypto — digital assets like Bitcoin, traded 24/7." },
+        { "icon": "🛢️", "text": "Commodities — gold, oil and more." }
+      ],
+      "body": "This course focuses on Forex, but the skills you learn — reading charts, managing risk — work on every one of these markets."
+    },
+    {
+      "id": "m1s1_c3",
+      "heading": "How traders make money",
+      "infographic": {
+        "type": "COMPARISON",
+        "title": "Two directions",
+        "a": "Going long",
+        "b": "Going short",
+        "labels": [
+          "Buy low|Sell high",
+          "Profit when price rises|Profit when price falls",
+          "\"Buy\" button|\"Sell\" button"
+        ]
+      },
+      "keyPoints": [
+        { "icon": "🟢", "text": "Buy (go long) when you expect price to rise." },
+        { "icon": "🔴", "text": "Sell (go short) when you expect price to fall." },
+        { "icon": "🎯", "text": "Your profit is the difference between where you enter and where you exit." }
+      ]
+    },
+    {
+      "id": "m1s1_c4",
+      "heading": "Quick check",
+      "prompt": "What best describes trading?",
+      "interaction": {
+        "type": "QUIZ",
+        "choices": [
+          "Buying and holding for many years",
+          "Profiting from shorter price moves, up or down",
+          "Only buying when price goes up"
+        ]
+      },
+      "reveal": {
+        "correct": "Profiting from shorter price moves, up or down",
+        "explanation": "Trading is about capturing shorter moves in either direction. Investing is the buy-and-hold-for-years approach — both are valid, just different games."
+      }
+    }
+  ]
+}

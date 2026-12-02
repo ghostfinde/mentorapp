@@ -1,0 +1,24 @@
+{
+  "id": "m7s42", "title": "Choosing a Broker", "moduleNumber": 7, "reward": 100,
+  "cards": [
+    {
+      "id": "m7s42_c1", "kicker": "MODULE 7 · LESSON 42",
+      "heading": "What makes a good broker",
+      "infographic": { "type": "COMPARISON", "a": "Good broker", "b": "Red flags",
+        "labels": ["Regulated|Unregulated", "Fast withdrawals|Withdrawal excuses", "Clear, low fees|Hidden fees"] },
+      "keyPoints": [
+        { "icon": "🛡️", "text": "Regulation & safety of your funds come first." },
+        { "icon": "💸", "text": "Low spreads and clear fees keep more profit in your pocket." },
+        { "icon": "⚡", "text": "Fast, reliable deposits and withdrawals are non-negotiable." },
+        { "icon": "🧪", "text": "A demo account and small minimum deposit let you start safely." }
+      ],
+      "tip": "Test withdrawals early with a small amount. A broker that delays paying you out is the biggest red flag."
+    },
+    {
+      "id": "m7s42_c2", "heading": "Quick check",
+      "prompt": "The single most important thing in a broker is…",
+      "interaction": { "type": "QUIZ", "choices": ["Flashy ads & bonuses", "Regulation and reliable withdrawals", "The biggest possible leverage"] },
+      "reveal": { "correct": "Regulation and reliable withdrawals", "explanation": "If you can't trust the broker to safeguard your money and pay you out, nothing else matters. Safety and withdrawals come first." }
+    }
+  ]
+}

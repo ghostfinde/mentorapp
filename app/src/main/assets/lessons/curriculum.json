@@ -1,0 +1,70 @@
+{
+  "title": "Forex Trading: Beginner to Independent Trader",
+  "subtitle": "40+ free, interactive lessons — start from zero",
+  "modules": [
+    { "number": 1, "title": "Trading Foundations", "subtitle": "The absolute basics, made simple",
+      "lessons": [
+        { "id": "m1s1", "number": 1, "title": "What Is Trading?" },
+        { "id": "m1s2", "number": 2, "title": "Understanding Forex" },
+        { "id": "m1s3", "number": 3, "title": "What Is a Pip?" },
+        { "id": "m1s4", "number": 4, "title": "Lot Sizes Explained" },
+        { "id": "m1s5", "number": 5, "title": "Understanding Leverage" },
+        { "id": "m1s6", "number": 6, "title": "Margin & Free Margin" }
+      ] },
+    { "number": 2, "title": "Understanding Market Movement", "subtitle": "Why price moves and how to read it",
+      "lessons": [
+        { "id": "m2s7", "number": 7, "title": "Why Markets Move" },
+        { "id": "m2s8", "number": 8, "title": "Understanding Price Charts" },
+        { "id": "m2s9", "number": 9, "title": "Candlestick Basics" },
+        { "id": "m2s10", "number": 10, "title": "Candlestick Patterns" },
+        { "id": "m2s11", "number": 11, "title": "Market Structure" },
+        { "id": "m2s12", "number": 12, "title": "Support & Resistance" }
+      ] },
+    { "number": 3, "title": "Technical Analysis", "subtitle": "Tools that read the chart",
+      "lessons": [
+        { "id": "m3s13", "number": 13, "title": "Trendlines" },
+        { "id": "m3s14", "number": 14, "title": "Supply & Demand Zones" },
+        { "id": "m3s15", "number": 15, "title": "Breakouts" },
+        { "id": "m3s16", "number": 16, "title": "Moving Averages" },
+        { "id": "m3s17", "number": 17, "title": "RSI Indicator" },
+        { "id": "m3s18", "number": 18, "title": "MACD Indicator" },
+        { "id": "m3s19", "number": 19, "title": "Fibonacci Retracement" },
+        { "id": "m3s20", "number": 20, "title": "Multi-Timeframe Analysis" }
+      ] },
+    { "number": 4, "title": "Risk Management", "subtitle": "How to survive and stay in the game",
+      "lessons": [
+        { "id": "m4s21", "number": 21, "title": "Why Most Traders Lose" },
+        { "id": "m4s22", "number": 22, "title": "Stop Loss & Take Profit" },
+        { "id": "m4s23", "number": 23, "title": "Position Sizing" },
+        { "id": "m4s24", "number": 24, "title": "Building a Risk Plan" },
+        { "id": "m4s25", "number": 25, "title": "Trading Journal" }
+      ] },
+    { "number": 5, "title": "Building a Trading System", "subtitle": "Turn skills into a repeatable process",
+      "lessons": [
+        { "id": "m5s26", "number": 26, "title": "What Is a Trading Strategy?" },
+        { "id": "m5s27", "number": 27, "title": "Strategy Components" },
+        { "id": "m5s28", "number": 28, "title": "Backtesting" },
+        { "id": "m5s29", "number": 29, "title": "Demo Trading Challenge" },
+        { "id": "m5s30", "number": 30, "title": "Going Live" }
+      ] },
+    { "number": 6, "title": "Bonus: Advanced", "subtitle": "Unlock after the core 30",
+      "lessons": [
+        { "id": "b31", "number": 31, "title": "Smart Money Concepts (SMC)", "reward": 200 },
+        { "id": "b32", "number": 32, "title": "Liquidity", "reward": 200 },
+        { "id": "b33", "number": 33, "title": "Order Blocks", "reward": 200 },
+        { "id": "b34", "number": 34, "title": "Fair Value Gaps (FVG)", "reward": 200 },
+        { "id": "b35", "number": 35, "title": "Market Sessions", "reward": 200 },
+        { "id": "b36", "number": 36, "title": "News Trading", "reward": 200 },
+        { "id": "b37", "number": 37, "title": "Gold (XAUUSD) Trading", "reward": 200 },
+        { "id": "b38", "number": 38, "title": "US30 Trading", "reward": 200 },
+        { "id": "b39", "number": 39, "title": "Prop Firm Trading", "reward": 200 },
+        { "id": "b40", "number": 40, "title": "Create Your Own Trading Plan", "reward": 300 }
+      ] },
+    { "number": 7, "title": "Opening Your Trading Account", "subtitle": "Go live with a trusted broker",
+      "lessons": [
+        { "id": "m7s41", "number": 41, "title": "Are You Ready for Real?" },
+        { "id": "m7s42", "number": 42, "title": "Choosing a Broker" },
+        { "id": "m7s43", "number": 43, "title": "Open Your Account", "reward": 200 }
+      ] }
+  ]
+}

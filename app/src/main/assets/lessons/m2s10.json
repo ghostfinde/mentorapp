@@ -1,0 +1,45 @@
+{
+  "id": "m2s10",
+  "title": "Candlestick Patterns",
+  "moduleNumber": 2,
+  "reward": 100,
+  "cards": [
+    {
+      "id": "m2s10_c1",
+      "kicker": "MODULE 2 · LESSON 10",
+      "heading": "Patterns tell a story",
+      "infographic": {
+        "type": "PATTERN_ROW",
+        "labels": ["Doji", "Hammer", "Shooting Star"]
+      },
+      "keyPoints": [
+        { "icon": "🤔", "text": "Doji — open and close are nearly equal. Indecision." },
+        { "icon": "🔨", "text": "Hammer — long lower wick. Buyers rejected lower prices." },
+        { "icon": "💫", "text": "Shooting star — long upper wick. Sellers rejected higher prices." }
+      ]
+    },
+    {
+      "id": "m2s10_c2",
+      "heading": "Strong reversal signals",
+      "infographic": {
+        "type": "PATTERN_ROW",
+        "labels": ["Engulfing", "Pin Bar"]
+      },
+      "keyPoints": [
+        { "icon": "🌯", "text": "Engulfing — a big candle fully swallows the one before it. Momentum shift." },
+        { "icon": "📌", "text": "Pin bar — a single long wick rejecting a level hard." }
+      ],
+      "tip": "Patterns are far more reliable when they appear AT a key level, like support or resistance."
+    },
+    {
+      "id": "m2s10_c3",
+      "heading": "Quick check",
+      "prompt": "A hammer (small body up top, long lower wick) usually hints at…",
+      "interaction": { "type": "QUIZ", "choices": ["Buyers stepping in", "Sellers taking over", "Nothing useful"] },
+      "reveal": {
+        "correct": "Buyers stepping in",
+        "explanation": "The long lower wick shows price dropped but buyers pushed it back up — a sign buyers are defending that level."
+      }
+    }
+  ]
+}

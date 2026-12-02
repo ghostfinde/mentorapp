@@ -1,0 +1,31 @@
+{
+  "id": "b39", "title": "Prop Firm Trading", "moduleNumber": 6, "reward": 200,
+  "cards": [
+    {
+      "id": "b39_c1", "kicker": "BONUS · LESSON 39",
+      "heading": "Trade someone else's capital",
+      "infographic": { "type": "COMPARISON", "a": "Own account", "b": "Prop firm",
+        "labels": ["Your own money|Firm's capital", "Keep 100%|Share the profit", "Your rules|Firm's rules & limits"] },
+      "keyPoints": [
+        { "icon": "🏢", "text": "A prop firm funds you to trade their capital, and you split the profits." },
+        { "icon": "🎯", "text": "First you pass an evaluation: hit a profit target without breaking the rules." },
+        { "icon": "📉", "text": "Strict daily and overall drawdown limits are the hard part — break one and you're out." }
+      ]
+    },
+    {
+      "id": "b39_c2", "heading": "Why discipline wins challenges",
+      "keyPoints": [
+        { "icon": "🛡️", "text": "Prop rules reward exactly what this course taught: tight, consistent risk." },
+        { "icon": "🐢", "text": "Slow and steady passes; greedy and oversized fails the drawdown." },
+        { "icon": "🔎", "text": "Read every rule — news restrictions, max lots, consistency requirements." }
+      ],
+      "tip": "Prop firms are a real path to bigger capital — but only for traders who already manage risk well."
+    },
+    {
+      "id": "b39_c3", "heading": "Quick check",
+      "prompt": "What usually fails traders in a prop firm challenge?",
+      "interaction": { "type": "QUIZ", "choices": ["Breaking the drawdown / risk rules", "Being too patient", "Using a stop loss"] },
+      "reveal": { "correct": "Breaking the drawdown / risk rules", "explanation": "Most challenges are lost by breaching daily or overall drawdown limits — usually from oversized, emotional trades. Discipline is the whole game." }
+    }
+  ]
+}

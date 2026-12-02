@@ -1,0 +1,31 @@
+{
+  "id": "m4s25", "title": "Trading Journal", "moduleNumber": 4, "reward": 100,
+  "cards": [
+    {
+      "id": "m4s25_c1", "kicker": "MODULE 4 · LESSON 25",
+      "heading": "What gets measured improves",
+      "keyPoints": [
+        { "icon": "📓", "text": "Record every trade: pair, entry, stop, target, and why you took it." },
+        { "icon": "📸", "text": "Screenshot the chart at entry — your future self will thank you." },
+        { "icon": "🙂", "text": "Note how you felt: calm, fearful, greedy. Emotions leave clues." }
+      ]
+    },
+    {
+      "id": "m4s25_c2", "heading": "Review to find your edge",
+      "infographic": { "type": "COMPARISON", "a": "No journal", "b": "With journal",
+        "labels": ["Repeat the same mistakes|Spot the pattern", "Guess what works|Know what works", "Random results|Steady improvement"] },
+      "keyPoints": [
+        { "icon": "🔍", "text": "Review weekly: which setups win? Which mistakes repeat?" },
+        { "icon": "✂️", "text": "Cut the setups that lose; do more of what works." },
+        { "icon": "📈", "text": "The journal turns random trading into a process you can improve." }
+      ],
+      "tip": "Even a simple spreadsheet works. The habit matters far more than fancy software."
+    },
+    {
+      "id": "m4s25_c3", "heading": "Quick check",
+      "prompt": "The main point of a trading journal is to…",
+      "interaction": { "type": "QUIZ", "choices": ["Impress other traders", "Learn from your own data and improve", "Predict the next candle"] },
+      "reveal": { "correct": "Learn from your own data and improve", "explanation": "A journal shows you what actually works and which mistakes keep repeating — that feedback loop is how traders get better." }
+    }
+  ]
+}

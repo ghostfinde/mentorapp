@@ -1,0 +1,33 @@
+{
+  "id": "m3s20", "title": "Multi-Timeframe Analysis", "moduleNumber": 3, "reward": 100,
+  "cards": [
+    {
+      "id": "m3s20_c1", "kicker": "MODULE 3 · LESSON 20",
+      "heading": "Zoom out, then zoom in",
+      "infographic": { "type": "COMPARISON", "a": "Higher timeframe", "b": "Lower timeframe",
+        "labels": ["Daily / Weekly|H1 / M15", "Shows the big trend|Shows precise entries", "Direction|Timing"] },
+      "keyPoints": [
+        { "icon": "🔭", "text": "Higher timeframes (Daily, H4) show the dominant trend and key levels." },
+        { "icon": "🔬", "text": "Lower timeframes (H1, M15) help you time a precise entry." },
+        { "icon": "🧭", "text": "This top-down approach keeps you trading WITH the bigger picture." }
+      ]
+    },
+    {
+      "id": "m3s20_c2", "heading": "Top-down in practice",
+      "infographic": { "type": "STACK_BARS", "title": "Top-down order (start big)",
+        "labels": ["Daily", "H4", "H1", "M15"], "values": [4, 3, 2, 1] },
+      "keyPoints": [
+        { "icon": "1️⃣", "text": "Start on the Daily: what's the trend and where are major levels?" },
+        { "icon": "2️⃣", "text": "Drop to H4/H1 to find your setup in line with that trend." },
+        { "icon": "3️⃣", "text": "Use M15 to fine-tune the exact entry." }
+      ],
+      "tip": "Conflicts are normal. When timeframes disagree, the higher timeframe usually wins."
+    },
+    {
+      "id": "m3s20_c3", "heading": "Quick check",
+      "prompt": "In top-down analysis, you usually start on the…",
+      "interaction": { "type": "QUIZ", "choices": ["M1 chart", "Higher timeframe (e.g. Daily)", "Whichever is open"] },
+      "reveal": { "correct": "Higher timeframe (e.g. Daily)", "explanation": "Start big to read the dominant trend and key levels, then drill down to lower timeframes for timing." }
+    }
+  ]
+}

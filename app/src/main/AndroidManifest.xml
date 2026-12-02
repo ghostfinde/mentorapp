@@ -1,0 +1,400 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- ============================================ -->
+    <!-- NETWORK PERMISSIONS -->
+    <!-- ============================================ -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <!-- ============================================ -->
+    <!-- FOREGROUND SERVICE PERMISSIONS -->
+    <!-- ============================================ -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+
+    <!-- ============================================ -->
+    <!-- OVERLAY PERMISSION (Draw on Top) - MAIN PERMISSION -->
+    <!-- ============================================ -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+
+    <!-- ============================================ -->
+    <!-- NOTIFICATION PERMISSIONS -->
+    <!-- ============================================ -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- ============================================ -->
+    <!-- BOOT & WAKE PERMISSIONS -->
+    <!-- ============================================ -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+
+    <!-- ============================================ -->
+    <!-- OTHER BASIC PERMISSIONS -->
+    <!-- ============================================ -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+
+
+    <!-- ============================================ -->
+    <!-- CAMERA & STORAGE PERMISSIONS (AI Chart Scan) -->
+    <!-- ============================================ -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="32" />
+
+    <!-- ============================================ -->
+    <!-- NO BATTERY OPTIMIZATION PERMISSION! -->
+    <!-- REQUEST_IGNORE_BATTERY_OPTIMIZATIONS - REMOVED -->
+    <!-- ============================================ -->
+
+    <application
+        android:name=".MentorApp"
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:usesCleartextTraffic="false"
+        android:theme="@style/Theme.Tradelinkea"
+        tools:targetApi="31">
+
+        <!-- ========================================== -->
+        <!-- SPLASH ACTIVITY - Entry Point -->
+        <!-- ========================================== -->
+        <activity
+            android:name=".SplashActivity"
+            android:exported="true"
+            android:theme="@style/Theme.Tradelinkea">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <!-- First launch: student enters their mentor's code. -->
+        <activity
+            android:name=".tenant.ui.MentorCodeActivity"
+            android:exported="true"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize">
+            <!-- Mentor invite links: https://mentorapp.co.za/join.php?code=XXXX and mentorapp://join?code=XXXX -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="mentorapp.co.za" android:pathPrefix="/join" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="mentorapp" android:host="join" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name=".derivuseranalysis.ui.DerivAnalysisActivity"
+            android:exported="false"
+            android:label="@string/analysis_title"
+            android:parentActivityName=".MainActivity" />
+        <activity
+            android:name=".ai.BrokerDetailActivity"
+            android:exported="false"
+             />
+        <activity
+            android:name=".ai.AiHistoryActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <!-- ========================================== -->
+        <!-- PERMISSION ACTIVITY - For Overlay Permission ONLY -->
+        <!-- ========================================== -->
+        <activity
+            android:name=".PermissionActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Tradelinkea" />
+
+        <!-- ========================================== -->
+        <!-- MAIN ACTIVITY -->
+        <!-- ========================================== -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="false" />
+
+        <!-- ========================================== -->
+        <!-- OTHER ACTIVITIES -->
+        <!-- ========================================== -->
+        <activity
+            android:name=".ProfileActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".PairsActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".MetaTraderActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".HelpActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".InfoActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".LicenseActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ManageLicensesActivity"
+            android:exported="false"
+            android:label="Manage Licenses"
+            android:parentActivityName=".MainActivity"
+            android:screenOrientation="portrait" />
+
+        <activity
+            android:name=".TradingActivity"
+            android:exported="false" />
+
+
+        <!-- api2trade: the student's own API connection, alongside the web terminal. -->
+        <activity
+            android:name=".api2trade.ApiBrokerSetupActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".api2trade.ApiTradeExecutionActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.ApiTradeExecution" />
+
+        <activity
+            android:name=".SubscriptionActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
+        <!-- ========================================== -->
+        <!-- MENTOR MESSAGING ACTIVITIES -->
+        <!-- ========================================== -->
+        <activity
+            android:name=".MentorMessagesActivity"
+            android:exported="false"
+            android:label="Mentor Messages"
+            android:parentActivityName=".MainActivity" />
+
+        <activity
+            android:name=".MessageDetailActivity"
+            android:exported="false"
+            android:label="Message Details"
+            android:parentActivityName=".MentorMessagesActivity" />
+
+        <activity
+            android:name=".SignalsActivity"
+            android:label="Trading Signals"
+            android:parentActivityName=".MainActivity" />
+
+        <!-- ========================================== -->
+        <!-- SERVICES -->
+        <!-- ========================================== -->
+        <service
+            android:name=".services.SignalListenerService"
+            android:enabled="true"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+
+        <service
+            android:name=".services.FloatingIconService"
+            android:enabled="true"
+            android:exported="false"
+            android:foregroundServiceType="specialUse" />
+
+        <service
+            android:name=".BackgroundTradingService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+
+        <!-- ========================================== -->
+        <!-- NOTIFICATION ACTIONS -->
+        <!-- Was missing entirely, which is why the Stop and View Details
+             buttons on the service notification did nothing: the PendingIntents
+             targeted a receiver the system did not know about. No intent-filter
+             is needed — every broadcast to it names the component explicitly. -->
+        <!-- ========================================== -->
+        <receiver
+            android:name=".utils.NotificationActionReceiver"
+            android:enabled="true"
+            android:exported="false" />
+
+
+        <!-- ========================================== -->
+        <!-- ACCESSIBILITY SERVICE -->
+        <!-- ========================================== -->
+        <service
+            android:name=".TradingAccessibilityService"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
+            android:exported="true"
+            android:enabled="true"
+            android:label="@string/accessibility_label"
+            android:description="@string/accessibility_service_description">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/accessibility_service_config" />
+        </service>
+
+        <!-- ========================================== -->
+        <!-- CHART FULLSCREEN ACTIVITY -->
+        <!-- ========================================== -->
+        <activity
+            android:name=".ChartFullscreenActivity"
+            android:exported="false"
+            android:screenOrientation="sensor"
+            android:configChanges="orientation|screenSize|screenLayout" />
+
+        <!-- ========================================== -->
+        <!-- AUTH ACTIVITIES -->
+        <!-- ========================================== -->
+        <activity
+            android:name=".RegisterActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".LoginActivity"
+            android:exported="false" />
+
+        <!-- ========================================== -->
+        <!-- COMMUNITY ACTIVITIES -->
+        <!-- ========================================== -->
+        <activity
+            android:name=".CommunityRegistrationActivity"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".CreatePostActivity"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".UserProfileActivity"
+            android:screenOrientation="portrait" />
+
+        <activity
+            android:name=".CommentsActivity"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- ========================================== -->
+        <!-- AI CHART SCAN ACTIVITIES -->
+        <!-- ========================================== -->
+        <activity
+            android:name=".ai.AiChartScanActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
+        <activity
+            android:name=".ai.AiResultActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
+
+        <!-- ========================================== -->
+        <!-- AI-ALGO BOT                                -->
+        <!-- Unattended execution: scans on a schedule  -->
+        <!-- and places trades through the EXISTING     -->
+        <!-- execution paths (BackgroundTradingService  -->
+        <!-- for the WebView terminal, api2trade for    -->
+        <!-- API mode). No new execution path.          -->
+        <!--                                            -->
+        <!-- The scanner itself is WorkManager work and  -->
+        <!-- needs no <service> entry — androidx.work    -->
+        <!-- registers its own.                         -->
+        <!-- ========================================== -->
+        <activity
+            android:name=".bot.ui.BotActivity"
+            android:exported="false"
+            android:label="@string/bot_title"
+            android:parentActivityName=".MainActivity"
+            android:screenOrientation="portrait" />
+
+        <activity
+            android:name=".store.ScanStoreActivity"
+            android:exported="false"
+            android:label="@string/store_title"
+            android:screenOrientation="portrait" />
+
+        <activity
+            android:name=".store.PayFastCheckoutActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
+        <!-- ========================================== -->
+        <!-- TRADE JOURNAL & SETTINGS -->
+        <!-- ========================================== -->
+        <activity
+            android:name=".news.NewsActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
+        <activity
+            android:name=".journal.JournalActivity"
+            android:exported="false"
+            android:label="@string/journal_title"
+            android:parentActivityName=".MainActivity"
+            android:screenOrientation="portrait" />
+
+        <activity
+            android:name=".settings.SettingsActivity"
+            android:exported="false"
+            android:label="@string/settings_title"
+            android:parentActivityName=".MainActivity"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".lessons.LessonsActivity"
+            android:exported="false"
+            android:label="Learn Forex" />
+        <activity
+            android:name=".lessons.LessonDetailActivity"
+            android:exported="false"
+            android:label="Lesson" />
+
+        <!-- ==========================================
+             ML Kit text recognition (Live Analysis chart annotation).
+
+             Asks Play Services to download the OCR model when the app is
+             installed, instead of on the first scan. Without this the very
+             first chart simply would not annotate — which is handled
+             gracefully, but is a worse first impression than waiting.
+             ========================================== -->
+        <meta-data
+            android:name="com.google.mlkit.vision.DEPENDENCIES"
+            android:value="ocr" />
+
+        <!-- ========================================== -->
+        <!-- FILE PROVIDER (needed for AI camera capture) -->
+        <!-- ========================================== -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.provider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_provider_paths" />
+        </provider>
+
+    </application>
+
+</manifest>

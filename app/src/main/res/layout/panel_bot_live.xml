@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Live AI-bot status card on the home screen. Hidden until the bot runs. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/panelBotLive"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginStart="16dp"
+    android:layout_marginEnd="16dp"
+    android:layout_marginTop="12dp"
+    android:clickable="true"
+    android:focusable="true"
+    android:foreground="?android:attr/selectableItemBackground"
+    android:visibility="gone">
+
+    <com.mticon.mentorapp.views.AiPanelBgView
+        android:id="@+id/botPanelBg"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="14dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <com.mticon.mentorapp.views.LiveStatusDot
+                android:id="@+id/botPanelDot"
+                android:layout_width="10dp"
+                android:layout_height="10dp" />
+
+            <TextView
+                android:id="@+id/botPanelTitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:text="@string/bot_panel_title"
+                android:textColor="#FFFFFF"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/botPanelTokens"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="#B0C4D4"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:baselineAligned="false"
+            android:orientation="horizontal">
+
+            <LinearLayout style="@style/BotPanelTile">
+                <TextView style="@style/BotPanelTileLabel" android:text="@string/bot_field_pair" />
+                <TextView android:id="@+id/botPanelPair" style="@style/BotPanelTileValue" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/BotPanelTile" android:layout_marginStart="6dp">
+                <TextView style="@style/BotPanelTileLabel" android:text="@string/bot_section_strategy" />
+                <TextView android:id="@+id/botPanelStrategy" style="@style/BotPanelTileValue" android:ellipsize="end" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/BotPanelTile" android:layout_marginStart="6dp">
+                <TextView style="@style/BotPanelTileLabel" android:text="@string/bot_panel_today" />
+                <TextView android:id="@+id/botPanelTrades" style="@style/BotPanelTileValue" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/BotPanelTile" android:layout_marginStart="6dp">
+                <TextView style="@style/BotPanelTileLabel" android:text="@string/bot_panel_scans" />
+                <TextView android:id="@+id/botPanelScans" style="@style/BotPanelTileValue" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/botPanelOutcome"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:textColor="#D0DCE6"
+            android:textSize="12sp" />
+
+        <TextView
+            android:id="@+id/botPanelNext"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:textColor="#7F95A8"
+            android:textSize="11sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:gravity="end"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/botPanelStop"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:background="@drawable/bg_bot_panel_tile"
+                android:gravity="center"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:text="@string/bot_panel_stop"
+                android:textColor="#FF6B81"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/botPanelOpen"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/bg_bot_panel_tile"
+                android:gravity="center"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:text="@string/bot_panel_open"
+                android:textColor="#FFFFFF"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

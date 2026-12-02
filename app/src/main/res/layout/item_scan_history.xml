@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="@drawable/bg_ai_card"
+    android:layout_marginBottom="10dp"
+    android:clickable="true"
+    android:focusable="true"
+    android:foreground="?attr/selectableItemBackground">
+
+    <!-- Top row: Signal + Confidence + Timeframe + Delete -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:padding="14dp"
+        android:paddingBottom="8dp">
+
+        <!-- BUY / SELL / WAIT -->
+        <TextView
+            android:id="@+id/tvHistorySignal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="▲ BUY"
+            android:textColor="#00FF88"
+            android:textSize="16sp"
+            android:fontFamily="sans-serif-bold"
+            android:letterSpacing="0.06" />
+
+        <!-- Confidence -->
+        <TextView
+            android:id="@+id/tvHistoryConfidence"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:text="72%"
+            android:textColor="#00FF88"
+            android:textSize="13sp"
+            android:fontFamily="sans-serif-medium" />
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <!-- Timeframe pill -->
+        <TextView
+            android:id="@+id/tvHistoryTimeframe"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="H1"
+            android:textColor="#00E5FF"
+            android:textSize="10sp"
+            android:fontFamily="sans-serif-medium"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            android:paddingTop="4dp"
+            android:paddingBottom="4dp"
+            android:background="@drawable/bg_ai_pill_cyan"
+            android:layout_marginEnd="10dp" />
+
+        <!-- Delete button -->
+        <TextView
+            android:id="@+id/btnHistoryDelete"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:text="✕"
+            android:textColor="#304050"
+            android:textSize="12sp"
+            android:gravity="center"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:clickable="true"
+            android:focusable="true" />
+    </LinearLayout>
+
+    <!-- Patterns -->
+    <TextView
+        android:id="@+id/tvHistoryPatterns"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingStart="14dp"
+        android:paddingEnd="14dp"
+        android:text="Hammer • Bearish Engulfing"
+        android:textColor="#406070"
+        android:textSize="11sp" />
+
+    <!-- Levels -->
+    <TextView
+        android:id="@+id/tvHistoryLevels"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingStart="14dp"
+        android:paddingEnd="14dp"
+        android:layout_marginTop="4dp"
+        android:text="S: 1.2340  R: 1.2580"
+        android:textColor="#304858"
+        android:textSize="11sp" />
+
+    <!-- Bias -->
+    <TextView
+        android:id="@+id/tvHistoryBias"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingStart="14dp"
+        android:paddingEnd="14dp"
+        android:layout_marginTop="6dp"
+        android:text="&quot;Sellers in control&quot;"
+        android:textColor="#80A0B8"
+        android:textSize="12sp"
+        android:textStyle="italic"
+        android:fontFamily="sans-serif-light" />
+
+    <!-- Setup line: pair, strategy and the actual entry/SL/TP the scan gave -->
+    <TextView
+        android:id="@+id/tvHistorySetup"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingStart="14dp"
+        android:paddingEnd="14dp"
+        android:layout_marginTop="6dp"
+        android:text="XAUUSD · Price Action   E 2412.5  SL 2404.0  TP 2431.0"
+        android:textColor="#00E5FF"
+        android:textSize="11sp"
+        android:fontFamily="sans-serif-medium"
+        android:visibility="gone" />
+
+    <!-- Footer: date on the left, tappable outcome chip on the right -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingStart="14dp"
+        android:paddingEnd="14dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="14dp">
+
+        <TextView
+            android:id="@+id/tvHistoryDate"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="01 Apr 2026  20:53"
+            android:textColor="#253540"
+            android:textSize="10sp" />
+
+        <TextView
+            android:id="@+id/btnHistoryOutcome"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/outcome_pending"
+            android:textColor="#506070"
+            android:textSize="10sp"
+            android:fontFamily="sans-serif-medium"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:paddingTop="5dp"
+            android:paddingBottom="5dp"
+            android:background="@drawable/bg_ai_pill_cyan"
+            android:clickable="true"
+            android:focusable="true" />
+
+    </LinearLayout>
+
+</LinearLayout>
