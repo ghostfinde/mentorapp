@@ -1,6 +1,8 @@
 <?php
 /** Shared dashboard layout with sidebar navigation. */
 
+require_once __DIR__ . '/../../includes/brand.php';
+
 function admin_nav(): array
 {
     return [
@@ -52,12 +54,13 @@ function admin_header(string $title): void
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title><?= h($title) ?> · MentorApp Dashboard</title>
+<?php brand_favicons(); ?>
 <link rel="stylesheet" href="../assets/site.css">
 </head>
 <body class="admin">
 <header class="admin-top">
   <button class="nav-toggle" type="button" aria-label="Menu" onclick="document.body.classList.toggle('nav-open')">&#9776;</button>
-  <a class="brand" href="index.php">Mentor<span>App</span></a>
+  <a class="brand" href="index.php"><?php brand_logo(); ?></a>
   <?php if ($mentor): ?><span class="pill"><?= h($mentor['app_name']) ?> · <?= h($mentor['code']) ?></span>
     <a class="pill" href="billing.php" title="Scan pool / licence credits">&#9889; <?= number_format((int) $mentor['scan_credits']) ?> scans · &#128273; <?= (int) $mentor['licence_credits'] ?></a><?php endif; ?>
   <span class="spacer"></span>

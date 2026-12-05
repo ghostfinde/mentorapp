@@ -12,6 +12,7 @@ $fields = [
     'release_notes' => ['Release notes', 'textarea'],
     'pricing_text' => ['Pricing text on the website', 'textarea'],
     'contact_email' => ['Public support email (site, legal pages, application notices)', 'email'],
+    'telegram_url' => ['Telegram channel or contact URL (optional)', 'url'],
     'licence_price' => ['Price per licence key sold to mentors (ZAR)', 'money'],
     'scan_bundles' => ['Scan bundles sold to mentors — one per line: scans=price (e.g. 1000=700)', 'bundles'],
     'copier_stale_minutes' => ['MT5 copier: do not publish positions older than (minutes)', 'number'],

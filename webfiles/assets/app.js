@@ -2,6 +2,34 @@
 (function () {
   'use strict';
 
+  var siteMenu = document.querySelector('.site-nav-menu');
+  if (siteMenu) {
+    document.addEventListener('click', function (e) {
+      if (siteMenu.open && (!siteMenu.contains(e.target) || e.target.closest('a'))) {
+        siteMenu.open = false;
+      }
+    });
+    siteMenu.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && siteMenu.open) {
+        e.preventDefault();
+        siteMenu.open = false;
+        siteMenu.querySelector('summary').focus();
+      }
+    });
+  }
+
+  var passwordToggle = document.querySelector('[data-password-toggle]');
+  if (passwordToggle) {
+    var passwordField = document.getElementById(passwordToggle.getAttribute('aria-controls'));
+    passwordToggle.hidden = false;
+    passwordToggle.addEventListener('click', function () {
+      var showPassword = passwordField.type === 'password';
+      passwordField.type = showPassword ? 'text' : 'password';
+      passwordToggle.textContent = showPassword ? 'Hide' : 'Show';
+      passwordToggle.setAttribute('aria-label', showPassword ? 'Hide password' : 'Show password');
+    });
+  }
+
   // Confirm dialogs: <button data-confirm="Are you sure?">
   document.addEventListener('click', function (e) {
     var el = e.target.closest ? e.target.closest('[data-confirm]') : null;

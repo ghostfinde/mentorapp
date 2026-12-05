@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">MentorApp</title>
+  <rect width="512" height="512" rx="104" fill="#0B1525"/>
+  <path fill="#378DFC" transform="translate(77 112) scale(.95) translate(-322 -210)" d="M322 476V271c0-34 27-61 61-61 15 0 27 5 38 16l91 92 91-92c11-11 23-16 38-16 32 0 58 26 58 59v179c0 10-7 17-17 17h-16v38a9 9 0 0 1-18 0v-38h-18c-9 0-17-7-17-17V343l-93 93a11 11 0 0 1-16 0l-93-93v133c0 10-8 17-18 17h-53c-10 0-18-7-18-17Z"/>
+</svg>

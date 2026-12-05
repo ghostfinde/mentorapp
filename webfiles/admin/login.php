@@ -1,6 +1,6 @@
 <?php
+require_once __DIR__ . '/../includes/site.php';
 require_once __DIR__ . '/inc/bootstrap.php';
-require_once __DIR__ . '/inc/layout.php';
 
 if (current_admin()) {
     redirect('index.php');
@@ -35,17 +35,34 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 }
-admin_header('Sign in');
+site_header('Mentor Login · MentorApp', '', ['active' => 'login', 'noindex' => true]);
 ?>
-<div class="card narrow">
-  <?php if ($error): ?><div class="alert alert-error"><?= h($error) ?></div><?php endif; ?>
-  <form method="post" autocomplete="on">
-    <?= csrf_field() ?>
-    <label>Email <input type="email" name="email" required autofocus value="<?= h($_POST['email'] ?? '') ?>"></label>
-    <label>Password <input type="password" name="password" required></label>
-    <button class="btn btn-primary" type="submit">Sign in</button>
-  </form>
-  <p class="muted small">Forgot your password? Email <a href="mailto:<?= h(SUPPORT_EMAIL) ?>"><?= h(SUPPORT_EMAIL) ?></a> and we will reset it.</p>
-</div>
+<main class="site-light">
+  <div class="container mentor-login">
+    <div class="mentor-login-form">
+      <h1>Mentor login</h1>
+      <p>Sign in to your MentorApp dashboard.</p>
+      <?php if ($error): ?><p class="alert alert-error" role="alert"><?= h($error) ?></p><?php endif; ?>
+      <form method="post" action="login.php">
+        <?= csrf_field() ?>
+        <label for="mentor-email">Email address</label>
+        <input id="mentor-email" type="email" name="email" autocomplete="username" maxlength="190" required value="<?= h($_POST['email'] ?? '') ?>">
+        <label for="mentor-password">Password</label>
+        <div class="mentor-password-field">
+          <input id="mentor-password" type="password" name="password" autocomplete="current-password" required>
+          <button type="button" class="mentor-password-toggle" aria-controls="mentor-password" data-password-toggle aria-label="Show password" hidden>Show</button>
+        </div>
+        <button class="btn btn-primary" type="submit">Sign in</button>
+      </form>
+      <p class="mentor-login-help">Forgot your password? <a href="mailto:<?= h(SUPPORT_EMAIL) ?>?subject=MentorApp%20password%20reset">Contact support</a>.</p>
+    </div>
+    <div class="mentor-login-intro">
+      <?php brand_logo(); ?>
+      <h2>Your mentor workspace</h2>
+      <p>Manage your academy’s app, programme, and student content in one place.</p>
+      <a href="<?= h(site_url('#apply')) ?>">Apply to become a mentor <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</main>
 <?php
-admin_footer();
+site_footer();
