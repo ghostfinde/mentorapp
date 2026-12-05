@@ -58,10 +58,10 @@ function site_header(string $title, string $description = '', array $opts = []):
 <?php if (!empty($opts['noindex'])): ?><meta name="robots" content="noindex,nofollow"><?php endif; ?>
 <?php if ($description !== ''): ?><meta name="description" content="<?= e($description) ?>"><?php endif; ?>
 <?php brand_favicons(); ?>
-<link rel="stylesheet" href="<?= e(site_url('assets/site.css')) ?>">
+<link rel="stylesheet" href="<?= e(site_asset_url('assets/site.css')) ?>">
 <?php if ($home): ?>
-<link rel="stylesheet" href="<?= e(site_url('assets/home.css')) ?>">
-<script src="<?= e(site_url('assets/home.js')) ?>" defer></script>
+<link rel="stylesheet" href="<?= e(site_asset_url('assets/home.css')) ?>">
+<script src="<?= e(site_asset_url('assets/home.js')) ?>" defer></script>
 <?php endif; ?>
 <?php if ($accent && is_hex_color($accent)): ?><style>:root{--accent:<?= e($accent) ?>}</style><?php endif; ?>
 </head>
@@ -162,7 +162,7 @@ function site_footer(): void
     <p class="site-foot-copyright">&copy; <?= date('Y') ?> MentorApp · South Africa</p>
   </div>
 </footer>
-<script src="<?= e(site_url('assets/app.js')) ?>"></script>
+<script src="<?= e(site_asset_url('assets/app.js')) ?>"></script>
 </body>
 </html>
 <?php

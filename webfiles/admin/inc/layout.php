@@ -55,7 +55,7 @@ function admin_header(string $title): void
 <meta name="robots" content="noindex,nofollow">
 <title><?= h($title) ?> · MentorApp Dashboard</title>
 <?php brand_favicons(); ?>
-<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="<?= h(site_asset_url('assets/site.css')) ?>">
 </head>
 <body class="admin">
 <header class="admin-top">
@@ -103,7 +103,7 @@ function admin_footer(): void
     ?>
 </main>
 </div>
-<script src="../assets/app.js"></script>
+<script src="<?= h(site_asset_url('assets/app.js')) ?>"></script>
 </body>
 </html>
 <?php

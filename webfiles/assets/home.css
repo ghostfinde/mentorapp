@@ -95,32 +95,14 @@
   --preview-muted: #546278;
   --preview-light: #dde9f9;
   --preview-border: #364c6e;
-  --preview-glow-x: 74%;
-  --preview-glow-y: 48%;
-  position: relative;
-  isolation: isolate;
   min-width: 0;
   padding: clamp(17px, 1.8vw, 25px);
   padding-bottom: clamp(17px, 1.65vw, 22px);
   border: 1px solid #2d4366;
   border-radius: 22px;
-  background-color: #102039;
-  background-image:
-    radial-gradient(ellipse at var(--preview-glow-x) var(--preview-glow-y), #28528a, #1c365e 35%, transparent 73%),
-    linear-gradient(145deg, #192b47, #0e192e 68%);
+  background: #172a46;
   color: var(--preview-light);
-  box-shadow: 0 24px 46px #21375136;
-}
-.home-preview::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  border-radius: inherit;
-  background-image: linear-gradient(#a9c9ff17 1px, transparent 1px), linear-gradient(90deg, #a9c9ff17 1px, transparent 1px);
-  background-size: 36px 36px;
-  mask-image: radial-gradient(ellipse at var(--preview-glow-x) var(--preview-glow-y), #000 12%, transparent 81%);
-  pointer-events: none;
+  box-shadow: 0 16px 32px #21375124;
 }
 .home-preview [hidden] { display: none; }
 .preview-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 13px; }
@@ -338,10 +320,6 @@
   width: 100%;
   max-width: 282px;
   padding: 15px;
-  border: 1px solid var(--preview-border);
-  border-radius: 13px;
-  background: #111f33;
-  box-shadow: 0 9px 24px #080f1f55;
 }
 .preview-controls h3 { margin-bottom: 14px; color: #f1f6ff; font-size: .88rem; }
 .preview-controls .preview-name, .preview-colours legend { margin: 0; color: #bdcbe1; font-size: .73rem; font-weight: 750; }
@@ -996,7 +974,7 @@
   .home-hero-grid { grid-template-columns: minmax(0, 1fr); }
   .home-intro { width: 100%; }
   .home-hero h1 { max-width: 15em; }
-  .home-preview { --preview-glow-x: 27%; width: min(100%, 680px); }
+  .home-preview { width: min(100%, 680px); }
   .preview-device { grid-area: 1 / 1; }
   .preview-controls { grid-area: 1 / 2; }
 }
@@ -1013,7 +991,7 @@
   .home-hero h1 { font-size: clamp(2.25rem, 9.2vw, 3.25rem); margin-bottom: 16px; }
   .home-hero-actions { margin-top: 22px; }
   .home-hero-actions .btn { min-height: 46px; padding: .6rem .72rem; font-size: .84rem; }
-  .home-preview { --preview-glow-x: 50%; --preview-glow-y: 35%; border-radius: 17px; }
+  .home-preview { border-radius: 17px; }
   .preview-heading { flex-wrap: wrap; }
   .preview-layout { grid-template-columns: minmax(0, 1fr); }
   .preview-device, .preview-controls { grid-area: auto; }

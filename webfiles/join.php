@@ -46,6 +46,6 @@ site_header($active ? 'Join ' . $m['app_name'] : 'Join on MentorApp', $active ? 
     <p class="small"><a href="<?= e(site_url()) ?>">MentorApp</a> · <a href="<?= e(site_url('privacy.php')) ?>">Privacy</a> · <a href="<?= e(site_url('terms.php')) ?>">Terms</a></p>
   </div>
 </main>
-<script src="<?= e(site_url('assets/app.js')) ?>"></script>
+<script src="<?= e(site_asset_url('assets/app.js')) ?>"></script>
 </body>
 </html>

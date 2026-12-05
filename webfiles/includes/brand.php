@@ -1,5 +1,14 @@
 <?php
-/** Shared MentorApp branding for the public site and dashboard. */
+/** Shared MentorApp assets and branding for the public site and dashboard. */
+
+function site_asset_url(string $path): string
+{
+    $url = site_url($path);
+    $file = dirname(__DIR__) . '/' . $path;
+    $version = is_readable($file) ? hash_file('sha256', $file) : false;
+
+    return $version === false ? $url : $url . '?v=' . substr($version, 0, 16);
+}
 
 function brand_favicons(): void
 {
