@@ -1,7 +1,14 @@
 <?php
-/** Google Gemini generateContent client (curl), using the MENTOR's own API key. */
+/** Google Gemini generateContent client for MentorApp. */
 
-/** The mentor's decrypted Gemini key, or null. */
+function platform_gemini_key(): ?string
+{
+    $configured = defined('GEMINI_API_KEY') ? GEMINI_API_KEY : getenv('GEMINI_API_KEY');
+    $key = trim((string) $configured);
+    return $key !== '' ? $key : null;
+}
+
+/** A previously configured mentor key, used during the platform-key rollout. */
 function mentor_gemini_key(array $mentor): ?string
 {
     try {
@@ -47,11 +54,13 @@ function gemini_http(string $model, string $apiKey, array $payload, int $timeout
  */
 function gemini_generate(array $mentor, array $opts): array
 {
-    $apiKey = mentor_gemini_key($mentor);
+    $platformKey = platform_gemini_key();
+    $apiKey = $platformKey ?? mentor_gemini_key($mentor);
     if ($apiKey === null) {
-        return ['ok' => false, 'code' => 'MENTOR_KEY_INVALID', 'message' => "Your mentor hasn't connected the AI yet. Please contact your mentor.", 'model' => null, 'status' => 0];
+        return ['ok' => false, 'code' => 'AI_ERROR', 'message' => 'The AI is temporarily unavailable. Please try again later.', 'model' => null, 'status' => 0];
     }
-    $primary = trim((string) ($mentor['gemini_model'] ?? '')) !== '' ? $mentor['gemini_model'] : GEMINI_MODEL;
+    $mentorModel = trim((string) ($mentor['gemini_model'] ?? ''));
+    $primary = $platformKey === null && $mentorModel !== '' ? $mentorModel : GEMINI_MODEL;
     $models = array_values(array_unique([$primary, GEMINI_FALLBACK_MODEL]));
 
     $gen = [
@@ -124,6 +133,9 @@ function gemini_generate(array $mentor, array $opts): array
             return ['ok' => false, 'code' => 'MENTOR_KEY_LIMIT', 'message' => 'The scanner is busy right now. Please try again in a few minutes.', 'model' => $model, 'status' => $status];
         }
         if ($status === 401 || $status === 403 || ($status === 400 && (strpos($reasons, 'API_KEY_INVALID') !== false || stripos($errMsg, 'API key') !== false))) {
+            if ($platformKey !== null) {
+                return ['ok' => false, 'code' => 'AI_ERROR', 'message' => 'The AI is temporarily unavailable. Please try again later.', 'model' => $model, 'status' => $status];
+            }
             return ['ok' => false, 'code' => 'MENTOR_KEY_INVALID', 'message' => "The AI isn't set up correctly. Please contact your mentor.", 'model' => $model, 'status' => $status];
         }
         if (($status === 404 || $status === 503 || $status === 500 || $status === 504) && $i < count($models) - 1) {

@@ -71,9 +71,9 @@ smart_money, supply_demand; mentors may add custom keys with their own prompt).
 Body: `{ mentor_code, device_id, user_id?, image_base64 (JPEG, no data: prefix), strategy (key), symbol ("AUTO" or broker symbol), timeframe ("AUTO"|"M1".."W1"), source ("scanner"|"bot") }`
 
 Server: resolve mentor (active) → student (create on first sight with min(`free_scans`, mentor's scan pool) scans, deducted from the pool; 0 when the pool is empty) → `balance > 0` else `402 NO_BALANCE`
-→ load strategy prompt (mentor override → built-in) → decrypt mentor's Gemini key (missing → `MENTOR_KEY_INVALID`)
+→ load strategy prompt (mentor override → built-in) → resolve the platform Gemini key, or a saved mentor key during rollout
 → call Gemini `generateContent` with the image + prompt, JSON response mode → on 429/RESOURCE_EXHAUSTED `MENTOR_KEY_LIMIT`,
-on 400 API_KEY_INVALID/401/403 `MENTOR_KEY_INVALID` → parse JSON → **deduct 1 scan atomically only after a valid answer** → log.
+on a missing or rejected platform configuration `AI_ERROR`, on a rejected saved mentor key `MENTOR_KEY_INVALID` → parse JSON → **deduct 1 scan atomically only after a valid answer** → log.
 
 Response:
 ```json
@@ -117,7 +117,7 @@ Only the student who created it can read it.
 ### `GET subscriptions/status.php` → `{ success, subscription: null | { type, expires_at: "Y-m-d H:i:s", days_left } }`
 Buying a plan extends from max(now, current expiry).
 
-## AI helpers (mentor's Gemini key, no scan charged; rate limited per student per day)
+## AI helpers (same server-side Gemini configuration; no scan charged; rate limited per student per day)
 ### `POST ai/tutor.php` body `{ ...identity, question, context }` → `{ success, answer }`
 ### `POST ai/narrate.php` body `{ ...identity, system, prompt, max_tokens }` → `{ success, text }`
 

@@ -65,7 +65,8 @@ admin_header('Platform settings');
     <dt>Site URL</dt><dd><?= h(SITE_URL) ?></dd>
     <dt>PayFast mode</dt><dd><?= PAYFAST_SANDBOX ? '<span class="badge">SANDBOX</span> (all mentors)' : '<span class="badge ok">LIVE</span>' ?> · merchant <?= h(PAYFAST_MERCHANT_ID) ?> · passphrase <?= PAYFAST_PASSPHRASE !== '' ? 'set' : 'not set' ?></dd>
     <dt>ITN (notify) URL</dt><dd><code><?= h(site_url('api/payments/payfast_itn.php')) ?></code></dd>
-    <dt>APP_KEY</dt><dd><?= strlen((string) APP_KEY) >= 32 ? 'set' : '<span class="badge bad">NOT SET - Gemini keys cannot be saved</span>' ?></dd>
+    <dt>APP_KEY</dt><dd><?= strlen((string) APP_KEY) >= 32 ? 'set' : '<span class="badge bad">Not set</span>' ?></dd>
+    <dt>Platform Gemini key</dt><dd><?= platform_gemini_key() !== null ? '<span class="badge ok">Configured</span>' : '<span class="badge bad">Not configured</span>' ?></dd>
     <dt>Default Gemini model</dt><dd><?= h(GEMINI_MODEL) ?> (fallback <?= h(GEMINI_FALLBACK_MODEL) ?>)</dd>
     <dt>PHP</dt><dd><?= h(PHP_VERSION) ?> · curl <?= function_exists('curl_init') ? 'yes' : '<b>missing</b>' ?> · openssl <?= function_exists('openssl_encrypt') ? 'yes' : '<b>missing</b>' ?> · fileinfo <?= class_exists('finfo') ? 'yes' : '<b>missing</b>' ?></dd>
     <dt>Uploads writable</dt><dd><?= is_writable(UPLOADS_DIR) ? 'yes' : '<span class="badge bad">no</span>' ?></dd>

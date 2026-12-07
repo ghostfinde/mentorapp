@@ -81,7 +81,8 @@ Folder permissions: `uploads/` and its sub-folders must be writable by PHP (0755
    * `DB_NAME`, `DB_USER`, `DB_PASS` — from step 3 (`DB_HOST` stays `localhost`).
    * `SITE_URL` — `https://mentorapp.co.za` (no trailing slash).
    * `APP_KEY` — 64 random hex characters. Generate one, e.g. on your PC: `openssl rand -hex 32`, or with any password
-     generator set to hex. **Never change it later** — it encrypts the mentors' Gemini keys.
+     generator set to hex. Keep this key so stored secrets can still be decrypted.
+   * `GEMINI_API_KEY` — the platform Gemini key for AI scans, tutor answers and explanations. Set it in this file or in the server environment. Check its status under **Platform settings**. Saved mentor keys cover existing apps until the platform key is configured.
    * PayFast — see step 7. Leave `PAYFAST_SANDBOX => true`.
 3. Save. This file is never committed to git and is blocked from web access.
 
@@ -148,13 +149,12 @@ A temporary password is shown **once** — send it to the mentor. Applications f
 To work inside a mentor's dashboard as super admin, press **Manage** next to the mentor.
 
 The mentor then, in their dashboard:
-1. **Gemini AI key** — paste a key from https://aistudio.google.com/apikey → *Save* → *Test key*.
-2. **Branding** — app name, tagline, logo, splash, skin, colours (live preview).
+1. **Branding** — app name, tagline, logo, splash, skin, colours (live preview).
    **Layout & style** — home template, background effect, card style, corners, font, icons, motion, dock, greeting, hero label,
    tool order and tool labels, with a live phone preview and "Reset to defaults".
-3. **Modules & support** — modules on/off, scanner name, free scans, WhatsApp/email, disclaimer.
-4. **Scan packs / Subscription plans** — prices in ZAR (min R5).
-5. **Mentor code & share** — link `https://mentorapp.co.za/join.php?code=CODE` and a QR code for students.
+2. **Modules & support** — modules on/off, scanner name, free scans, WhatsApp/email, disclaimer.
+3. **Scan packs / Subscription plans** — prices in ZAR (min R5).
+4. **Mentor code & share** — link `https://mentorapp.co.za/join.php?code=CODE` and a QR code for students.
 
 ## 9b. Pricing and credits (how money and scans flow)
 
@@ -188,7 +188,7 @@ message, product *Demo Gold Signals* with licence key `DEMO-LICENSE-0001`, and r
 1. Open `https://mentorapp.co.za/api/tenant/config.php?code=DEMO` in a browser — you should see JSON with `"success":true`.
 2. `https://mentorapp.co.za/join.php?code=DEMO` shows the branded join page.
 3. In the app enter code **DEMO**: branding loads, the balance shows 5 scans.
-4. Log in to the dashboard as `demo@mentorapp.co.za`, add a Gemini key, then run a scan in the app: *Scan log* shows it and the
+4. With the platform Gemini key configured, run a scan in the app: the mentor's *Scan log* shows it and the
    balance drops to 4 (failed scans are never charged).
 5. Redeem `DEMO-FREE10` in the app's Scan Store → +10 scans.
 6. Buy a scan pack → PayFast sandbox → complete → the balance increases (watch *Payments*).
@@ -205,7 +205,7 @@ message, product *Demo Gold Signals* with licence key `DEMO-LICENSE-0001`, and r
 * **Cron**: none required. Rate-limit rows clean themselves up. If you want, add a daily cron in cPanel to purge old rows:
   `mysql -u USER -pPASS DB -e "DELETE FROM rate_limits WHERE window_start < UNIX_TIMESTAMP() - 172800; DELETE FROM auth_tokens WHERE expires_at < NOW();"`
 * **Backups**: cPanel → *Backup* → download a database backup regularly; also keep a copy of `api/config.local.php`
-  (losing `APP_KEY` means every mentor must re-enter their Gemini key).
+  (the `APP_KEY` is needed to decrypt stored secrets).
 * Delete `database/` from the server after importing if you like (it is blocked from the web either way).
 
 ## Security notes
@@ -215,7 +215,7 @@ message, product *Demo Gold Signals* with licence key `DEMO-LICENSE-0001`, and r
   is CSRF-protected); passwords with `password_hash`.
 * MT5 copier tokens are random 160-bit values stored as SHA-256 hashes, shown once, revocable, rate limited.
 * App login tokens are stored as SHA-256 hashes with a 90-day expiry.
-* Gemini keys are encrypted with AES-256-GCM (`APP_KEY`) and are write-only in the dashboard.
+* The platform Gemini key is server-only. Previously saved mentor keys are encrypted with AES-256-GCM (`APP_KEY`).
 * Uploads: images only (MIME sniffed with fileinfo + getimagesize), 3 MB cap, random file names, PHP execution disabled in `uploads/`.
 * Rate limits (per IP / device / student): login & register, redeem codes, licence checks, payments, AI tutor/narrate per day
   (`AI_TUTOR_DAILY_LIMIT`, `AI_NARRATE_DAILY_LIMIT` in config).

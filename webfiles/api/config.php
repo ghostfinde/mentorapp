@@ -32,6 +32,7 @@ $__defaults = [
     'PAYFAST_PASSPHRASE' => '',
     // When true (later), a mentor with payfast_live=1 and own merchant details is paid directly.
     'PAYFAST_ALLOW_MENTOR_ACCOUNTS' => false,
+    'GEMINI_API_KEY' => getenv('GEMINI_API_KEY') ?: '',
     'GEMINI_MODEL' => 'gemini-2.5-flash-lite',
     'GEMINI_FALLBACK_MODEL' => 'gemini-flash-lite-latest',
     'GEMINI_TIMEOUT' => 60,

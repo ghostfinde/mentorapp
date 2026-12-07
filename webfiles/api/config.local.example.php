@@ -21,6 +21,10 @@ return [
     // and NEVER change it afterwards, or stored Gemini keys can no longer be decrypted.
     'APP_KEY' => '',
 
+    // ── Platform AI ────────────────────────────────────────────────────────
+    // Shared server-side Gemini key for scans and AI helpers. Keep it private.
+    // 'GEMINI_API_KEY' => '', // Set here or as a server environment variable.
+
     // ── PayFast ─────────────────────────────────────────────────────────────
     // Sandbox for every mentor for now. These are PayFast's public sandbox test
     // merchant credentials. If you use your OWN sandbox account

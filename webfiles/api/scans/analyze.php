@@ -99,7 +99,7 @@ if ($timeframe !== 'AUTO') {
 }
 $text .= ' Return raw JSON only.';
 
-// 5. Gemini with the mentor's key
+// 5. Generate the analysis using the server's Gemini configuration
 $res = gemini_generate($mentor, [
     'system' => $strategy['prompt'],
     'parts' => [

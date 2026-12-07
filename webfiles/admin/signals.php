@@ -10,6 +10,12 @@ require_once __DIR__ . '/inc/layout.php';
 $mentor = require_mentor();
 $mid = (int) $mentor['id'];
 $products = db_all('SELECT id, name, lots_mode FROM products WHERE mentor_id = ? AND active = 1 ORDER BY name', [$mid]);
+$statuses = ['open', 'pending', 'closed', 'cancelled', 'ignored'];
+$status = clean_str($_GET['status'] ?? '', 12);
+$source = clean_str($_GET['source'] ?? '', 10);
+$status = in_array($status, $statuses, true) ? $status : '';
+$source = in_array($source, ['portal', 'copier'], true) ? $source : '';
+$filters = array_filter(['status' => $status, 'source' => $source]);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_check();
@@ -61,19 +67,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         db_exec('DELETE FROM signals WHERE id = ?', [$id]);
         flash('success', 'Signal deleted (apps that already received it keep their trade).');
     }
-    redirect('signals.php' . (isset($_GET['status']) ? '?status=' . rawurlencode((string) $_GET['status']) : ''));
+    redirect('signals.php' . ($filters ? '?' . http_build_query($filters) : ''));
 }
 
 [$limit, $offset, $page] = pager(50);
-$status = clean_str($_GET['status'] ?? '', 12);
-$source = clean_str($_GET['source'] ?? '', 10);
 $sql = 'SELECT s.*, p.name AS product_name FROM signals s JOIN products p ON p.id = s.product_id WHERE s.mentor_id = ?';
 $params = [$mid];
-if (in_array($status, ['pending', 'open', 'closed', 'cancelled', 'ignored'], true)) {
+if ($status !== '') {
     $sql .= ' AND s.status = ?';
     $params[] = $status;
 }
-if (in_array($source, ['portal', 'copier'], true)) {
+if ($source !== '') {
     $sql .= ' AND s.source = ?';
     $params[] = $source;
 }
@@ -81,77 +85,169 @@ $rows = db_all($sql . ' ORDER BY s.id DESC LIMIT ' . $limit . ' OFFSET ' . $offs
 $fmt = function ($v) {
     return $v === null ? '—' : rtrim(rtrim((string) $v, '0'), '.');
 };
-admin_header('Signals');
+admin_header('Signals', ['assets/records.css', 'assets/trade-composer.css']);
 ?>
 <?php if (!$mentor['mod_signals']): ?><div class="alert alert-info">The Signals module is switched off in <a href="settings.php">Modules</a>, so students won't receive these.</div><?php endif; ?>
 <?php if (!$products): ?>
   <div class="alert alert-info">Create a <a href="products.php">product / channel</a> first.</div>
 <?php else: ?>
-<details class="card admin-editor">
+<details class="card admin-editor trade-composer" id="send-trade"<?= ($_GET['send'] ?? '') === '1' ? ' open' : '' ?>>
   <summary>Send a trade</summary>
-  <form method="post" class="admin-editor-body" id="signalForm">
+  <form method="post" class="admin-editor-body trade-form" id="signalForm">
     <?= csrf_field() ?>
     <input type="hidden" name="action" value="post">
-    <div class="row3">
-      <label>Channel
-        <select name="product_id">
-          <?php foreach ($products as $p): ?><option value="<?= (int) $p['id'] ?>"<?= selected($mentor['default_product_id'], $p['id']) ?>><?= h($p['name']) ?></option><?php endforeach; ?>
-          <?php if (count($products) > 1): ?><option value="all">All my channels (<?= count($products) ?>)</option><?php endif; ?>
-        </select>
-      </label>
-      <label>Symbol <input type="text" name="symbol" maxlength="40" required placeholder="XAUUSD"></label>
-      <label>Direction (market order) <select name="type"><option>BUY</option><option>SELL</option></select></label>
+    <ol class="trade-progress" aria-label="Send a trade progress" role="list" hidden>
+      <li><span aria-hidden="true">1</span> Trade</li>
+      <li><span aria-hidden="true">2</span> Levels</li>
+      <li><span aria-hidden="true">3</span> Review</li>
+    </ol>
+
+    <section class="trade-step" data-trade-step aria-labelledby="tradeBasics">
+      <h2 id="tradeBasics" tabindex="-1">Choose the trade</h2>
+      <p class="muted small">Choose who receives the signal, then enter the symbol and market direction.</p>
+      <div class="trade-fields">
+        <label>Channel
+          <select name="product_id" required>
+            <?php foreach ($products as $p): ?>
+              <option value="<?= (int) $p['id'] ?>"<?= $p['lots_mode'] === 'student' ? ' data-student-lots' : '' ?><?= selected($mentor['default_product_id'], $p['id']) ?>><?= h($p['name']) ?></option>
+            <?php endforeach; ?>
+            <?php if (count($products) > 1): ?>
+              <option value="all"<?= in_array('student', array_column($products, 'lots_mode'), true) ? ' data-student-lots' : '' ?>>All my channels (<?= count($products) ?>)</option>
+            <?php endif; ?>
+          </select>
+        </label>
+        <label>Symbol <input type="text" name="symbol" maxlength="40" required placeholder="XAUUSD" autocapitalize="characters"></label>
+      </div>
+      <fieldset class="trade-direction">
+        <legend>Market direction</legend>
+        <div class="trade-directions">
+          <label><input type="radio" name="type" value="BUY" checked required> Buy</label>
+          <label><input type="radio" name="type" value="SELL"> Sell</label>
+        </div>
+      </fieldset>
+    </section>
+
+    <section class="trade-step" data-trade-step aria-labelledby="tradeLevels">
+      <h2 id="tradeLevels" tabindex="-1">Set your trade levels</h2>
+      <p class="muted small">Add your entry price and lot size. Stop loss and take profit are optional.</p>
+      <div class="trade-fields">
+        <label>Entry price <input type="number" step="any" min="0" name="price" inputmode="decimal" required></label>
+        <label>Lots <input type="number" step="0.01" min="0.01" name="lots" value="0.01" inputmode="decimal" required></label>
+        <label>Stop loss <input type="number" step="any" min="0" name="sl" inputmode="decimal"></label>
+        <label>Take profit <input type="number" step="any" min="0" name="tp" inputmode="decimal"></label>
+        <label class="trade-wide">Private comment <span class="trade-optional">(optional)</span><input type="text" name="comment" maxlength="160"></label>
+      </div>
+    </section>
+
+    <section class="trade-step" data-trade-step aria-labelledby="tradeReview" hidden>
+      <h2 id="tradeReview" tabindex="-1">Review and send</h2>
+      <div class="trade-review">
+        <div class="trade-review-heading">
+          <strong data-trade-review="symbol"></strong>
+          <span class="badge" data-trade-review="type"></span>
+          <span class="badge">Market order</span>
+        </div>
+        <p class="trade-review-channel" data-trade-review="channel"></p>
+        <dl class="trade-review-levels">
+          <div><dt>Entry price</dt><dd data-trade-review="price"></dd></div>
+          <div><dt>Lots</dt><dd data-trade-review="lots"></dd></div>
+          <div><dt>Stop loss</dt><dd data-trade-review="sl"></dd></div>
+          <div><dt>Take profit</dt><dd data-trade-review="tp"></dd></div>
+        </dl>
+        <p class="small" data-trade-comment hidden><strong>Private comment</strong> <span data-trade-review="comment"></span></p>
+      </div>
+    </section>
+
+    <div class="trade-send-note" id="tradeSendNote">
+      <p><strong>Sending publishes immediately.</strong> Students’ apps match signals by channel name and open them as market orders.</p>
+      <p data-trade-lots-note>Channels with student lot settings use those settings for trade volume.</p>
     </div>
-    <div class="row3">
-      <label>Entry price <input type="number" step="any" min="0" name="price" required></label>
-      <label>Stop loss <input type="number" step="any" min="0" name="sl"></label>
-      <label>Take profit <input type="number" step="any" min="0" name="tp"></label>
+    <div class="trade-buttons">
+      <button class="btn" type="button" data-trade-back hidden>Back</button>
+      <button class="btn btn-primary" type="button" data-trade-next hidden>Continue</button>
+      <button class="btn btn-primary" type="submit" aria-describedby="tradeSendNote" data-confirm="Send this trade to every student on the selected channel(s)?">Send trade</button>
     </div>
-    <div class="row3">
-      <label>Lots <input type="number" step="0.01" min="0.01" name="lots" value="0.01" required></label>
-      <label>Comment (shown to you only) <input type="text" name="comment" maxlength="160"></label>
-    </div>
-    <p class="muted small">Students' apps open these immediately as <strong>market</strong> orders (pending orders are not supported by the app).
-      Channels set to "students use their own lot settings" ignore the lots above. Students' apps match signals by channel name.</p>
-    <button class="btn btn-primary" type="submit" data-confirm="Send this trade to every student on the selected channel(s)?">Send trade</button>
   </form>
 </details>
 <?php endif; ?>
-<div class="card">
-  <h2>Recent signals</h2>
-  <form method="get" class="row">
-    <select name="status"><option value="">All statuses</option><?php foreach (['open', 'pending', 'closed', 'cancelled', 'ignored'] as $st): ?><option<?= selected($status, $st) ?>><?= $st ?></option><?php endforeach; ?></select>
-    <select name="source"><option value="">All sources</option><option value="portal"<?= selected($source, 'portal') ?>>Portal</option><option value="copier"<?= selected($source, 'copier') ?>>MT5 copier</option></select>
-    <button class="btn btn-sm" type="submit">Filter</button>
-  </form>
-  <div class="table-wrap"><table>
-    <thead><tr><th>When</th><th>Channel</th><th>Source</th><th>Symbol</th><th>Type</th><th>Price</th><th>SL</th><th>TP</th><th>Lots</th><th>Status</th><th></th></tr></thead>
-    <tbody>
-    <?php foreach ($rows as $r): ?>
-      <tr>
-        <td class="small nowrap"><?= h($r['created_at']) ?></td><td class="small"><?= h($r['product_name']) ?></td>
-        <td class="small"><?= $r['source'] === 'copier' ? 'MT5 #' . h($r['mt5_ticket']) : 'Portal' ?></td>
-        <td><?= h($r['symbol']) ?></td>
-        <td><span class="badge <?= $r['type'] === 'BUY' ? 'ok' : 'bad' ?>"><?= h($r['order_type'] && $r['order_type'] !== $r['type'] ? $r['order_type'] : $r['type']) ?></span></td>
-        <td><?= h($fmt($r['price'])) ?></td><td><?= h($fmt($r['sl'])) ?></td><td><?= h($fmt($r['tp'])) ?></td><td><?= h($r['lots']) ?></td>
-        <td class="small"><span class="badge <?= $r['status'] === 'open' ? 'ok' : ($r['status'] === 'pending' ? '' : 'bad') ?>"><?= h($r['status']) ?></span>
-          <?php if ($r['status'] === 'closed'): ?><div class="muted"><?= h($r['closed_price'] !== null ? '@ ' . $fmt($r['closed_price']) . ' · ' : '') ?><?= h(substr((string) $r['closed_at'], 5, 11)) ?></div><?php endif; ?>
-          <?php if ($r['comment']): ?><div class="muted"><?= h($r['comment']) ?></div><?php endif; ?></td>
-        <td class="nowrap">
-          <?php if ($r['status'] === 'open'): ?>
-            <form method="post" class="inline"><?= csrf_field() ?><input type="hidden" name="action" value="close"><input type="hidden" name="id" value="<?= (int) $r['id'] ?>">
-              <input type="number" step="any" min="0" name="closed_price" placeholder="close @" class="w-sm">
-              <button class="btn btn-sm" data-confirm="Mark this signal closed?">Close</button></form>
+<section class="record-results" aria-labelledby="recent-signals">
+  <div class="record-signal-toolbar">
+    <h2 id="recent-signals">Recent signals</h2>
+    <form method="get" class="record-signal-filters">
+      <select name="status" aria-label="Signal status">
+        <option value="">All statuses</option>
+        <?php foreach ($statuses as $st): ?><option value="<?= h($st) ?>"<?= selected($status, $st) ?>><?= h(ucfirst($st)) ?></option><?php endforeach; ?>
+      </select>
+      <select name="source" aria-label="Signal source">
+        <option value="">All sources</option>
+        <option value="portal"<?= selected($source, 'portal') ?>>Portal</option>
+        <option value="copier"<?= selected($source, 'copier') ?>>MT5 copier</option>
+      </select>
+      <button class="btn btn-sm" type="submit">Filter</button>
+      <?php if ($filters): ?><a class="btn btn-sm" href="signals.php">Clear</a><?php endif; ?>
+    </form>
+  </div>
+  <ul class="record-list" role="list">
+    <?php foreach ($rows as $signal): ?>
+      <li class="record-item record-signal">
+        <div class="record-identity">
+          <div class="record-signal-title">
+            <h3><?= h($signal['symbol']) ?></h3>
+            <span class="badge <?= $signal['type'] === 'BUY' ? 'ok' : 'bad' ?>">
+              <?= h($signal['order_type'] ?: $signal['type']) ?>
+            </span>
+            <span class="badge <?= $signal['status'] === 'open' ? 'record-selected' : '' ?>"><?= h(ucfirst($signal['status'])) ?></span>
+          </div>
+          <strong class="record-signal-channel"><?= h($signal['product_name']) ?></strong>
+          <div class="record-meta">
+            <span><?= $signal['source'] === 'copier' ? 'MT5 #' . h($signal['mt5_ticket']) : 'Portal' ?></span>
+            <time datetime="<?= h(str_replace(' ', 'T', $signal['created_at'])) ?>"><?= h($signal['created_at']) ?></time>
+          </div>
+          <?php if ($signal['status'] === 'closed'): ?>
+            <span class="record-secondary">Closed<?= h($signal['closed_price'] !== null ? ' at ' . $fmt($signal['closed_price']) : '') ?><?= h($signal['closed_at'] ? ' · ' . substr($signal['closed_at'], 5, 11) : '') ?></span>
           <?php endif; ?>
-          <form method="post" class="inline"><?= csrf_field() ?><input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="<?= (int) $r['id'] ?>">
-            <button class="btn btn-sm btn-danger" data-confirm="Delete this signal?">Delete</button></form>
-        </td>
-      </tr>
-    <?php endforeach; if (!$rows): ?><tr><td colspan="11" class="muted">No signals yet.</td></tr><?php endif; ?>
-    </tbody>
-  </table></div>
-  <?= pager_links($page, count($rows), $limit, array_filter(['status' => $status, 'source' => $source])) ?>
-  <p class="muted small">Only <strong>open</strong> BUY/SELL signals are sent to students' apps. Closing is informational — the app does not close trades automatically.</p>
-</div>
+          <?php if ($signal['comment'] && $signal['comment'] !== $signal['product_name']): ?>
+            <span class="record-secondary"><?= h($signal['comment']) ?></span>
+          <?php endif; ?>
+        </div>
+        <dl class="record-metrics record-signal-metrics">
+          <div><dt>Entry price</dt><dd><?= h($fmt($signal['price'])) ?></dd></div>
+          <div><dt>Stop loss</dt><dd><?= h($fmt($signal['sl'])) ?></dd></div>
+          <div><dt>Take profit</dt><dd><?= h($fmt($signal['tp'])) ?></dd></div>
+          <div><dt>Lots</dt><dd><?= h($signal['lots']) ?></dd></div>
+        </dl>
+        <div class="record-actions">
+          <details class="record-more">
+            <summary class="btn" aria-label="Actions for <?= h($signal['symbol']) ?>, <?= h($signal['product_name']) ?>">Actions</summary>
+            <div class="record-menu record-signal-menu">
+              <?php if ($signal['status'] === 'open'): ?>
+                <form method="post" class="record-close-signal">
+                  <?= csrf_field() ?>
+                  <input type="hidden" name="action" value="close">
+                  <input type="hidden" name="id" value="<?= (int) $signal['id'] ?>">
+                  <label>Close price (optional)<input type="number" step="any" min="0" name="closed_price" inputmode="decimal"></label>
+                  <button class="btn btn-sm" type="submit" data-confirm="Mark this signal closed?">Close signal</button>
+                </form>
+              <?php endif; ?>
+              <form method="post">
+                <?= csrf_field() ?>
+                <input type="hidden" name="action" value="delete">
+                <input type="hidden" name="id" value="<?= (int) $signal['id'] ?>">
+                <button type="submit" class="record-danger" data-confirm="Delete this signal?">Delete signal</button>
+              </form>
+            </div>
+          </details>
+        </div>
+      </li>
+    <?php endforeach; ?>
+    <?php if (!$rows): ?>
+      <li class="record-empty muted"><?= $filters ? 'No signals match these filters.' : 'No signals yet.' ?></li>
+    <?php endif; ?>
+  </ul>
+  <?= pager_links($page, count($rows), $limit, $filters) ?>
+  <p class="record-signal-note muted small">Only <strong>open</strong> BUY/SELL signals are sent to students' apps. Closing a signal is informational. Students close their own trades.</p>
+</section>
+<script src="<?= h(site_asset_url('assets/record-actions.js')) ?>"></script>
+<?php if ($products): ?><script src="<?= h(site_asset_url('assets/trade-composer.js')) ?>"></script><?php endif; ?>
 <?php
 admin_footer();

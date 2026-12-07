@@ -1,0 +1,154 @@
+.overview-section { margin-bottom: 1rem; }
+.admin-main .overview-section > h2 { margin: 0 0 .5rem; font-size: 1.12rem; }
+.overview-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: .65rem;
+}
+.admin-main .overview-task {
+  display: flex;
+  flex-direction: column;
+  gap: .6rem;
+  margin: 0;
+}
+.admin-main .overview-task h3 {
+  margin: 0;
+  color: var(--text);
+  font-size: 1.05rem;
+}
+.admin-main .overview-task p { margin: 0; font-size: .88rem; }
+.overview-balances {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem 1.5rem;
+  margin: 0;
+}
+.overview-balances dt,
+.overview-metrics dt { color: var(--text2); font-size: .79rem; }
+.overview-balances dd,
+.overview-metrics dd {
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.overview-balances dd { font-size: 1.12rem; }
+.overview-pool-note { color: var(--warn); }
+.overview-buttons, .overview-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem;
+}
+.overview-buttons { margin-top: auto; }
+.overview-shortcuts { margin-top: .5rem; }
+.admin-main :is(.overview-buttons, .overview-shortcuts, .overview-code) .btn {
+  min-height: 44px;
+  padding: .35rem .65rem;
+  font-size: .85rem;
+}
+.overview-shortcuts .btn { background: #fff; color: var(--accent2); }
+.overview-shortcuts .btn:hover { background: #edf4ff; }
+
+.overview-activity-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, .75fr);
+  gap: .65rem;
+}
+.overview-activity-card {
+  --activity-accent: #194e98;
+  --activity-tint: #edf5ff;
+  --activity-line: #cfdef4;
+  min-width: 0;
+  border: 1px solid var(--activity-line);
+  border-radius: var(--radius);
+  background: #fff;
+}
+.overview-activity-scanner {
+  --activity-accent: #145765;
+  --activity-tint: #edf7f9;
+  --activity-line: #cee4e9;
+}
+.overview-activity-sales {
+  --activity-accent: #2e644d;
+  --activity-tint: #eef7f1;
+  --activity-line: #d2e5d9;
+}
+.overview-activity-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  column-gap: .4rem;
+  padding-inline: .75rem;
+  border-bottom: 1px solid var(--activity-line);
+  border-start-start-radius: calc(var(--radius) - 1px);
+  border-start-end-radius: calc(var(--radius) - 1px);
+  background: var(--activity-tint);
+  color: var(--activity-accent);
+}
+.admin-main .overview-activity-heading h3 {
+  margin: 0;
+  padding-block: .3rem;
+  color: inherit;
+  font-size: .9rem;
+  text-transform: none;
+  letter-spacing: normal;
+}
+.overview-activity-heading a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: inherit;
+  font-size: .8rem;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
+.overview-metrics {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) repeat(2, minmax(0, 1fr));
+  gap: .45rem;
+  margin: 0;
+  padding: .62rem .75rem .7rem;
+}
+.overview-activity-sales .overview-metrics { grid-template-columns: minmax(0, 1fr); }
+.overview-metrics > div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: .18rem;
+  min-width: 0;
+}
+.overview-metrics dd {
+  color: var(--text);
+  font-size: 1.13rem;
+  line-height: 1.15;
+}
+.overview-metrics > :first-child dd {
+  color: var(--activity-accent);
+  font-size: clamp(1.4rem, 2vw, 1.9rem);
+}
+.overview-checklist-count { margin-inline-start: auto; color: var(--text2); font-size: .8rem; text-align: end; }
+.admin-main .overview-setup .checklist { margin: 0; }
+.overview-code {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+}
+.admin-main .overview-code h2 { margin-bottom: .2rem; }
+.overview-code .code-big { font-size: 1.15rem; }
+
+@media (max-width: 640px) {
+  .overview-activity-grid, .overview-actions { grid-template-columns: minmax(0, 1fr); }
+  .overview-activity-sales {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(6.5rem, auto);
+    background: var(--activity-tint);
+  }
+  .overview-activity-sales .overview-activity-heading {
+    border: 0;
+    background: transparent;
+  }
+  .overview-shortcuts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

@@ -1,4 +1,4 @@
-/* Compact mentor and licence records. */
+/* Compact dashboard records. */
 .record-list {
   container-type: inline-size;
   margin: 0;
@@ -44,7 +44,7 @@
 .record-meta { color: var(--text2); font-size: .81rem; }
 .record-status { margin-top: .4rem; }
 .record-status .badge { white-space: nowrap; }
-.record-status .record-selected {
+.record-list .record-selected {
   background: #edf4ff;
   border-color: #c6d9f2;
   color: var(--accent2);
@@ -178,4 +178,62 @@ a.record-secondary { color: var(--accent2); }
   .admin-main .licence-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .licence-summary > a { grid-column: 1 / -1; justify-self: start; }
   .admin-main .record-filter-panel .record-filters :is(input[name=q], input[name=ref], select) { flex: 1 1 100%; }
+}
+
+.record-signal-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .55rem .85rem;
+  margin-bottom: .65rem;
+}
+.admin-main .record-signal-toolbar h2 { margin: 0; }
+.record-signal-filters { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
+.admin-main .record-signal-filters :is(select, .btn) { min-height: 40px; }
+.admin-main .record-signal-filters select {
+  flex: 1 1 7rem;
+  width: auto;
+  min-width: 0;
+  margin: 0;
+  padding-block: .35rem;
+}
+.record-signal-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .25rem .4rem;
+  margin-bottom: .18rem;
+}
+.admin-main .record-signal-title h3 {
+  margin: 0;
+  color: var(--text);
+  font-size: .98rem;
+  line-height: 1.3;
+}
+.record-signal-channel { display: block; font-size: .85rem; font-weight: 650; }
+.record-signal-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.record-signal-menu { width: 11.5rem; }
+.record-close-signal {
+  padding: .35rem .35rem .45rem;
+  border-bottom: 1px solid var(--line);
+}
+.admin-main .record-close-signal label { margin: 0 0 .35rem; }
+.record-close-signal .btn {
+  background: #edf4ff;
+  color: var(--accent2);
+  font-weight: 650;
+  text-align: center;
+}
+.record-close-signal .btn:hover, .record-close-signal .btn:focus-visible { background: #e0edff; }
+.record-signal-note { margin: .6rem 0 0; }
+
+@container (max-width: 490px) {
+  .record-signal { grid-template-columns: minmax(0, 1fr) auto; }
+  .record-signal .record-actions { grid-column: 2; grid-row: 1; }
+  .record-signal .record-metrics { grid-row: 2; }
+}
+@media (max-width: 490px) {
+  .record-signal-filters { width: 100%; }
+  .admin-main .record-signal-filters :is(select, .btn) { min-height: 44px; }
 }

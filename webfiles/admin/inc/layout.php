@@ -16,7 +16,6 @@ function admin_nav(): array
             'branding.php' => 'Customize app',
             'settings.php' => 'Modules & support',
             'strategies.php' => 'Scanner strategies',
-            'ai_key.php' => 'Gemini AI key',
             'brokers.php' => 'Broker links',
         ],
         'Store' => [
