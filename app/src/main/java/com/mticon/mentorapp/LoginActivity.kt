@@ -95,7 +95,7 @@ class LoginActivity : AppCompatActivity() {
         // ============================================
         // CRITICAL FIX: Get device ID from ApiService
         // ============================================
-        val deviceId = ApiService.getDeviceId()
+        val deviceId = ApiService.getDeviceId(this@LoginActivity)
 
         val request = LoginRequest(
             email = email,

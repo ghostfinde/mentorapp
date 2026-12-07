@@ -64,8 +64,8 @@ function request_device_id(): string
     if ($d === '') {
         $d = (string) (request_header('X-Device-Id') ?? '');
     }
-    if ($d === '' && isset($_GET['device_id'])) {
-        $d = (string) $_GET['device_id'];
+    if ($d === '' && is_string($_GET['device_id'] ?? null)) {
+        $d = $_GET['device_id'];
     }
     return trim($d);
 }
@@ -244,7 +244,8 @@ function license_lookup(string $key, ?int $mentorId = null): array
         return ['license' => null, 'status' => 'invalid'];
     }
     $sql = 'SELECT l.*, p.name AS product_name, p.api_code, p.requires_subscription, p.description AS product_description,
-                   p.image_path, p.logo_path, p.platform, p.price, p.active AS product_active
+                   p.image_path, p.logo_path, p.platform, p.price, p.active AS product_active,
+                   (SELECT d.device_id FROM license_devices d WHERE d.license_id = l.id ORDER BY d.id LIMIT 1) AS bound_device_id
             FROM licenses l JOIN products p ON p.id = l.product_id WHERE l.license_key = ?';
     $params = [$key];
     if ($mentorId !== null) {
@@ -264,7 +265,76 @@ function license_lookup(string $key, ?int $mentorId = null): array
     return ['license' => $l, 'status' => 'ok'];
 }
 
-/** For messages/*: optional licence of this mentor; bad licence → LICENSE_INVALID / LICENSE_EXPIRED. */
+/** Serializes first activation on the licence row. Later requests can only refresh the first device. */
+function license_bind_device(int $licenseId, string $deviceId): bool
+{
+    if (!valid_device_id($deviceId)) {
+        return false;
+    }
+    $pdo = db();
+    $pdo->beginTransaction();
+    try {
+        $license = db_one("SELECT id FROM licenses WHERE id = ? AND status = 'active' AND (expires_at IS NULL OR expires_at >= ?) FOR UPDATE",
+            [$licenseId, date('Y-m-d')]);
+        if (!$license) {
+            $pdo->rollBack();
+            return false;
+        }
+        $first = db_one('SELECT id, device_id FROM license_devices WHERE license_id = ? ORDER BY id LIMIT 1 FOR UPDATE', [$licenseId]);
+        if ($first && !hash_equals($first['device_id'], $deviceId)) {
+            $pdo->rollBack();
+            return false;
+        }
+        if ($first) {
+            db_exec('UPDATE license_devices SET last_seen = ? WHERE id = ?', [now(), $first['id']]);
+        } else {
+            db_exec('INSERT INTO license_devices (license_id, device_id, first_seen, last_seen) VALUES (?, ?, ?, ?)',
+                [$licenseId, $deviceId, now(), now()]);
+        }
+        $pdo->commit();
+        return true;
+    } catch (Throwable $e) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        throw $e;
+    }
+}
+
+function license_matches_device(array $license, string $deviceId): bool
+{
+    return valid_device_id($deviceId) && $license['bound_device_id'] !== null
+        && hash_equals($license['bound_device_id'], $deviceId);
+}
+
+/** Compatibility for released clients that poll signals by product code. */
+function license_product_matches_device(int $productId, string $deviceId): bool
+{
+    return valid_device_id($deviceId) && (bool) db_val(
+        "SELECT 1 FROM licenses l
+         JOIN license_devices d ON d.id = (SELECT MIN(first_device.id) FROM license_devices first_device WHERE first_device.license_id = l.id)
+         WHERE l.product_id = ? AND l.status = 'active' AND (l.expires_at IS NULL OR l.expires_at >= ?)
+           AND BINARY d.device_id = ? LIMIT 1",
+        [$productId, date('Y-m-d'), $deviceId]
+    );
+}
+
+/** Return an assigned key only to its original device, or before the first activation. */
+function license_key_for_account(int $userId, string $email, string $deviceId): ?string
+{
+    if (!valid_device_id($deviceId)) {
+        return null;
+    }
+    return db_val(
+        "SELECT l.license_key FROM licenses l
+         LEFT JOIN license_devices d ON d.id = (SELECT MIN(first_device.id) FROM license_devices first_device WHERE first_device.license_id = l.id)
+         WHERE (l.user_id = ? OR l.user_email = ?) AND l.status = 'active' AND (l.expires_at IS NULL OR l.expires_at >= ?)
+           AND (d.id IS NULL OR BINARY d.device_id = ?) ORDER BY l.id DESC LIMIT 1",
+        [$userId, $email, date('Y-m-d'), $deviceId]
+    );
+}
+
+/** For messages/*: optional licence of this mentor, valid on the requesting device. */
 function api_optional_license(array $mentor): ?array
 {
     $key = clean_str(input('license_key', ''), 64);
@@ -277,6 +347,9 @@ function api_optional_license(array $mentor): ?array
     }
     if ($r['status'] !== 'ok') {
         fail('LICENSE_INVALID', 'That licence key is not valid for this mentor.', 403);
+    }
+    if (!license_matches_device($r['license'], request_device_id())) {
+        fail('LICENSE_DEVICE', 'This licence can only be used on the device where it was first activated.', 403);
     }
     return $r['license'];
 }

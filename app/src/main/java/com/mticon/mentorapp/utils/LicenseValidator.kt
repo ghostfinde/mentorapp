@@ -63,6 +63,7 @@ class LicenseValidator(private val context: Context) {
                     return true
                 } else {
                     val errorMsg = licenseResponse?.getStatusMessage() ?: "License validation failed"
+                    if (licenseResponse?.success == false) removeLicense(licenseKey)
                     lastError = errorMsg
                     Log.w(TAG, "License validation failed: $errorMsg")
                     return false
@@ -353,7 +354,11 @@ class LicenseValidator(private val context: Context) {
                 if (response.isSuccessful) {
                     val licenseResponse = response.body()
                     if (licenseResponse != null) {
-                        saveLicenseDetails(licenseKey, licenseResponse)
+                        if (licenseResponse.success) {
+                            saveLicenseDetails(licenseKey, licenseResponse)
+                        } else {
+                            removeLicense(licenseKey)
+                        }
                         val isUsable = licenseResponse.isLicenseUsable()
                         val message = licenseResponse.getStatusMessage()
                         callback(isUsable, message)

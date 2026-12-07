@@ -674,6 +674,7 @@
     <string name="bot_card_title">AI-Algo Bot</string>
     <string name="bot_card_body">Pick a pair and a strategy — it scans and trades on its own</string>
     <string name="bot_card_tag">✦ Uses your scan balance · one scan per check</string>
+    <string name="home_academy_invitation">Interactive lessons, zero to first trade.</string>
 
     <!-- AI-Algo Bot — on-device scanning & diagnostics -->
     <string name="bot_ok">OK</string>

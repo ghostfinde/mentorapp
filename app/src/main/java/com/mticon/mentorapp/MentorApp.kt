@@ -35,10 +35,7 @@ class MentorApp : Application() {
 
         if (TenantRepository.mentorCode(this) != null) {
             MessageCheckWorker.schedule(this)
-            appScope.launch {
-                TenantRepository.refresh(this@MentorApp)
-                SubscriptionSync.sync(this@MentorApp)
-            }
+            appScope.launch { SubscriptionSync.sync(this@MentorApp) }
         }
     }
 

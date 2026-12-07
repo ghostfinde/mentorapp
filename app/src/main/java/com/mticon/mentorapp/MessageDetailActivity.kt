@@ -16,6 +16,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.cardview.widget.CardView
 import com.mticon.mentorapp.models.MentorMessage
+import com.mticon.mentorapp.api.ApiService
 import com.mticon.mentorapp.api.MessagingApiService
 import kotlinx.coroutines.*
 import org.json.JSONObject
@@ -220,7 +221,8 @@ class MessageDetailActivity : AppCompatActivity() {
                     val url = "${MessagingApiService.BASE_URL}/delete_message.php"
                     val params = mapOf(
                         "message_id" to message.id.toString(),
-                        "license_key" to licenseKey
+                        "license_key" to licenseKey,
+                        "device_id" to ApiService.getDeviceId(this@MessageDetailActivity)
                     )
                     val response = MessagingApiService.post(url, params)
 

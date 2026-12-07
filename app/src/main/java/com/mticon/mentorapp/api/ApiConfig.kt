@@ -1,21 +1,18 @@
 package com.mticon.mentorapp.api
 
-/**
- * Every server address the app talks to, in one place.
- *
- * Change [BASE_URL] to point the whole app at a different backend. Nothing
- * else in the codebase may hard-code a host — derive from these instead.
- */
+import com.mticon.mentorapp.BuildConfig
+
+/** MentorApp endpoints for the installed build variant. */
 object ApiConfig {
 
-    /** Root of the MentorApp PHP API. Must end with a slash. */
-    const val BASE_URL = "https://mentorapp.co.za/api/"
-
     /** Public website (privacy policy, PayFast return pages, uploads). */
-    const val WEB_URL = "https://mentorapp.co.za/"
+    const val WEB_URL = BuildConfig.MENTORAPP_WEB_URL
+
+    /** Root of the MentorApp PHP API. Must end with a slash. */
+    const val BASE_URL = WEB_URL + "api/"
 
     /** Socket.IO server for the live community feed (optional; app works without it). */
-    const val SOCKET_URL = "https://mentorapp.co.za:3000"
+    const val SOCKET_URL = BuildConfig.MENTORAPP_SOCKET_URL
 
     /** Where uploaded images (logos, product images, avatars) are served from. */
     const val UPLOADS_URL = WEB_URL + "uploads/"

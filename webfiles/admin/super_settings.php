@@ -14,7 +14,7 @@ $fields = [
     'contact_email' => ['Public support email (site, legal pages, application notices)', 'email'],
     'telegram_url' => ['Telegram channel or contact URL (optional)', 'url'],
     'licence_price' => ['Price per licence key sold to mentors (ZAR)', 'money'],
-    'scan_bundles' => ['Scan bundles sold to mentors — one per line: scans=price (e.g. 1000=700)', 'bundles'],
+    'scan_bundles' => ['Additional mentor scan bundles (one scans=price entry per line)', 'bundles'],
     'copier_stale_minutes' => ['MT5 copier: do not publish positions older than (minutes)', 'number'],
 ];
 
@@ -36,18 +36,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             $v = number_format((float) $v, 2, '.', '');
         }
-        if ($type === 'bundles') {
-            $lines = [];
-            foreach (preg_split('/[\r\n;]+/', $v) as $line) {
-                if (preg_match('/^\s*(\d+)\s*=\s*(\d+(?:\.\d{1,2})?)\s*$/', $line, $mm) && (int) $mm[1] > 0 && (float) $mm[2] >= 5) {
-                    $lines[] = (int) $mm[1] . '=' . $mm[2];
-                }
-            }
-            if (!$lines) {
-                flash('error', 'Scan bundles: use one "scans=price" per line, price at least R5.');
-                continue;
-            }
-            $v = implode("\n", $lines);
+        if ($type === 'bundles' && scan_bundle_tiers($v) === null) {
+            flash('error', 'Enter scan bundles as scans=price. Larger bundles must cost more overall and less per scan, up to ' . money(SCAN_BUNDLE_MAX_CENTS / 100) . '.');
+            continue;
         }
         setting_set($k, $v);
     }
@@ -58,11 +49,12 @@ admin_header('Platform settings');
 ?>
 <form method="post" class="card">
   <?= csrf_field() ?>
-  <?php foreach ($fields as $k => [$label, $type]): $v = setting_get($k, ''); ?>
+  <?php foreach ($fields as $k => [$label, $type]): $v = setting_get($k, $type === 'bundles' ? DEFAULT_SCAN_BUNDLES : ''); ?>
     <label><?= h($label) ?>
       <?php if ($type === 'textarea' || $type === 'bundles'): ?><textarea name="<?= h($k) ?>" rows="3"><?= h($v) ?></textarea>
       <?php elseif ($type === 'money'): ?><input type="number" step="0.01" min="5" name="<?= h($k) ?>" value="<?= h($v) ?>">
       <?php else: ?><input type="<?= h($type) ?>" name="<?= h($k) ?>" value="<?= h($v) ?>"><?php endif; ?>
+      <?php if ($type === 'bundles'): ?><span class="muted small">The <?= SCAN_BUNDLE_STARTER_SCANS ?>-scan starter at <?= money(SCAN_BUNDLE_STARTER_CENTS / 100) ?> is included automatically.</span><?php endif; ?>
     </label>
   <?php endforeach; ?>
   <button class="btn btn-primary" type="submit">Save</button>

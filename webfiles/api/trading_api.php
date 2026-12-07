@@ -24,6 +24,12 @@ function legacy_product(?int $scope, bool $allowLicense = true): array
         if ($r['status'] === 'revoked') {
             legacy_fail('This license has been revoked');
         }
+        if ($r['status'] === 'expired') {
+            legacy_fail('This license has expired');
+        }
+        if (!license_matches_device($r['license'], request_device_id())) {
+            legacy_fail('This licence can only be used on the device where it was first activated.');
+        }
         $p = product_find_by_id((int) $r['license']['product_id'], null);
         if (!$p) {
             legacy_fail('Product not found');
@@ -57,7 +63,7 @@ switch ($endpoint) {
     case 'validate_license':
         rate_limit_or_fail('license', ['ip:' . client_ip()], 300, 900, 'Too many licence checks. Please wait a few minutes.');
         $key = clean_str($_GET['licenseKey'] ?? ($_GET['license_key'] ?? ''), 64);
-        $deviceId = clean_str($_GET['device_id'] ?? (request_header('X-Device-Id') ?? ''), 64);
+        $deviceId = request_device_id();
         if ($key === '') {
             legacy_fail('License key is required');
         }
@@ -75,19 +81,12 @@ switch ($endpoint) {
         if ((int) $l['product_active'] !== 1) {
             legacy_fail('This product is no longer available');
         }
-        if (valid_device_id($deviceId)) {
-            $known = db_val('SELECT id FROM license_devices WHERE license_id = ? AND device_id = ?', [$l['id'], $deviceId]);
-            if ($known) {
-                db_exec('UPDATE license_devices SET last_seen = ? WHERE id = ?', [now(), $known]);
-            } else {
-                $used = (int) db_val('SELECT COUNT(*) FROM license_devices WHERE license_id = ?', [$l['id']]);
-                if ($used >= max(1, (int) $l['device_limit'])) {
-                    legacy_fail('Device limit reached for this license (' . (int) $l['device_limit'] . ' device' . ((int) $l['device_limit'] === 1 ? '' : 's') . '). Ask your mentor to reset it.');
-                }
-                db_exec('INSERT IGNORE INTO license_devices (license_id, device_id, first_seen, last_seen) VALUES (?, ?, ?, ?)', [$l['id'], $deviceId, now(), now()]);
-            }
+        if (!valid_device_id($deviceId)) {
+            legacy_fail('The app did not identify this device. Update MentorApp and try again.');
         }
-        $devicesUsed = (int) db_val('SELECT COUNT(*) FROM license_devices WHERE license_id = ?', [$l['id']]);
+        if (!license_bind_device((int) $l['id'], $deviceId)) {
+            legacy_fail('This licence can only be used on the device where it was first activated.');
+        }
 
         $requiresSub = (int) $l['requires_subscription'] === 1;
         $subActive = null;
@@ -108,8 +107,8 @@ switch ($endpoint) {
             'product_id' => (int) $l['product_id'],
             'productName' => $l['product_name'],
             'expiryDate' => $l['expires_at'],
-            'device_limit' => (int) $l['device_limit'],
-            'devices_used' => $devicesUsed,
+            'device_limit' => 1,
+            'devices_used' => 1,
             'api_code' => $l['api_code'],
             'user_name' => $l['user_name'],
             'user_email' => $l['user_email'],

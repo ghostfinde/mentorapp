@@ -6,7 +6,7 @@ $mentor = require_mentor();
 $admin = current_admin();
 $super = is_super();
 $mid = (int) $mentor['id'];
-$products = db_all('SELECT id, name, default_expiry_days, default_device_limit FROM products WHERE mentor_id = ? ORDER BY name', [$mid]);
+$products = db_all('SELECT id, name, default_expiry_days FROM products WHERE mentor_id = ? ORDER BY name', [$mid]);
 
 /** Filters shared by the list and the CSV export. */
 function licence_filters(int $mid): array
@@ -15,7 +15,7 @@ function licence_filters(int $mid): array
     $q = clean_str($_GET['q'] ?? '', 100);
     $ref = clean_str($_GET['ref'] ?? '', 40);
     $un = !empty($_GET['unassigned']);
-    $sql = 'SELECT l.*, p.name AS product_name, (SELECT COUNT(*) FROM license_devices d WHERE d.license_id = l.id) devices
+    $sql = 'SELECT l.*, p.name AS product_name, EXISTS(SELECT 1 FROM license_devices d WHERE d.license_id = l.id) devices
             FROM licenses l JOIN products p ON p.id = l.product_id WHERE l.mentor_id = ?';
     $params = [$mid];
     if ($pf > 0) {
@@ -44,7 +44,7 @@ if (isset($_GET['export'])) {
     $out = fopen('php://output', 'w');
     fputcsv($out, ['license_key', 'product', 'student_name', 'student_email', 'expires', 'device_limit', 'devices_used', 'status', 'source', 'purchase_ref', 'bought_on', 'created_at']);
     foreach ($rows as $r) {
-        $line = [$r['license_key'], $r['product_name'], $r['user_name'], $r['user_email'], $r['expires_at'], $r['device_limit'], $r['devices'], $r['status'], $r['source'], $r['purchase_ref'], $r['purchased_at'], $r['created_at']];
+        $line = [$r['license_key'], $r['product_name'], $r['user_name'], $r['user_email'], $r['expires_at'], 1, $r['devices'], $r['status'], $r['source'], $r['purchase_ref'], $r['purchased_at'], $r['created_at']];
         fputcsv($out, array_map(function ($v) {
             $v = (string) $v;
             return ($v !== '' && strpos('=+-@', $v[0]) !== false) ? "'" . $v : $v;
@@ -73,14 +73,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         $exp = post_str('expires_at', 10);
         $exp = preg_match('/^\d{4}-\d{2}-\d{2}$/', $exp) ? $exp : null;
-        $limit = max(1, min(100, post_int('device_limit', 1)));
         $name = post_str('user_name', 120);
         $note = post_str('note', 160);
         $uid = $email !== '' ? db_val('SELECT id FROM users WHERE email = ?', [$email]) : null;
         if ($lic) {
             // Editing an existing key (e.g. assigning a bought key to a student) is free.
-            db_exec('UPDATE licenses SET product_id = ?, user_name = ?, user_email = ?, user_id = ?, expires_at = ?, device_limit = ?, note = ? WHERE id = ?',
-                [$pid, $name ?: null, $email ?: null, $uid, $exp, $limit, $note ?: null, $id]);
+            db_exec('UPDATE licenses SET product_id = ?, user_name = ?, user_email = ?, user_id = ?, expires_at = ?, device_limit = 1, note = ? WHERE id = ?',
+                [$pid, $name ?: null, $email ?: null, $uid, $exp, $note ?: null, $id]);
             flash('success', 'Licence updated.');
             redirect('licenses.php');
         }
@@ -98,7 +97,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 redirect('licenses.php');
             }
         }
-        $made = licences_generate($mentor, $pid, $count, $exp, $limit, $super ? 'admin' : 'credit', null, $owner);
+        $made = licences_generate($mentor, $pid, $count, $exp, $super ? 'admin' : 'credit', null, $owner);
         if (!$super && count($made) < $count) {
             mentor_credit_change($mid, 'licence', $count - count($made), 'refund', null, 'Keys that could not be created', (int) $admin['id']);
         }
@@ -119,14 +118,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         flash('success', 'Licence restored.');
     }
     if ($lic && $action === 'reset_devices') {
-        db_exec('DELETE FROM license_devices WHERE license_id = ?', [$id]);
-        flash('success', 'Devices reset. The student can activate on a new phone.');
+        flash('error', 'The first device stays linked to this licence. Issue a new key for a different device.');
     }
     if ($lic && $action === 'delete' && $super) {
-        db_exec('DELETE FROM license_devices WHERE license_id = ?', [$id]);
-        db_exec('DELETE FROM message_states WHERE viewer_key = ?', ['l' . $id]);
-        db_exec('DELETE FROM licenses WHERE id = ?', [$id]);
-        flash('success', 'Licence deleted.');
+        $deleted = db_exec("DELETE FROM licenses WHERE id = ? AND mentor_id = ? AND status = 'revoked'
+            AND NOT EXISTS (SELECT 1 FROM license_devices WHERE license_id = ?)", [$id, $mid, $id]);
+        if ($deleted) {
+            db_exec('DELETE FROM message_states WHERE viewer_key = ?', ['l' . $id]);
+            flash('success', 'Licence deleted.');
+        } else {
+            flash('error', 'Only revoked licences that have never been activated can be deleted.');
+        }
     }
     redirect('licenses.php');
 }
@@ -136,83 +138,132 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $rows = db_all($sql . ' ORDER BY l.id DESC LIMIT ' . $limit . ' OFFSET ' . $offset, $params);
 $edit = isset($_GET['edit']) ? db_one('SELECT * FROM licenses WHERE id = ? AND mentor_id = ?', [(int) $_GET['edit'], $mid]) : null;
 $credits = mentor_credits($mid)['licence'];
-$firstProduct = $products[0] ?? ['id' => 0, 'default_expiry_days' => 365, 'default_device_limit' => 1];
+$firstProduct = $products[0] ?? ['id' => 0, 'default_expiry_days' => 365];
 $e = $edit ?: ['id' => 0, 'product_id' => (int) ($query['product'] ?? 0) ?: $firstProduct['id'], 'license_key' => '', 'user_name' => '', 'user_email' => '',
     'expires_at' => (int) $firstProduct['default_expiry_days'] > 0 ? date('Y-m-d', time() + (int) $firstProduct['default_expiry_days'] * 86400) : '',
-    'device_limit' => (int) $firstProduct['default_device_limit'], 'note' => ''];
+    'note' => ''];
 $exportQuery = http_build_query(array_filter(array_merge($query, ['export' => 1])));
-admin_header('Licence keys');
+admin_header('Licence keys', ['assets/records.css']);
 ?>
-<div class="stats">
+<div class="stats licence-summary">
   <div class="stat"><div class="stat-v"><?= (int) $credits ?></div><div class="stat-l">Licence credits left<?= $super ? ' (super admin issues for free)' : '' ?></div></div>
   <div class="stat"><div class="stat-v"><?= (int) db_val("SELECT COUNT(*) FROM licenses WHERE mentor_id = ? AND (user_email IS NULL OR user_email = '') AND (user_name IS NULL OR user_name = '') AND status = 'active'", [$mid]) ?></div><div class="stat-l">Unassigned keys</div></div>
-  <div class="stat"><a class="btn btn-primary" href="billing.php">Buy licence keys (<?= money(licence_price()) ?> each)</a></div>
+  <a class="btn" href="billing.php?buy=licences">Buy licence keys</a>
 </div>
 <?php if (!$products): ?>
   <div class="alert alert-info">Create a <a href="products.php">product</a> first.</div>
 <?php elseif ($edit || $super || $credits > 0): ?>
-<form method="post" class="card">
-  <?= csrf_field() ?>
-  <input type="hidden" name="action" value="save"><input type="hidden" name="id" value="<?= (int) $e['id'] ?>">
-  <h2><?= $edit ? 'Edit / assign licence ' . h($edit['license_key']) : 'Issue licences' . ($super ? '' : ' (1 credit each)') ?></h2>
-  <div class="row3">
-    <label>Product <select name="product_id" required><?php foreach ($products as $p): ?><option value="<?= (int) $p['id'] ?>"<?= selected($e['product_id'], $p['id']) ?>><?= h($p['name']) ?></option><?php endforeach; ?></select></label>
-    <label>Student name <input type="text" name="user_name" maxlength="120" value="<?= h($e['user_name']) ?>"></label>
-    <label>Student email <input type="email" name="user_email" maxlength="190" value="<?= h($e['user_email']) ?>"></label>
-  </div>
-  <div class="row3">
-    <label>Expires (empty = never) <input type="date" name="expires_at" value="<?= h($e['expires_at']) ?>"></label>
-    <label>Device limit <input type="number" name="device_limit" min="1" max="100" value="<?= (int) $e['device_limit'] ?>"></label>
-    <label>Note <input type="text" name="note" maxlength="160" value="<?= h($e['note']) ?>"></label>
-  </div>
-  <?php if (!$edit): ?>
-  <div class="row3">
-    <label>How many <input type="number" name="count" min="1" max="<?= $super ? 200 : max(1, min(200, $credits)) ?>" value="1"></label>
-    <label>Custom key (only when creating 1; empty = random) <input type="text" name="license_key" maxlength="64"></label>
-  </div>
-  <?php endif; ?>
-  <button class="btn btn-primary" type="submit"><?= $edit ? 'Save' : 'Create' ?></button>
-  <?php if ($edit): ?><a class="btn" href="licenses.php">Cancel</a><?php endif; ?>
-</form>
+<details class="card admin-editor"<?= $edit ? ' open' : '' ?>>
+  <summary><?= $edit ? 'Edit / assign licence ' . h($edit['license_key']) : 'Issue licences' . ($super ? '' : ' (1 credit each)') ?></summary>
+  <form method="post" class="admin-editor-body">
+    <?= csrf_field() ?>
+    <input type="hidden" name="action" value="save"><input type="hidden" name="id" value="<?= (int) $e['id'] ?>">
+    <div class="row3">
+      <label>Product <select name="product_id" required><?php foreach ($products as $p): ?><option value="<?= (int) $p['id'] ?>"<?= selected($e['product_id'], $p['id']) ?>><?= h($p['name']) ?></option><?php endforeach; ?></select></label>
+      <label>Student name <input type="text" name="user_name" maxlength="120" value="<?= h($e['user_name']) ?>"></label>
+      <label>Student email <input type="email" name="user_email" maxlength="190" value="<?= h($e['user_email']) ?>"></label>
+    </div>
+    <div class="row3">
+      <label>Expires (empty = never) <input type="date" name="expires_at" value="<?= h($e['expires_at']) ?>"></label>
+      <label>Note <input type="text" name="note" maxlength="160" value="<?= h($e['note']) ?>"></label>
+    </div>
+    <?php if (!$edit): ?>
+    <div class="row3">
+      <label>How many <input type="number" name="count" min="1" max="<?= $super ? 200 : max(1, min(200, $credits)) ?>" value="1"></label>
+      <label>Custom key (only when creating 1; empty = random) <input type="text" name="license_key" maxlength="64"></label>
+    </div>
+    <?php endif; ?>
+    <button class="btn btn-primary" type="submit"><?= $edit ? 'Save' : 'Create' ?></button>
+    <?php if ($edit): ?><a class="btn" href="licenses.php">Cancel</a><?php endif; ?>
+  </form>
+</details>
 <?php else: ?>
-  <div class="alert alert-info">You have no licence credits. <a href="billing.php">Buy licence keys</a> — they are generated automatically after payment, then assign them to students below.</div>
+  <div class="alert alert-info">You have no licence credits. <a href="billing.php?buy=licences">Buy licence keys</a> — they are generated automatically after payment, then assign them to students below.</div>
 <?php endif; ?>
 
-<div class="card">
-  <form method="get" class="row">
-    <select name="product"><option value="0">All products</option><?php foreach ($products as $p): ?><option value="<?= (int) $p['id'] ?>"<?= selected($query['product'] ?? 0, $p['id']) ?>><?= h($p['name']) ?></option><?php endforeach; ?></select>
-    <input type="text" name="q" value="<?= h($query['q']) ?>" placeholder="Key, email or name">
-    <input type="text" name="ref" value="<?= h($query['ref']) ?>" placeholder="Purchase ref (MP-…)">
-    <label class="inline"><input type="checkbox" name="unassigned" value="1"<?= $query['unassigned'] ? ' checked' : '' ?>> Unassigned only</label>
-    <button class="btn btn-sm" type="submit">Filter</button>
-    <a class="btn btn-sm" href="?<?= h($exportQuery) ?>">Export CSV</a>
-  </form>
-  <div class="table-wrap"><table>
-    <thead><tr><th>Key</th><th>Product</th><th>Student</th><th>Expires</th><th>Devices</th><th>Status</th><th>Bought on / ref</th><th></th></tr></thead>
-    <tbody>
-    <?php foreach ($rows as $r):
-        $expired = $r['expires_at'] && strtotime($r['expires_at'] . ' 23:59:59') < time(); ?>
-      <tr>
-        <td><code><?= h($r['license_key']) ?></code></td><td class="small"><?= h($r['product_name']) ?></td>
-        <td class="small"><?= $r['user_name'] || $r['user_email'] ? h($r['user_name']) . '<br><span class="muted">' . h($r['user_email']) . '</span>' : '<span class="badge">unassigned</span>' ?></td>
-        <td class="small"><?= h($r['expires_at'] ?: 'Never') ?></td><td><?= (int) $r['devices'] ?> / <?= (int) $r['device_limit'] ?></td>
-        <td><span class="badge <?= $r['status'] === 'active' && !$expired ? 'ok' : 'bad' ?>"><?= $r['status'] === 'revoked' ? 'Revoked' : ($expired ? 'Expired' : 'Active') ?></span></td>
-        <td class="small"><?php if ($r['purchase_ref']): ?><?= h(substr((string) $r['purchased_at'], 0, 10)) ?><br><a href="?ref=<?= h(rawurlencode($r['purchase_ref'])) ?>"><code><?= h($r['purchase_ref']) ?></code></a>
-          <?php else: ?><span class="muted"><?= h($r['source']) ?> · <?= h(substr($r['created_at'], 0, 10)) ?></span><?php endif; ?></td>
-        <td class="nowrap">
-          <a class="btn btn-sm" href="?edit=<?= (int) $r['id'] ?>"><?= $r['user_email'] || $r['user_name'] ? 'Edit' : 'Assign' ?></a>
-          <?php $acts = $r['status'] === 'active' ? ['reset_devices' => 'Reset devices', 'revoke' => 'Revoke'] : ['restore' => 'Restore'];
-          if ($super && $r['status'] !== 'active') { $acts['delete'] = 'Delete'; }
-          foreach ($acts as $act => $label): ?>
-            <form method="post" class="inline"><?= csrf_field() ?><input type="hidden" name="action" value="<?= h($act) ?>"><input type="hidden" name="id" value="<?= (int) $r['id'] ?>">
-              <button class="btn btn-sm<?= in_array($act, ['revoke', 'delete'], true) ? ' btn-danger' : '' ?>" data-confirm="<?= h($label) ?>?"><?= h($label) ?></button></form>
-          <?php endforeach; ?>
-        </td>
-      </tr>
-    <?php endforeach; if (!$rows): ?><tr><td colspan="8" class="muted">No licences.</td></tr><?php endif; ?>
-    </tbody>
-  </table></div>
+<div class="record-results">
+  <p class="muted small">Each key stays linked to the first device it activates on.</p>
+  <div class="record-toolbar">
+    <details class="card admin-editor record-filter-panel">
+      <summary>Filter keys<?= array_filter($query) ? ' (active)' : '' ?></summary>
+      <form method="get" class="row admin-editor-body record-filters">
+        <select name="product" aria-label="Product"><option value="0">All products</option><?php foreach ($products as $p): ?><option value="<?= (int) $p['id'] ?>"<?= selected($query['product'] ?? 0, $p['id']) ?>><?= h($p['name']) ?></option><?php endforeach; ?></select>
+        <input type="text" name="q" value="<?= h($query['q']) ?>" placeholder="Key, email or name" aria-label="Search keys, emails or names">
+        <input type="text" name="ref" value="<?= h($query['ref']) ?>" placeholder="Purchase reference" aria-label="Purchase reference">
+        <label class="inline"><input type="checkbox" name="unassigned" value="1"<?= $query['unassigned'] ? ' checked' : '' ?>> Unassigned only</label>
+        <button class="btn btn-sm" type="submit">Apply filters</button>
+        <?php if (array_filter($query)): ?><a class="btn btn-sm" href="licenses.php">Clear filters</a><?php endif; ?>
+      </form>
+    </details>
+    <a class="btn" href="?<?= h($exportQuery) ?>">Export CSV</a>
+  </div>
+  <ul class="record-list" role="list" aria-label="Licence keys">
+    <?php foreach ($rows as $licence):
+        $expired = $licence['expires_at'] && strtotime($licence['expires_at'] . ' 23:59:59') < time();
+        $active = $licence['status'] === 'active';
+        $assigned = $licence['user_email'] || $licence['user_name'];
+        $status = !$active ? 'Revoked' : ($expired ? 'Expired' : 'Active');
+        $actions = $active ? ['revoke' => 'Revoke'] : ['restore' => 'Restore'];
+        if ($super && !$active && !$licence['devices']) {
+            $actions['delete'] = 'Delete';
+        }
+    ?>
+      <li class="record-item">
+        <div class="record-identity">
+          <h2><code><?= h($licence['license_key']) ?></code></h2>
+          <div class="record-meta"><?= h($licence['product_name']) ?></div>
+          <div class="record-status"><span class="badge<?= $active && !$expired ? ' ok' : ' bad' ?>"><?= h($status) ?></span></div>
+        </div>
+
+        <div class="record-actions">
+          <a class="btn btn-primary" href="?edit=<?= (int) $licence['id'] ?>" aria-label="<?= $assigned ? 'Edit' : 'Assign' ?> key <?= h($licence['license_key']) ?>"><?= $assigned ? 'Edit' : 'Assign' ?></a>
+          <details class="record-more">
+            <summary class="btn" aria-label="More actions for key <?= h($licence['license_key']) ?>">More</summary>
+            <div class="record-menu">
+              <?php foreach ($actions as $action => $label): ?>
+                <form method="post">
+                  <?= csrf_field() ?>
+                  <input type="hidden" name="action" value="<?= h($action) ?>">
+                  <input type="hidden" name="id" value="<?= (int) $licence['id'] ?>">
+                  <button type="submit"<?= in_array($action, ['revoke', 'delete'], true) ? ' class="record-danger"' : '' ?> data-confirm="<?= h($label) ?>?"><?= h($label) ?></button>
+                </form>
+              <?php endforeach; ?>
+            </div>
+          </details>
+        </div>
+
+        <dl class="record-metrics record-licence-metrics">
+          <div>
+            <dt>Student</dt>
+            <dd>
+              <?php if (!$assigned): ?>Unassigned
+              <?php else: ?>
+                <?= h($licence['user_name'] ?: $licence['user_email']) ?>
+                <?php if ($licence['user_name'] && $licence['user_email']): ?><span class="record-secondary"><?= h($licence['user_email']) ?></span><?php endif; ?>
+              <?php endif; ?>
+            </dd>
+          </div>
+          <div><dt>Expires</dt><dd><?= h($licence['expires_at'] ?: 'Never') ?></dd></div>
+          <div><dt>Device</dt><dd><?= $licence['devices'] ? 'First device linked' : 'Not activated' ?></dd></div>
+          <div>
+            <?php if ($licence['purchase_ref']): ?>
+              <dt>Purchased</dt>
+              <dd>
+                <?= h(substr((string) $licence['purchased_at'], 0, 10)) ?>
+                <a class="record-secondary" href="?ref=<?= h(rawurlencode($licence['purchase_ref'])) ?>"><?= h($licence['purchase_ref']) ?></a>
+              </dd>
+            <?php else: ?>
+              <dt>Issued</dt>
+              <dd><?= h(substr($licence['created_at'], 0, 10)) ?><span class="record-secondary"><?= h($licence['source']) ?></span></dd>
+            <?php endif; ?>
+          </div>
+        </dl>
+      </li>
+    <?php endforeach; ?>
+    <?php if (!$rows): ?><li class="record-empty muted">No licences match these filters.</li><?php endif; ?>
+  </ul>
   <?= pager_links($page, count($rows), $limit, array_filter($query)) ?>
 </div>
+<script src="<?= h(site_asset_url('assets/record-actions.js')) ?>"></script>
 <?php
 admin_footer();

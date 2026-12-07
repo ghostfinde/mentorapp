@@ -77,8 +77,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 [$mid, $key, $max + 1, $name, post_str('emoji', 16) ?: '📈', post_str('tagline', 160), substr($prompt, 0, 20000), now()]);
             mentor_touch($mid);
             flash('success', 'Custom strategy added.');
+            redirect('strategies.php');
         }
-        redirect('strategies.php');
+        redirect('strategies.php?add=1');
     }
 
     if ($action === 'delete') {
@@ -97,83 +98,115 @@ foreach ($all as $s) {
         $edit = $s;
     }
 }
-$examplePrompt = (string) db_val("SELECT prompt FROM strategies WHERE skey = 'price_action'");
-
-admin_header('Scanner strategies');
-
-if ($edit):
-    $builtin = $edit['is_builtin'] ? db_one('SELECT * FROM strategies WHERE skey = ?', [$edit['key']]) : null;
-    $raw = ms_row($mid, $edit['id']);
+$adding = !$edit && isset($_GET['add']);
+$title = $adding ? 'Add a custom strategy' : ($edit ? 'Edit strategy' : 'Scanner strategies');
+admin_header($title, ['assets/strategies.css']);
 ?>
-<form method="post" class="card">
-  <?= csrf_field() ?>
-  <input type="hidden" name="action" value="save">
-  <input type="hidden" name="id" value="<?= (int) $edit['id'] ?>">
-  <h2><?= h($edit['emoji'] . ' ' . $edit['name']) ?> <span class="muted small">(<?= h($edit['key']) ?>)</span></h2>
-  <?php if ($builtin): ?><p class="muted small">Leave a field empty to use the built-in default.</p><?php endif; ?>
-  <div class="row3">
-    <label>Name <input type="text" name="name" maxlength="80" value="<?= h($raw['name']) ?>" placeholder="<?= h($builtin['name'] ?? '') ?>"></label>
-    <label>Emoji <input type="text" name="emoji" maxlength="16" value="<?= h($raw['emoji']) ?>" placeholder="<?= h($builtin['emoji'] ?? '') ?>"></label>
-    <label>Tagline <input type="text" name="tagline" maxlength="160" value="<?= h($raw['tagline']) ?>" placeholder="<?= h($builtin['tagline'] ?? '') ?>"></label>
+<div class="strategy-workspace">
+<?php if ($edit || $adding):
+    $builtin = $edit && $edit['is_builtin'] ? db_one('SELECT * FROM strategies WHERE skey = ?', [$edit['key']]) : null;
+    $raw = $edit ? ms_row($mid, $edit['id']) : [];
+    $prompt = $adding ? (string) db_val("SELECT prompt FROM strategies WHERE skey = 'price_action'") : $raw['prompt_override'];
+?>
+  <div class="strategy-editor">
+    <form method="post" class="strategy-card">
+      <?= csrf_field() ?>
+      <input type="hidden" name="action" value="<?= $adding ? 'add' : 'save' ?>">
+      <?php if ($edit): ?><input type="hidden" name="id" value="<?= (int) $edit['id'] ?>"><?php endif; ?>
+      <div class="strategy-editor-body">
+        <?php if ($edit): ?>
+          <div class="strategy-editor-heading">
+            <h2><?= h(trim($edit['emoji'] . ' ' . $edit['name'])) ?></h2>
+            <p class="muted small"><code><?= h($edit['key']) ?></code><?= $builtin ? ' · Leave a field empty to use the built-in default.' : '' ?></p>
+            <?php if ($edit['tagline'] !== ''): ?><p class="muted small"><?= h($edit['tagline']) ?></p><?php endif; ?>
+          </div>
+        <?php endif; ?>
+        <div class="strategy-editor-fields">
+          <label>Name
+            <input type="text" name="name" maxlength="80" value="<?= h($raw['name'] ?? '') ?>" placeholder="<?= h($builtin['name'] ?? '') ?>"<?= $builtin ? '' : ' required' ?>>
+          </label>
+          <label>Emoji
+            <input type="text" name="emoji" maxlength="16" value="<?= h($raw['emoji'] ?? '') ?>" placeholder="<?= h($builtin['emoji'] ?? '📈') ?>">
+          </label>
+          <label>Tagline
+            <input type="text" name="tagline" maxlength="160" value="<?= h($raw['tagline'] ?? '') ?>" placeholder="<?= h($builtin['tagline'] ?? '') ?>">
+          </label>
+          <?php if ($adding): ?>
+            <label class="strategy-span">Key <span class="muted small">(letters, numbers, underscores)</span>
+              <input type="text" name="skey" maxlength="40" required placeholder="my_gold_setup">
+            </label>
+          <?php endif; ?>
+          <label class="strategy-span"><?= $builtin ? 'Prompt override' : 'System prompt' ?>
+            <textarea name="prompt" rows="8" class="mono"<?= $builtin ? '' : ' required' ?><?= $adding ? ' aria-describedby="strategy-example-help"' : '' ?>><?= h($prompt) ?></textarea>
+          </label>
+        </div>
+        <?php if ($adding): ?>
+          <p class="strategy-editor-help" id="strategy-example-help">Start with the example and adapt the Method section.</p>
+        <?php endif; ?>
+        <details class="strategy-editor-help">
+          <summary>Required scanner response fields</summary>
+          <p>Keep these JSON fields in the prompt so the app can display the result. <code>trend, confidence, patterns, support, resistance, bias, timeframe, entry, stop_loss, take_profit, rr_ratio, strategy</code></p>
+        </details>
+      </div>
+      <div class="strategy-actions">
+        <a class="btn" href="strategies.php">Cancel</a>
+        <button class="btn btn-primary" type="submit"><?= $adding ? 'Add strategy' : 'Save strategy' ?></button>
+      </div>
+    </form>
+    <?php if ($builtin): ?>
+      <details class="strategy-card strategy-default">
+        <summary>View built-in prompt</summary>
+        <pre class="prompt"><?= h($builtin['prompt']) ?></pre>
+      </details>
+    <?php endif; ?>
+    <?php if ($edit): ?>
+      <form method="post" class="strategy-secondary">
+        <?= csrf_field() ?>
+        <input type="hidden" name="action" value="<?= $builtin ? 'reset' : 'delete' ?>">
+        <input type="hidden" name="id" value="<?= (int) $edit['id'] ?>">
+        <?php if ($builtin): ?>
+          <button class="btn" type="submit" data-confirm="Reset this strategy to the built-in default?">Reset to default</button>
+        <?php else: ?>
+          <button class="btn btn-danger" type="submit" data-confirm="Delete this custom strategy?">Delete strategy</button>
+        <?php endif; ?>
+      </form>
+    <?php endif; ?>
   </div>
-  <label><?= $builtin ? 'Prompt override (empty = built-in prompt)' : 'System prompt' ?>
-    <textarea name="prompt" rows="18" class="mono"><?= h($raw['prompt_override']) ?></textarea>
-  </label>
-  <p class="muted small">The prompt must make the AI answer with the scanner JSON (trend, confidence, patterns, support, resistance, bias, timeframe, entry, stop_loss, take_profit, rr_ratio, strategy) or the app cannot show the result.</p>
-  <button class="btn btn-primary" type="submit">Save</button>
-  <a class="btn" href="strategies.php">Cancel</a>
-</form>
-<?php if ($builtin): ?>
-  <div class="card">
-    <h3>Built-in prompt</h3>
-    <pre class="prompt"><?= h($builtin['prompt']) ?></pre>
-    <form method="post"><?= csrf_field() ?><input type="hidden" name="action" value="reset"><input type="hidden" name="id" value="<?= (int) $edit['id'] ?>">
-      <button class="btn btn-danger" type="submit" data-confirm="Reset this strategy to the built-in default?">Reset to default</button></form>
-  </div>
-<?php endif; ?>
 <?php else: ?>
-<form method="post" class="card">
-  <?= csrf_field() ?>
-  <input type="hidden" name="action" value="order">
-  <p class="muted small">Tick the strategies your students can pick. Lower numbers show first.</p>
-  <div class="table-wrap"><table>
-    <thead><tr><th>On</th><th>Order</th><th>Strategy</th><th>Key</th><th>Type</th><th></th></tr></thead>
-    <tbody>
-    <?php foreach ($all as $s): ?>
-      <tr>
-        <td><input type="checkbox" name="enabled[<?= (int) $s['id'] ?>]" value="1"<?= $s['enabled'] ? ' checked' : '' ?>></td>
-        <td><input type="number" class="w-sm" name="sort[<?= (int) $s['id'] ?>]" value="<?= (int) $s['sort_order'] ?>"></td>
-        <td><?= h($s['emoji'] . ' ' . $s['name']) ?><div class="muted small"><?= h($s['tagline']) ?></div></td>
-        <td><code><?= h($s['key']) ?></code></td>
-        <td><?= $s['is_builtin'] ? ($s['overridden'] ? 'Built-in (custom prompt)' : 'Built-in') : 'Custom' ?></td>
-        <td class="nowrap"><a class="btn btn-sm" href="?edit=<?= (int) $s['id'] ?>">Edit</a>
-          <?php if (!$s['is_builtin']): ?>
-            <button class="btn btn-sm btn-danger" type="submit" form="del<?= (int) $s['id'] ?>" data-confirm="Delete this custom strategy?">Delete</button>
-          <?php endif; ?></td>
-      </tr>
-    <?php endforeach; ?>
-    </tbody>
-  </table></div>
-  <button class="btn btn-primary" type="submit">Save order &amp; switches</button>
-</form>
-<?php foreach ($all as $s): if (!$s['is_builtin']): ?>
-  <form id="del<?= (int) $s['id'] ?>" method="post" class="hidden"><?= csrf_field() ?><input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="<?= (int) $s['id'] ?>"></form>
-<?php endif; endforeach; ?>
-
-<form method="post" class="card">
-  <?= csrf_field() ?>
-  <input type="hidden" name="action" value="add">
-  <h2>Add a custom strategy</h2>
-  <div class="row3">
-    <label>Key (letters, numbers, _) <input type="text" name="skey" maxlength="40" required placeholder="my_gold_setup"></label>
-    <label>Name <input type="text" name="name" maxlength="80" required placeholder="My Gold Setup"></label>
-    <label>Emoji <input type="text" name="emoji" maxlength="16" placeholder="📈"></label>
+  <div class="strategy-toolbar">
+    <p id="strategy-list-help">Choose what students see. Lower numbers come first.</p>
+    <a class="btn" href="?add=1">Add strategy</a>
   </div>
-  <label>Tagline <input type="text" name="tagline" maxlength="160"></label>
-  <label>System prompt (start from the example and change the Method section)
-    <textarea name="prompt" rows="14" class="mono" required><?= h($examplePrompt) ?></textarea>
-  </label>
-  <button class="btn btn-primary" type="submit">Add strategy</button>
-</form>
-<?php endif;
+  <form method="post" class="strategy-card" aria-label="Scanner strategy order and visibility" aria-describedby="strategy-list-help">
+    <?= csrf_field() ?>
+    <input type="hidden" name="action" value="order">
+    <div class="strategy-columns strategy-list-heading" aria-hidden="true"><span>Strategy</span><span>On</span><span>Order</span></div>
+    <ul class="strategy-list" role="list">
+      <?php foreach ($all as $s): $id = (int) $s['id']; ?>
+        <li class="strategy-columns strategy-item">
+          <div class="strategy-description">
+            <span class="strategy-icon" aria-hidden="true"><?= h($s['emoji']) ?></span>
+            <div>
+              <span class="strategy-name"><?= h($s['name']) ?></span>
+              <span class="strategy-meta">
+                <span><?= $s['is_builtin'] ? ($s['overridden'] ? 'Built-in · Custom prompt' : 'Built-in') : 'Custom' ?></span>
+                <?php if ($s['tagline'] !== ''): ?><span class="strategy-tagline"><?= h($s['tagline']) ?></span><?php endif; ?>
+              </span>
+            </div>
+          </div>
+          <label class="strategy-enabled">
+            <input type="checkbox" name="enabled[<?= $id ?>]" value="1" aria-label="Show <?= h($s['name']) ?> in the app"<?= $s['enabled'] ? ' checked' : '' ?>>
+          </label>
+          <input type="number" name="sort[<?= $id ?>]" value="<?= (int) $s['sort_order'] ?>" aria-label="Order for <?= h($s['name']) ?>">
+          <a class="btn" href="?edit=<?= $id ?>" aria-label="Edit <?= h($s['name']) ?>">Edit</a>
+        </li>
+      <?php endforeach; ?>
+    </ul>
+    <div class="strategy-actions">
+      <button class="btn btn-primary" type="submit">Save order &amp; switches</button>
+    </div>
+  </form>
+<?php endif; ?>
+</div>
+<?php
 admin_footer();

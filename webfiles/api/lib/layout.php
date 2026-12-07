@@ -5,9 +5,17 @@
  * to the default, so tenant/config.php always returns a complete, valid object.
  */
 
+const HOME_DESIGNS = [
+    'welcome' => 'Welcome',
+    'dashboard' => 'Dashboard',
+    'library' => 'Library',
+    'community' => 'Community',
+    'studio' => 'Studio',
+];
+
 const LAYOUT_OPTIONS = [
     'home_template' => ['command', 'compact', 'focus'],
-    'background' => ['aurora', 'stars', 'gradient', 'solid'],
+    'background' => ['landscape', 'image', 'aurora', 'stars', 'gradient', 'solid'],
     'card_style' => ['glass', 'solid', 'outline', 'elevated'],
     'corner' => ['sharp', 'rounded', 'pill'],
     'font' => ['system', 'rounded', 'condensed', 'serif', 'mono'],
@@ -37,8 +45,9 @@ function layout_defaults(): array
         $labels[$t] = ['title' => '', 'subtitle' => ''];
     }
     return [
+        'design' => null,
         'home_template' => 'command',
-        'background' => 'aurora',
+        'background' => 'landscape',
         'card_style' => 'glass',
         'corner' => 'rounded',
         'font' => 'system',
@@ -70,6 +79,10 @@ function layout_normalize($raw): array
     }
     $in = is_array($raw) ? $raw : [];
     $out = layout_defaults();
+    $design = $in['design'] ?? null;
+    if (is_string($design) && isset(HOME_DESIGNS[$design])) {
+        $out['design'] = $design;
+    }
 
     foreach (LAYOUT_OPTIONS as $key => $allowed) {
         if (isset($in[$key]) && is_string($in[$key]) && in_array($in[$key], $allowed, true)) {
@@ -107,8 +120,20 @@ function layout_normalize($raw): array
     return $out;
 }
 
-/** The mentor's layout (always complete). */
+/** The background path is assigned by the upload handler and stored with the layout. */
+function mentor_background_image_path(array $mentor): ?string
+{
+    $settings = json_decode((string) ($mentor['layout_json'] ?? ''), true);
+    $path = $settings['background_image_path'] ?? null;
+    return is_string($path) && preg_match('~^backgrounds/[a-f0-9]{24}\.(?:jpg|png|webp|gif)$~D', $path) ? $path : null;
+}
+
+/** The mentor's layout, with a default if a selected image has been removed. */
 function mentor_layout(array $mentor): array
 {
-    return layout_normalize($mentor['layout_json'] ?? null);
+    $layout = layout_normalize($mentor['layout_json'] ?? null);
+    if ($layout['background'] === 'image' && mentor_background_image_path($mentor) === null) {
+        $layout['background'] = 'landscape';
+    }
+    return $layout;
 }

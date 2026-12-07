@@ -38,6 +38,25 @@ $edit = isset($_GET['edit']) ? db_one('SELECT * FROM scan_packs WHERE id = ? AND
 $e = $edit ?: ['id' => 0, 'name' => '', 'scans' => 20, 'price_zar' => '150.00', 'popular' => 0, 'active' => 1, 'sort_order' => count($rows) + 1];
 admin_header('Scan packs');
 ?>
+<details class="card admin-editor"<?= $edit ? ' open' : '' ?>>
+  <summary><?= $edit ? 'Edit pack' : 'Add a pack' ?></summary>
+  <form method="post" class="admin-editor-body">
+    <?= csrf_field() ?>
+    <input type="hidden" name="action" value="save"><input type="hidden" name="id" value="<?= (int) $e['id'] ?>">
+    <div class="row3">
+      <label>Name <input type="text" name="name" maxlength="80" required value="<?= h($e['name']) ?>"></label>
+      <label>Scans <input type="number" name="scans" min="1" required value="<?= (int) $e['scans'] ?>"></label>
+      <label>Price (ZAR) <input type="number" name="price_zar" min="5" step="0.01" required value="<?= h($e['price_zar']) ?>"></label>
+    </div>
+    <div class="row3">
+      <label>Display order <input type="number" name="sort_order" value="<?= (int) $e['sort_order'] ?>"></label>
+      <label class="inline"><input type="checkbox" name="popular" value="1"<?= checked($e['popular']) ?>> Mark as popular</label>
+      <label class="inline"><input type="checkbox" name="active" value="1"<?= checked($e['active']) ?>> Active (for sale)</label>
+    </div>
+    <button class="btn btn-primary" type="submit">Save</button>
+    <?php if ($edit): ?><a class="btn" href="packs.php">Cancel</a><?php endif; ?>
+  </form>
+</details>
 <div class="card">
   <div class="table-wrap"><table>
     <thead><tr><th>Order</th><th>Name</th><th>Scans</th><th>Price</th><th>Per scan</th><th>Popular</th><th>Active</th><th></th></tr></thead>
@@ -55,22 +74,5 @@ admin_header('Scan packs');
     </tbody>
   </table></div>
 </div>
-<form method="post" class="card">
-  <?= csrf_field() ?>
-  <input type="hidden" name="action" value="save"><input type="hidden" name="id" value="<?= (int) $e['id'] ?>">
-  <h2><?= $edit ? 'Edit pack' : 'Add a pack' ?></h2>
-  <div class="row3">
-    <label>Name <input type="text" name="name" maxlength="80" required value="<?= h($e['name']) ?>"></label>
-    <label>Scans <input type="number" name="scans" min="1" required value="<?= (int) $e['scans'] ?>"></label>
-    <label>Price (ZAR) <input type="number" name="price_zar" min="5" step="0.01" required value="<?= h($e['price_zar']) ?>"></label>
-  </div>
-  <div class="row3">
-    <label>Display order <input type="number" name="sort_order" value="<?= (int) $e['sort_order'] ?>"></label>
-    <label class="inline"><input type="checkbox" name="popular" value="1"<?= checked($e['popular']) ?>> Mark as popular</label>
-    <label class="inline"><input type="checkbox" name="active" value="1"<?= checked($e['active']) ?>> Active (for sale)</label>
-  </div>
-  <button class="btn btn-primary" type="submit">Save</button>
-  <?php if ($edit): ?><a class="btn" href="packs.php">Cancel</a><?php endif; ?>
-</form>
 <?php
 admin_footer();

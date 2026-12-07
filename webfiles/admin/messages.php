@@ -49,24 +49,26 @@ $rows = db_all("SELECT m.*, p.name AS product_name, (SELECT COUNT(*) FROM messag
                 FROM messages m LEFT JOIN products p ON p.id = m.product_id WHERE m.mentor_id = ? ORDER BY m.id DESC LIMIT " . $limit . ' OFFSET ' . $offset, [$mid]);
 admin_header('Messages');
 ?>
-<form method="post" class="card">
-  <?= csrf_field() ?>
-  <input type="hidden" name="action" value="send">
-  <h2>Compose</h2>
-  <div class="row3">
-    <label>Send to
-      <select name="product_id">
-        <option value="0">Everyone (broadcast)</option>
-        <?php foreach ($products as $p): ?><option value="<?= (int) $p['id'] ?>">Licence holders: <?= h($p['name']) ?></option><?php endforeach; ?>
-      </select>
-    </label>
-    <label>Priority <select name="priority"><option value="normal">Normal</option><option value="high">High</option><option value="urgent">Urgent</option></select></label>
-    <label>Attachment link (optional) <input type="url" name="attachment_url" maxlength="500" placeholder="https://"></label>
-  </div>
-  <label>Subject <input type="text" name="subject" maxlength="160" required></label>
-  <label>Message <textarea name="body" rows="6" required></textarea></label>
-  <button class="btn btn-primary" type="submit" data-confirm="Send this message now?">Send</button>
-</form>
+<details class="card admin-editor">
+  <summary>Compose</summary>
+  <form method="post" class="admin-editor-body">
+    <?= csrf_field() ?>
+    <input type="hidden" name="action" value="send">
+    <div class="row3">
+      <label>Send to
+        <select name="product_id">
+          <option value="0">Everyone (broadcast)</option>
+          <?php foreach ($products as $p): ?><option value="<?= (int) $p['id'] ?>">Licence holders: <?= h($p['name']) ?></option><?php endforeach; ?>
+        </select>
+      </label>
+      <label>Priority <select name="priority"><option value="normal">Normal</option><option value="high">High</option><option value="urgent">Urgent</option></select></label>
+      <label>Attachment link (optional) <input type="url" name="attachment_url" maxlength="500" placeholder="https://"></label>
+    </div>
+    <label>Subject <input type="text" name="subject" maxlength="160" required></label>
+    <label>Message <textarea name="body" rows="6" required></textarea></label>
+    <button class="btn btn-primary" type="submit" data-confirm="Send this message now?">Send</button>
+  </form>
+</details>
 <div class="card">
   <h2>Sent</h2>
   <div class="table-wrap"><table>

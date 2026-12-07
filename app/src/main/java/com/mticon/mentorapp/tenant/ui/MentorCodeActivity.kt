@@ -23,9 +23,8 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import androidx.lifecycle.lifecycleScope
-import com.mticon.mentorapp.PermissionActivity
-import com.mticon.mentorapp.MainActivity
 import com.mticon.mentorapp.R
+import com.mticon.mentorapp.SplashActivity
 import com.mticon.mentorapp.ai.ScanManager
 import com.mticon.mentorapp.api.ApiConfig
 import com.mticon.mentorapp.messages.MessageCache
@@ -187,8 +186,8 @@ class MentorCodeActivity : AppCompatActivity() {
     }
 
     private fun proceed() {
-        val next = if (PermissionActivity.isOverlayPermissionGranted(this)) MainActivity::class.java else PermissionActivity::class.java
-        startActivity(Intent(this, next).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+        startActivity(Intent(this, SplashActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
         finish()
     }
 

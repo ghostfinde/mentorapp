@@ -144,24 +144,26 @@ $pool = mentor_credits($mid)['scan'];
 </div>
 <p class="muted small">Generating codes takes <em>codes &times; scans &times; uses</em> from your pool. Revoking a code returns its unredeemed scans. Expired codes are not refunded automatically — revoke them to get the scans back.</p>
 <div class="grid2">
-<form method="post" class="card">
-  <?= csrf_field() ?>
-  <input type="hidden" name="action" value="generate">
-  <h2>Generate codes</h2>
-  <div class="row3">
-    <label>How many codes <input type="number" name="count" min="1" max="500" value="10"></label>
-    <label>Scans per code <input type="number" name="scans" min="1" value="10"></label>
-    <label>Uses per code <input type="number" name="max_uses" min="1" value="1"></label>
-  </div>
-  <div class="row3">
-    <label>Prefix (optional) <input type="text" name="prefix" maxlength="8" placeholder="VIP"></label>
-    <label>Expires (optional) <input type="date" name="expires_at"></label>
-    <label>Note <input type="text" name="note" maxlength="160" placeholder="Webinar 12 Dec"></label>
-  </div>
-  <p class="muted small">Each student can redeem a code once. "Uses per code" &gt; 1 makes one shareable code for a group.</p>
-  <p>Cost: <strong id="codeCost">100</strong> scans from your pool of <?= number_format($pool) ?>.</p>
-  <button class="btn btn-primary" type="submit">Generate</button>
-</form>
+<details class="card admin-editor">
+  <summary>Generate codes</summary>
+  <form method="post" class="admin-editor-body">
+    <?= csrf_field() ?>
+    <input type="hidden" name="action" value="generate">
+    <div class="row3">
+      <label>How many codes <input type="number" name="count" min="1" max="500" value="10"></label>
+      <label>Scans per code <input type="number" name="scans" min="1" value="10"></label>
+      <label>Uses per code <input type="number" name="max_uses" min="1" value="1"></label>
+    </div>
+    <div class="row3">
+      <label>Prefix (optional) <input type="text" name="prefix" maxlength="8" placeholder="VIP"></label>
+      <label>Expires (optional) <input type="date" name="expires_at"></label>
+      <label>Note <input type="text" name="note" maxlength="160" placeholder="Webinar 12 Dec"></label>
+    </div>
+    <p class="muted small">Each student can redeem a code once. "Uses per code" &gt; 1 makes one shareable code for a group.</p>
+    <p>Cost: <strong id="codeCost">100</strong> scans from your pool of <?= number_format($pool) ?>.</p>
+    <button class="btn btn-primary" type="submit">Generate</button>
+  </form>
+</details>
 <div class="card">
   <h2>Batches</h2>
   <div class="table-wrap"><table>

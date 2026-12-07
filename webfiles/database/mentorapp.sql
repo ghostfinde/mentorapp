@@ -531,6 +531,20 @@ CREATE TABLE mentor_purchases (
   KEY idx_mpurchase_mentor (mentor_id, created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS mentor_eft_payments (
+  purchase_id INT UNSIGNED NOT NULL PRIMARY KEY,
+  bank_details TEXT NOT NULL,
+  proof_mime VARCHAR(32) NULL,
+  proof_data MEDIUMBLOB NULL,
+  proof_uploaded_at DATETIME NULL,
+  reviewed_by INT UNSIGNED NULL,
+  reviewed_at DATETIME NULL,
+  review_note VARCHAR(255) NULL,
+  notice_version INT UNSIGNED NOT NULL DEFAULT 1,
+  seen_version INT UNSIGNED NOT NULL DEFAULT 0,
+  CONSTRAINT fk_eft_purchase FOREIGN KEY (purchase_id) REFERENCES mentor_purchases (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- Every movement of a mentor's licence_credits / scan_credits
 CREATE TABLE mentor_credit_ledger (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,

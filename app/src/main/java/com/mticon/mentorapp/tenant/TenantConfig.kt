@@ -37,7 +37,7 @@ data class TenantConfig(
     /** Look-and-layout choices the mentor makes in the portal ("Layout & style"). */
     data class Layout(
         val homeTemplate: String = "command",   // command | compact | focus
-        val background: String = "aurora",      // aurora | stars | gradient | solid
+        val background: String = "landscape",   // landscape | image | aurora | stars | gradient | solid
         val cardStyle: String = "glass",        // glass | solid | outline | elevated
         val corner: String = "rounded",         // sharp | rounded | pill
         val font: String = "system",            // system | rounded | condensed | serif | mono
@@ -47,7 +47,9 @@ data class TenantConfig(
         val showGreeting: Boolean = true,
         val heroLabel: String = "SIGNAL CHANNEL",
         val toolsOrder: List<String> = DEFAULT_TOOLS,
-        val toolLabels: Map<String, Pair<String, String>> = emptyMap()
+        val toolLabels: Map<String, Pair<String, String>> = emptyMap(),
+        val backgroundImageUrl: String? = null,
+        val design: HomeDesign? = null
     ) {
         /** Corner radius multiplier applied to the design's base radii. */
         val cornerScale: Float get() = when (corner) { "sharp" -> 0.3f; "pill" -> 1.6f; else -> 1f }
@@ -73,9 +75,10 @@ data class TenantConfig(
                         l.optJSONObject(k)?.let { e -> labels[k] = e.optString("title").take(24) to e.optString("subtitle").take(60) }
                     }
                 }
+                val background = pick(o, "background", setOf("landscape", "image", "aurora", "stars", "gradient", "solid"), "landscape")
                 return Layout(
                     homeTemplate = pick(o, "home_template", setOf("command", "compact", "focus"), "command"),
-                    background = pick(o, "background", setOf("aurora", "stars", "gradient", "solid"), "aurora"),
+                    background = background,
                     cardStyle = pick(o, "card_style", setOf("glass", "solid", "outline", "elevated"), "glass"),
                     corner = pick(o, "corner", setOf("sharp", "rounded", "pill"), "rounded"),
                     font = pick(o, "font", setOf("system", "rounded", "condensed", "serif", "mono"), "system"),
@@ -85,7 +88,9 @@ data class TenantConfig(
                     showGreeting = o.optBoolean("show_greeting", true),
                     heroLabel = o.optString("hero_label", "SIGNAL CHANNEL").ifBlank { "SIGNAL CHANNEL" }.take(24),
                     toolsOrder = fullOrder,
-                    toolLabels = labels
+                    toolLabels = labels,
+                    backgroundImageUrl = o.optNullableString("background_image_url").takeIf { background == "image" },
+                    design = HomeDesign.fromKey(o.optNullableString("design"))
                 )
             }
         }

@@ -4,6 +4,7 @@ import android.content.Context
 import android.util.Log
 import com.mticon.mentorapp.api.ApiClient
 import com.mticon.mentorapp.api.ApiConfig
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -22,10 +23,6 @@ object TenantRepository {
     private const val PREFS = "mentorapp_tenant"
     private const val KEY_CODE = "mentor_code"
     private const val KEY_JSON = "config_json"
-    private const val KEY_FETCHED_AT = "fetched_at"
-
-    /** How old the cache may get before a launch refreshes it. */
-    private const val REFRESH_AFTER_MS = 30L * 60 * 1000
 
     private val _config = MutableStateFlow<TenantConfig?>(null)
     val config: StateFlow<TenantConfig?> = _config.asStateFlow()
@@ -87,21 +84,18 @@ object TenantRepository {
         }
     }
 
-    /**
-     * Refreshes the current mentor's config if the cache is stale (or [force]).
-     * Never clears the cache on failure.
-     */
-    suspend fun refresh(context: Context, force: Boolean = false): TenantConfig? {
+    /** Fetches fresh branding and keeps the cached config available offline. */
+    suspend fun refresh(context: Context): TenantConfig? {
         val code = mentorCode(context) ?: return null
-        val age = System.currentTimeMillis() - prefs(context).getLong(KEY_FETCHED_AT, 0L)
-        if (!force && age < REFRESH_AFTER_MS && current(context) != null) return current(context)
         return try {
             val json = ApiClient.get(context, ApiConfig.TENANT_CONFIG, mapOf("code" to code))
-            save(context, code, json)
+            if (mentorCode(context) == code) save(context, code, json)
             _config.value
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: ApiClient.ApiException) {
             Log.w(TAG, "Refresh rejected: ${e.code} ${e.message}")
-            if (e.code == "INVALID_CODE" || e.code == "MENTOR_INACTIVE") {
+            if ((e.code == "INVALID_CODE" || e.code == "MENTOR_INACTIVE") && mentorCode(context) == code) {
                 // The mentor was removed or deactivated: keep the cache so the
                 // app still opens, but the next launch will ask for a new code.
                 prefs(context).edit().putBoolean("mentor_revoked", true).apply()
@@ -128,7 +122,6 @@ object TenantRepository {
         prefs(context).edit()
             .putString(KEY_CODE, code)
             .putString(KEY_JSON, json.toString())
-            .putLong(KEY_FETCHED_AT, System.currentTimeMillis())
             .putBoolean("mentor_revoked", false)
             .apply()
         _config.value = cfg

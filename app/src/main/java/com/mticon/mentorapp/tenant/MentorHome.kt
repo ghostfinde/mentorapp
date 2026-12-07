@@ -11,6 +11,7 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import com.mticon.mentorapp.MainActivity
 import com.mticon.mentorapp.R
 import com.mticon.mentorapp.ai.ScanManager
 import com.mticon.mentorapp.bot.BotScannerService
@@ -18,7 +19,9 @@ import com.mticon.mentorapp.bot.data.BotRepository
 import com.mticon.mentorapp.news.NewsActivity
 import com.mticon.mentorapp.settings.SettingsActivity
 import com.mticon.mentorapp.store.ScanStoreActivity
+import com.mticon.mentorapp.ui.HomeStyler
 import com.mticon.mentorapp.ui.ScreenKit
+import com.mticon.mentorapp.ui.headingTypeface
 import com.mticon.mentorapp.utils.UiFeedback
 import com.mticon.mentorapp.utils.tapHaptic
 
@@ -31,7 +34,6 @@ object MentorHome {
 
     /** Module → the home views it owns. */
     private val SCANNER_VIEWS = intArrayOf(R.id.cardAiChartScan, R.id.cardPairAnalysis)
-    private val BOT_VIEWS = intArrayOf(R.id.cardAiAlgoBot, R.id.panelBotLive)
     private val SIGNAL_VIEWS = intArrayOf(
         R.id.header_card, R.id.action_buttons_container, R.id.select_ea_title, R.id.ea_selection_card,
         R.id.add_robot_button, R.id.no_license_container, R.id.subscription_warning_card, R.id.status_strip
@@ -39,13 +41,23 @@ object MentorHome {
     private val EDUCATION_VIEWS = intArrayOf(R.id.cardLearnForex)
     private val NEWS_VIEWS = intArrayOf(R.id.cardCommunity)
 
-    fun bind(activity: Activity) {
+    fun bind(activity: MainActivity) {
         val tenant = TenantRepository.current(activity)
+        val layout = ThemeManager.layout(activity)
+        val design = layout.design
 
-        buildBrandBar(activity, tenant)
+        buildBrandBar(activity, tenant, layout)
         applyModules(activity, tenant)
         applyTexts(activity, tenant)
-        buildExtras(activity, tenant)
+        buildExtras(activity, tenant, design)
+        activity.homeDesignContent.bind(tenant, design)
+        if (design != null) {
+            val heading = design.headingTypeface(activity)
+            listOf(R.id.tools_title, R.id.tvScannerCardTitle, R.id.tvBotTitle, R.id.tvPulseTitle,
+                R.id.tvAcademyTitle, R.id.product_name_header).forEach { id ->
+                activity.findViewById<TextView>(id)?.typeface = heading
+            }
+        }
     }
 
     /**
@@ -58,11 +70,22 @@ object MentorHome {
             if (enabled) return
             ids.forEach { activity.findViewById<View>(it)?.visibility = View.GONE }
         }
-        hide(SCANNER_VIEWS, m.scanner)
-        hide(BOT_VIEWS, m.bot)
+        fun showCards(ids: IntArray, enabled: Boolean) {
+            ids.forEach { activity.findViewById<View>(it)?.visibility = if (enabled) View.VISIBLE else View.GONE }
+        }
+        showCards(SCANNER_VIEWS, m.scanner)
+        showCards(intArrayOf(R.id.cardAiAlgoBot), m.bot)
+        if (!m.bot) activity.findViewById<View>(R.id.panelBotLive)?.visibility = View.GONE
         hide(SIGNAL_VIEWS, m.signals)
-        hide(EDUCATION_VIEWS, m.education)
-        hide(NEWS_VIEWS, m.news)
+        if (!m.signals && ThemeManager.layout(activity).design == HomeDesign.WELCOME) {
+            activity.findViewById<View>(R.id.no_license_container)?.visibility = View.VISIBLE
+        }
+        activity.findViewById<View>(R.id.add_robot_button_centered)?.visibility =
+            if (m.signals) View.VISIBLE else View.GONE
+        showCards(EDUCATION_VIEWS, m.education)
+        showCards(NEWS_VIEWS, m.news)
+        activity.findViewById<View>(R.id.tools_title)?.visibility =
+            if (m.scanner || m.bot || m.education) View.VISIBLE else View.GONE
 
         // The old Live Analysis card now opens the same Pair Analysis screen; show one entry only.
         activity.findViewById<View>(R.id.cardAnalysis)?.visibility = View.GONE
@@ -80,6 +103,11 @@ object MentorHome {
     private fun applyTexts(activity: Activity, tenant: TenantConfig?) {
         val name = ThemeManager.appName(activity)
         activity.findViewById<TextView>(R.id.hero_powered_by)?.text = "Powered by $name"
+        activity.findViewById<TextView>(R.id.welcome_channel_description)?.apply {
+            text = if (tenant?.modules?.signals == false) tenant.tagline.orEmpty()
+                else activity.getString(R.string.home_channel_invitation)
+            visibility = if (text.isBlank()) View.GONE else View.VISIBLE
+        }
         activity.findViewById<TextView>(R.id.tvScannerCardTitle)?.text =
             ThemeManager.layout(activity).title("scanner") ?: ThemeManager.scannerName(activity)
         activity.findViewById<TextView>(R.id.tvScannerTag)?.text = when {
@@ -99,17 +127,31 @@ object MentorHome {
         else -> "Markets never sleep"
     }
 
-    private fun buildBrandBar(activity: Activity, tenant: TenantConfig?) {
+    private fun buildBrandBar(activity: Activity, tenant: TenantConfig?, layout: TenantConfig.Layout) {
         val bar = activity.findViewById<LinearLayout>(R.id.mentor_brand_bar) ?: return
         bar.removeAllViews()
         val kit = ScreenKit(activity)
         val c = kit.colors
 
-        val row = kit.row().apply { setPadding(kit.dp(18), kit.dp(14), kit.dp(12), kit.dp(10)) }
+        val design = layout.design
+        val studio = design == HomeDesign.STUDIO
+        val row = kit.row().apply {
+            setPadding(kit.dp(18), kit.dp(if (studio) 25 else 14), kit.dp(if (studio) 18 else 12), kit.dp(10))
+            if (studio) {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER_HORIZONTAL
+            }
+        }
+        val logoSize = when (design) {
+            HomeDesign.STUDIO -> 76
+            HomeDesign.WELCOME -> 50
+            HomeDesign.DASHBOARD -> 40
+            else -> 46
+        }
 
-        // Logo inside a glowing ring
+        // Logo inside a brand-colour ring.
         val ring = android.widget.FrameLayout(activity).apply {
-            layoutParams = LinearLayout.LayoutParams(kit.dp(46), kit.dp(46))
+            layoutParams = LinearLayout.LayoutParams(kit.dp(logoSize), kit.dp(logoSize))
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(c.primary, c.accent)).apply {
                 shape = GradientDrawable.OVAL
             }
@@ -124,12 +166,43 @@ object MentorHome {
         ThemeManager.loadLogo(logo)
         row.addView(ring)
 
-        val texts = kit.column().apply { setPadding(kit.dp(12), 0, 0, 0) }
-        if (ThemeManager.layout(activity).showGreeting) texts.addView(kit.text(greeting().uppercase(), 10f, com.mticon.mentorapp.utils.ThemeHelper.lightenColor(c.primary, 0.35f), bold = true).apply {
+        val texts = kit.column().apply {
+            if (studio) {
+                gravity = Gravity.CENTER_HORIZONTAL
+                setPadding(0, kit.dp(12), 0, 0)
+            } else {
+                setPadding(kit.dp(12), 0, 0, 0)
+            }
+        }
+        if (layout.showGreeting) texts.addView(kit.text(greeting().uppercase(), 10f, com.mticon.mentorapp.utils.ThemeHelper.lightenColor(c.primary, 0.35f), bold = true).apply {
             letterSpacing = 0.2f
+            if (studio) gravity = Gravity.CENTER
         })
-        texts.addView(kit.text(ThemeManager.appName(activity), 18f, Color.WHITE, bold = true).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END })
-        row.addView(texts, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        texts.addView(kit.text(ThemeManager.appName(activity), design?.brandTitleSp ?: 18f, Color.WHITE, bold = true).apply {
+            maxLines = if (studio) 2 else 1
+            gravity = if (studio) Gravity.CENTER else Gravity.START
+            ellipsize = android.text.TextUtils.TruncateAt.END
+            if (design != null) typeface = design.headingTypeface(activity)
+        })
+        row.addView(texts, LinearLayout.LayoutParams(
+            if (studio) ViewGroup.LayoutParams.MATCH_PARENT else 0,
+            ViewGroup.LayoutParams.WRAP_CONTENT, if (studio) 0f else 1f
+        ))
+
+        val actions = if (studio) kit.row().apply {
+            gravity = Gravity.CENTER
+            setPadding(0, 0, 0, kit.dp(17))
+        } else row
+        bar.layoutParams = (bar.layoutParams as ViewGroup.MarginLayoutParams).apply {
+            val inset = if (studio) kit.dp(16) else 0
+            setMargins(inset, if (studio) kit.dp(8) else 0, inset, 0)
+        }
+        if (studio) {
+            bar.background = HomeStyler.designSurface(activity, 28f, 0.24f)
+            bar.addView(row)
+        } else {
+            bar.background = null
+        }
 
         fun icon(res: Int, cd: String, onClick: () -> Unit) = ImageView(activity).apply {
             setImageResource(res)
@@ -141,23 +214,23 @@ object MentorHome {
             setOnClickListener { it.tapHaptic(); onClick() }
         }
         if (tenant?.modules?.scanner != false) {
-            row.addView(icon(R.drawable.ic_os_store, activity.getString(R.string.store_title)) {
+            actions.addView(icon(R.drawable.ic_os_store, activity.getString(R.string.store_title)) {
                 activity.startActivity(Intent(activity, ScanStoreActivity::class.java))
             })
         }
         tenant?.whatsappUrl()?.let { url ->
-            row.addView(icon(R.drawable.ic_os_chat, "WhatsApp your mentor") {
+            actions.addView(icon(R.drawable.ic_os_chat, "WhatsApp your mentor") {
                 runCatching { activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
                     .onFailure { UiFeedback.error(activity, "WhatsApp isn't installed") }
             })
         }
-        row.addView(icon(R.drawable.ic_os_settings, activity.getString(R.string.cd_settings)) {
+        actions.addView(icon(R.drawable.ic_os_settings, activity.getString(R.string.cd_settings)) {
             activity.startActivity(Intent(activity, SettingsActivity::class.java))
         })
-        bar.addView(row)
+        bar.addView(actions)
     }
 
-    private fun buildExtras(activity: Activity, tenant: TenantConfig?) {
+    private fun buildExtras(activity: Activity, tenant: TenantConfig?, design: HomeDesign?) {
         val box = activity.findViewById<LinearLayout>(R.id.mentor_extras_container) ?: return
         box.removeAllViews()
         val kit = ScreenKit(activity)
@@ -168,7 +241,7 @@ object MentorHome {
             }
         }
 
-        if (tenant?.modules?.news != false) {
+        if (design == null && tenant?.modules?.news != false) {
             val news = kit.row().apply {
                 setPadding(kit.dp(14), kit.dp(14), kit.dp(14), kit.dp(14))
                 background = com.mticon.mentorapp.ui.HomeStyler.glass(activity, 20f)

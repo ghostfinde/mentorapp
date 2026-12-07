@@ -28,7 +28,7 @@ if (password_needs_rehash($u['password_hash'], PASSWORD_DEFAULT)) {
 db_exec('UPDATE users SET last_login_at = ? WHERE id = ?', [now(), $u['id']]);
 $token = auth_issue_token((int) $u['id'], valid_device_id($deviceId) ? $deviceId : null);
 
-$lic = db_one("SELECT license_key FROM licenses WHERE (user_id = ? OR user_email = ?) AND status = 'active' ORDER BY id DESC LIMIT 1", [$u['id'], $u['email']]);
+$licenseKey = license_key_for_account((int) $u['id'], $u['email'], $deviceId);
 $sub = db_val('SELECT MAX(subscription_expires_at) FROM students WHERE user_id = ? AND subscription_expires_at > ?', [$u['id'], now()]);
 
 ok([
@@ -43,6 +43,6 @@ ok([
         'created_at' => $u['created_at'],
         'device_registered' => valid_device_id($deviceId),
     ],
-    'license_key' => $lic ? $lic['license_key'] : null,
+    'license_key' => $licenseKey,
     'subscription_expiry' => $sub ?: null,
 ]);

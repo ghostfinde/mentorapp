@@ -53,16 +53,18 @@ admin_header('MT5 trade copier');
   </div>
 <?php endif; ?>
 <div class="grid2">
-  <div class="card">
-    <h2>How it works</h2>
-    <ol class="small">
-      <li>Download <a href="<?= h(site_url('mt5/MentorApp_TradeCopier.mq5')) ?>" download>MentorApp_TradeCopier.mq5</a> and copy it to your terminal's <code>MQL5/Experts</code> folder (File → Open Data Folder), then compile it in MetaEditor (F7).</li>
-      <li>In MT5: Tools → Options → Expert Advisors → tick <em>Allow WebRequest for listed URL</em> and add <code><?= h(rtrim(SITE_URL, '/')) ?></code>.</li>
-      <li>Drag the EA onto any chart, enable <em>Algo Trading</em>, and paste your token into <code>CopierToken</code>.</li>
-      <li>Every market position you open is sent to your students' apps as a market BUY/SELL. Pending orders are sent only when they fill. SL/TP changes and closes are recorded here (informational — the app does not close students' trades).</li>
-    </ol>
-    <p class="muted small">Trades go to the token's channel, else the EA's <code>ProductApiCode</code>, else your default product<?= $defaultProduct ? ' (<strong>' . h($defaultProduct) . '</strong>)' : '' ?>. Positions older than <?= (int) setting_get('copier_stale_minutes', '10') ?> minutes when first seen are recorded but not published.</p>
-  </div>
+  <details class="card admin-editor">
+    <summary>How the copier works</summary>
+    <div class="admin-editor-body">
+      <ol class="small">
+        <li>Download <a href="<?= h(site_url('mt5/MentorApp_TradeCopier.mq5')) ?>" download>MentorApp_TradeCopier.mq5</a> and copy it to your terminal's <code>MQL5/Experts</code> folder (File → Open Data Folder), then compile it in MetaEditor (F7).</li>
+        <li>In MT5: Tools → Options → Expert Advisors → tick <em>Allow WebRequest for listed URL</em> and add <code><?= h(rtrim(SITE_URL, '/')) ?></code>.</li>
+        <li>Drag the EA onto any chart, enable <em>Algo Trading</em>, and paste your token into <code>CopierToken</code>.</li>
+        <li>Every market position you open is sent to your students' apps as a market BUY/SELL. Pending orders are sent only when they fill. SL/TP changes and closes are recorded here (informational — the app does not close students' trades).</li>
+      </ol>
+      <p class="muted small">Trades go to the token's channel, else the EA's <code>ProductApiCode</code>, else your default product<?= $defaultProduct ? ' (<strong>' . h($defaultProduct) . '</strong>)' : '' ?>. Positions older than <?= (int) setting_get('copier_stale_minutes', '10') ?> minutes when first seen are recorded but not published.</p>
+    </div>
+  </details>
   <form method="post" class="card">
     <?= csrf_field() ?>
     <input type="hidden" name="action" value="create">

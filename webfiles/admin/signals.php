@@ -87,33 +87,35 @@ admin_header('Signals');
 <?php if (!$products): ?>
   <div class="alert alert-info">Create a <a href="products.php">product / channel</a> first.</div>
 <?php else: ?>
-<form method="post" class="card" id="signalForm">
-  <?= csrf_field() ?>
-  <input type="hidden" name="action" value="post">
-  <h2>Send a trade</h2>
-  <div class="row3">
-    <label>Channel
-      <select name="product_id">
-        <?php foreach ($products as $p): ?><option value="<?= (int) $p['id'] ?>"<?= selected($mentor['default_product_id'], $p['id']) ?>><?= h($p['name']) ?></option><?php endforeach; ?>
-        <?php if (count($products) > 1): ?><option value="all">All my channels (<?= count($products) ?>)</option><?php endif; ?>
-      </select>
-    </label>
-    <label>Symbol <input type="text" name="symbol" maxlength="40" required placeholder="XAUUSD"></label>
-    <label>Direction (market order) <select name="type"><option>BUY</option><option>SELL</option></select></label>
-  </div>
-  <div class="row3">
-    <label>Entry price <input type="number" step="any" min="0" name="price" required></label>
-    <label>Stop loss <input type="number" step="any" min="0" name="sl"></label>
-    <label>Take profit <input type="number" step="any" min="0" name="tp"></label>
-  </div>
-  <div class="row3">
-    <label>Lots <input type="number" step="0.01" min="0.01" name="lots" value="0.01" required></label>
-    <label>Comment (shown to you only) <input type="text" name="comment" maxlength="160"></label>
-  </div>
-  <p class="muted small">Students' apps open these immediately as <strong>market</strong> orders (pending orders are not supported by the app).
-    Channels set to "students use their own lot settings" ignore the lots above. Students' apps match signals by channel name.</p>
-  <button class="btn btn-primary" type="submit" data-confirm="Send this trade to every student on the selected channel(s)?">Send trade</button>
-</form>
+<details class="card admin-editor">
+  <summary>Send a trade</summary>
+  <form method="post" class="admin-editor-body" id="signalForm">
+    <?= csrf_field() ?>
+    <input type="hidden" name="action" value="post">
+    <div class="row3">
+      <label>Channel
+        <select name="product_id">
+          <?php foreach ($products as $p): ?><option value="<?= (int) $p['id'] ?>"<?= selected($mentor['default_product_id'], $p['id']) ?>><?= h($p['name']) ?></option><?php endforeach; ?>
+          <?php if (count($products) > 1): ?><option value="all">All my channels (<?= count($products) ?>)</option><?php endif; ?>
+        </select>
+      </label>
+      <label>Symbol <input type="text" name="symbol" maxlength="40" required placeholder="XAUUSD"></label>
+      <label>Direction (market order) <select name="type"><option>BUY</option><option>SELL</option></select></label>
+    </div>
+    <div class="row3">
+      <label>Entry price <input type="number" step="any" min="0" name="price" required></label>
+      <label>Stop loss <input type="number" step="any" min="0" name="sl"></label>
+      <label>Take profit <input type="number" step="any" min="0" name="tp"></label>
+    </div>
+    <div class="row3">
+      <label>Lots <input type="number" step="0.01" min="0.01" name="lots" value="0.01" required></label>
+      <label>Comment (shown to you only) <input type="text" name="comment" maxlength="160"></label>
+    </div>
+    <p class="muted small">Students' apps open these immediately as <strong>market</strong> orders (pending orders are not supported by the app).
+      Channels set to "students use their own lot settings" ignore the lots above. Students' apps match signals by channel name.</p>
+    <button class="btn btn-primary" type="submit" data-confirm="Send this trade to every student on the selected channel(s)?">Send trade</button>
+  </form>
+</details>
 <?php endif; ?>
 <div class="card">
   <h2>Recent signals</h2>

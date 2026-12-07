@@ -2,6 +2,7 @@ package com.mticon.mentorapp.views
 
 import android.animation.ValueAnimator
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.BlurMaskFilter
 import android.graphics.Canvas
 import android.graphics.Color
@@ -10,9 +11,20 @@ import android.graphics.RadialGradient
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.SweepGradient
+import android.graphics.drawable.BitmapDrawable
+import android.graphics.drawable.Drawable
 import android.util.AttributeSet
 import android.view.View
 import android.view.animation.LinearInterpolator
+import androidx.core.content.ContextCompat
+import androidx.core.graphics.ColorUtils
+import com.bumptech.glide.Glide
+import com.bumptech.glide.load.resource.bitmap.DownsampleStrategy
+import com.bumptech.glide.request.target.CustomTarget
+import com.bumptech.glide.request.transition.Transition
+import com.mticon.mentorapp.R
+import com.mticon.mentorapp.api.ApiConfig
+import com.mticon.mentorapp.tenant.ThemeManager
 import com.mticon.mentorapp.utils.ThemeHelper
 import com.mticon.mentorapp.utils.UiStyle
 import kotlin.math.cos
@@ -20,16 +32,34 @@ import kotlin.math.min
 import kotlin.math.sin
 
 /**
- * Mentor OS backdrop: three soft light fields in the mentor's colours drifting
- * slowly over the skin's background, plus a faint star grain. Animates only
- * while visible, and holds still under the "Reduced" motion style.
+ * Student backdrop for the selected layout. The default is a still landscape.
+ * Animated options run only while visible and respect reduced motion.
  */
 class AuroraView @JvmOverloads constructor(
     context: Context, attrs: AttributeSet? = null, defStyle: Int = 0
 ) : View(context, attrs, defStyle) {
 
-    /** aurora | stars | gradient | solid — from the mentor's portal layout. Declared before init. */
-    private var mode = "aurora"
+    private var mode = "landscape"
+    private var visible = false
+    private val photo by lazy(LazyThreadSafetyMode.NONE) {
+        (ContextCompat.getDrawable(context, R.drawable.mentor_lake_background) as BitmapDrawable).bitmap
+    }
+    private var customPhoto: Bitmap? = null
+    private var requestedPhotoUrl: String? = null
+    private val photoTarget = object : CustomTarget<Bitmap>(1440, 1440) {
+        override fun onResourceReady(resource: Bitmap, transition: Transition<in Bitmap>?) {
+            customPhoto = resource
+            invalidate()
+        }
+
+        override fun onLoadCleared(placeholder: Drawable?) {
+            customPhoto = null
+            invalidate()
+        }
+    }
+    private val photoPaint = Paint(Paint.FILTER_BITMAP_FLAG)
+    private val photoBounds = RectF()
+    private var photoWash = Color.TRANSPARENT
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val star = Paint(Paint.ANTI_ALIAS_FLAG)
     private var t = 0f
@@ -54,13 +84,38 @@ class AuroraView @JvmOverloads constructor(
     }
 
     fun readTheme() {
-        mode = com.mticon.mentorapp.tenant.ThemeManager.layout(context).background
+        val layout = ThemeManager.layout(context)
+        mode = layout.background
+        if (isAttachedToWindow) loadPhoto(ApiConfig.uploadUrl(layout.backgroundImageUrl))
         val c = ThemeHelper.colors(context)
         base = c.background
         c1 = c.primary
         c2 = c.secondary
         c3 = c.accent
+        photoWash = ThemeHelper.adjustColorAlpha(
+            ColorUtils.blendARGB(Color.rgb(12, 21, 24), base, 0.32f), 0.76f
+        )
+        updateAnimation()
         invalidate()
+    }
+
+    private fun loadPhoto(url: String?) {
+        if (url == requestedPhotoUrl) return
+        val requests = Glide.with(context.applicationContext)
+        requests.clear(photoTarget)
+        requestedPhotoUrl = url
+        if (url != null) {
+            requests.asBitmap()
+                .load(url)
+                .downsample(DownsampleStrategy.AT_MOST)
+                .disallowHardwareConfig()
+                .into(photoTarget)
+        }
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        readTheme()
     }
 
     private fun blob(canvas: Canvas, cx: Float, cy: Float, r: Float, color: Int, alpha: Float) {
@@ -77,6 +132,18 @@ class AuroraView @JvmOverloads constructor(
         val w = width.toFloat()
         val h = height.toFloat()
         if (mode == "solid") return
+        if (mode == "landscape" || mode == "image") {
+            val artwork = customPhoto ?: photo
+            val scale = maxOf(w / artwork.width, h / artwork.height)
+            val scaledWidth = artwork.width * scale
+            val scaledHeight = artwork.height * scale
+            val left = (w - scaledWidth) / 2f
+            val top = (h - scaledHeight) / 2f
+            photoBounds.set(left, top, left + scaledWidth, top + scaledHeight)
+            canvas.drawBitmap(artwork, null, photoBounds, photoPaint)
+            canvas.drawColor(photoWash)
+            return
+        }
         if (mode == "gradient") {
             paint.shader = android.graphics.LinearGradient(0f, 0f, w, h,
                 intArrayOf(ThemeHelper.adjustColorAlpha(c1, 0.28f), Color.TRANSPARENT, ThemeHelper.adjustColorAlpha(c3, 0.16f)),
@@ -106,8 +173,13 @@ class AuroraView @JvmOverloads constructor(
 
     override fun onVisibilityAggregated(isVisible: Boolean) {
         super.onVisibilityAggregated(isVisible)
+        visible = isVisible
+        updateAnimation()
+    }
+
+    private fun updateAnimation() {
         val animated = mode == "aurora" || mode == "stars"
-        if (isVisible && animated && UiStyle.motionStyle(context) != UiStyle.MotionStyle.REDUCED) {
+        if (visible && animated && UiStyle.motionStyle(context) != UiStyle.MotionStyle.REDUCED) {
             if (!animator.isStarted) animator.start()
         } else {
             animator.cancel()
@@ -115,7 +187,9 @@ class AuroraView @JvmOverloads constructor(
     }
 
     override fun onDetachedFromWindow() {
+        visible = false
         animator.cancel()
+        loadPhoto(null)
         super.onDetachedFromWindow()
     }
 }

@@ -46,6 +46,9 @@ $out = ['success' => true, 'message' => 'Registration successful', 'id' => $uid,
 $lic = db_one("SELECT license_key FROM licenses WHERE user_email = ? AND status = 'active' ORDER BY id DESC LIMIT 1", [$email]);
 if ($lic) {
     db_exec('UPDATE licenses SET user_id = ? WHERE user_email = ? AND user_id IS NULL', [$uid, $email]);
-    $out['license_key'] = $lic['license_key'];
+    $key = license_key_for_account($uid, $email, $deviceId);
+    if ($key !== null) {
+        $out['license_key'] = $key;
+    }
 }
 json_out($out, 200);

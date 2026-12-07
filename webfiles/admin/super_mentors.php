@@ -92,54 +92,88 @@ if (isset($_GET['from_application'])) {
     $prefill = db_one('SELECT * FROM mentor_applications WHERE id = ?', [(int) $_GET['from_application']]);
 }
 $act = (int) ($_SESSION['act_mentor_id'] ?? 0);
-admin_header('Mentors');
+admin_header('Mentors', ['assets/records.css']);
 ?>
 <div class="stats">
   <?php foreach ($platform as $l => $v): ?><div class="stat"><div class="stat-v"><?= h($v) ?></div><div class="stat-l"><?= h($l) ?></div></div><?php endforeach; ?>
 </div>
-<div class="card">
-  <div class="table-wrap"><table>
-    <thead><tr><th>Code</th><th>App</th><th>Login</th><th>Students</th><th>Scans 30d</th><th>Sales</th><th>Scan pool</th><th>Licence cr.</th><th>AI key</th><th>Status</th><th></th></tr></thead>
-    <tbody>
-    <?php foreach ($mentors as $m): ?>
-      <tr<?= $act === (int) $m['id'] ? ' class="current"' : '' ?>>
-        <td><code><?= h($m['code']) ?></code></td><td><?= h($m['app_name']) ?></td><td class="small"><?= h($m['login_email']) ?></td>
-        <td><?= (int) $m['students'] ?></td><td><?= (int) $m['scans30'] ?></td><td><?= money($m['sales']) ?></td>
-        <td><a href="super_credits.php?mentor=<?= (int) $m['id'] ?>"><?= number_format((int) $m['scan_credits']) ?></a></td><td><?= (int) $m['licence_credits'] ?></td>
-        <td><?= $m['gemini_key_enc'] ? '<span class="badge ok">yes</span>' : '<span class="badge bad">no</span>' ?></td>
-        <td><span class="badge <?= $m['status'] === 'active' ? 'ok' : 'bad' ?>"><?= h($m['status']) ?></span></td>
-        <td class="nowrap">
-          <?php foreach (['manage' => 'Manage', ($m['status'] === 'active' ? 'suspend' : 'activate') => ($m['status'] === 'active' ? 'Suspend' : 'Activate'), 'reset_password' => 'Reset password'] as $a => $label): ?>
-            <form method="post" class="inline"><?= csrf_field() ?><input type="hidden" name="action" value="<?= h($a) ?>"><input type="hidden" name="id" value="<?= (int) $m['id'] ?>">
-              <button class="btn btn-sm<?= $a === 'manage' ? ' btn-primary' : ($a === 'suspend' ? ' btn-danger' : '') ?>"<?= $a !== 'manage' ? ' data-confirm="' . h($label) . ' ' . h($m['code']) . '?"' : '' ?>><?= h($label) ?></button></form>
-          <?php endforeach; ?>
-        </td>
-      </tr>
-    <?php endforeach; ?>
-    </tbody>
-  </table></div>
-</div>
-<form method="post" class="card">
-  <?= csrf_field() ?>
-  <input type="hidden" name="action" value="create">
-  <input type="hidden" name="application_id" value="<?= (int) ($prefill['id'] ?? 0) ?>">
-  <h2>Create a mentor</h2>
-  <div class="row3">
-    <label>Mentor code (students type this) <input type="text" name="code" maxlength="20" required pattern="[A-Za-z0-9]{3,20}" style="text-transform:uppercase"></label>
-    <label>App name <input type="text" name="app_name" maxlength="80" required value="<?= h($prefill['business_name'] ?? '') ?>"></label>
-    <label>Skin <select name="skin"><?php foreach (SKINS as $k => $s): ?><option value="<?= h($k) ?>"><?= h($s['name']) ?></option><?php endforeach; ?></select></label>
-  </div>
-  <div class="row3">
-    <label>Contact name <input type="text" name="contact_name" maxlength="120" required value="<?= h($prefill['name'] ?? '') ?>"></label>
-    <label>Contact / login email <input type="email" name="contact_email" maxlength="190" required value="<?= h($prefill['email'] ?? '') ?>"></label>
-    <label>Free scans per student <input type="number" name="free_scans" min="0" value="5"></label>
-  </div>
-  <div class="row3">
-    <label>Starter scan pool (gift) <input type="number" name="gift_scans" min="0" value="0"></label>
-    <label>Starter licence credits (gift) <input type="number" name="gift_licences" min="0" value="0"></label>
-  </div>
-  <p class="muted small">A new mentor's students only get free scans while the mentor's scan pool has scans.</p>
-  <button class="btn btn-primary" type="submit">Create mentor</button>
-</form>
+<details class="card admin-editor"<?= $prefill ? ' open' : '' ?>>
+  <summary>Create a mentor</summary>
+  <form method="post" class="admin-editor-body">
+    <?= csrf_field() ?>
+    <input type="hidden" name="action" value="create">
+    <input type="hidden" name="application_id" value="<?= (int) ($prefill['id'] ?? 0) ?>">
+    <div class="row3">
+      <label>Mentor code (students type this) <input type="text" name="code" maxlength="20" required pattern="[A-Za-z0-9]{3,20}" style="text-transform:uppercase"></label>
+      <label>App name <input type="text" name="app_name" maxlength="80" required value="<?= h($prefill['business_name'] ?? '') ?>"></label>
+      <label>Skin <select name="skin"><?php foreach (SKINS as $k => $s): ?><option value="<?= h($k) ?>"><?= h($s['name']) ?></option><?php endforeach; ?></select></label>
+    </div>
+    <div class="row3">
+      <label>Contact name <input type="text" name="contact_name" maxlength="120" required value="<?= h($prefill['name'] ?? '') ?>"></label>
+      <label>Contact / login email <input type="email" name="contact_email" maxlength="190" required value="<?= h($prefill['email'] ?? '') ?>"></label>
+      <label>Free scans per student <input type="number" name="free_scans" min="0" value="5"></label>
+    </div>
+    <div class="row3">
+      <label>Starter scan pool (gift) <input type="number" name="gift_scans" min="0" value="0"></label>
+      <label>Starter licence credits (gift) <input type="number" name="gift_licences" min="0" value="0"></label>
+    </div>
+    <p class="muted small">A new mentor's students only get free scans while the mentor's scan pool has scans.</p>
+    <button class="btn btn-primary" type="submit">Create mentor</button>
+  </form>
+</details>
+<ul class="record-list" role="list" aria-label="Mentors">
+  <?php foreach ($mentors as $mentorRow):
+      $active = $mentorRow['status'] === 'active';
+      $managing = $act === (int) $mentorRow['id'];
+      $actions = [($active ? 'suspend' : 'activate') => ($active ? 'Suspend' : 'Activate'), 'reset_password' => 'Reset password'];
+  ?>
+    <li class="record-item<?= $managing ? ' record-current' : '' ?>">
+      <div class="record-identity">
+        <h2><?= h($mentorRow['app_name']) ?></h2>
+        <div class="record-meta">
+          <code><?= h($mentorRow['code']) ?></code>
+          <span><?= h($mentorRow['login_email'] ?: 'No dashboard login') ?></span>
+        </div>
+        <div class="record-status">
+          <span class="badge<?= $active ? ' ok' : ' bad' ?>"><?= h(ucfirst($mentorRow['status'])) ?></span>
+          <span class="badge">AI key <?= $mentorRow['gemini_key_enc'] ? 'set' : 'missing' ?></span>
+          <?php if ($managing): ?><span class="badge record-selected">Managing</span><?php endif; ?>
+        </div>
+      </div>
+
+      <div class="record-actions">
+        <form method="post">
+          <?= csrf_field() ?>
+          <input type="hidden" name="action" value="manage">
+          <input type="hidden" name="id" value="<?= (int) $mentorRow['id'] ?>">
+          <button class="btn btn-primary" type="submit" aria-label="Manage <?= h($mentorRow['app_name']) ?>">Manage</button>
+        </form>
+        <details class="record-more">
+          <summary class="btn" aria-label="More actions for <?= h($mentorRow['app_name']) ?>">More</summary>
+          <div class="record-menu">
+            <?php foreach ($actions as $action => $label): ?>
+              <form method="post">
+                <?= csrf_field() ?>
+                <input type="hidden" name="action" value="<?= h($action) ?>">
+                <input type="hidden" name="id" value="<?= (int) $mentorRow['id'] ?>">
+                <button type="submit"<?= $action === 'suspend' ? ' class="record-danger"' : '' ?> data-confirm="<?= h($label . ' ' . $mentorRow['code'] . '?') ?>"><?= h($label) ?></button>
+              </form>
+            <?php endforeach; ?>
+          </div>
+        </details>
+      </div>
+
+      <dl class="record-metrics record-mentor-metrics">
+        <div><dt>Students</dt><dd><?= (int) $mentorRow['students'] ?></dd></div>
+        <div><dt>Scans (30d)</dt><dd><?= (int) $mentorRow['scans30'] ?></dd></div>
+        <div><dt>Sales</dt><dd><?= money($mentorRow['sales']) ?></dd></div>
+        <div><dt>Scan pool</dt><dd><a href="super_credits.php?mentor=<?= (int) $mentorRow['id'] ?>"><?= number_format((int) $mentorRow['scan_credits']) ?></a></dd></div>
+        <div><dt>Licence credits</dt><dd><?= (int) $mentorRow['licence_credits'] ?></dd></div>
+      </dl>
+    </li>
+  <?php endforeach; ?>
+  <?php if (!$mentors): ?><li class="record-empty muted">No mentors yet.</li><?php endif; ?>
+</ul>
+<script src="<?= h(site_asset_url('assets/record-actions.js')) ?>"></script>
 <?php
 admin_footer();

@@ -51,17 +51,69 @@ function licence_price(): float
     return $v >= 5 ? round($v, 2) : 150.0;
 }
 
-/** Scan bundles: setting "scans=price" per line. Returns [['id' => 0, 'scans' => 1000, 'price' => 700.0], ...]. */
+const SCAN_BUNDLE_STARTER_SCANS = 150;
+const SCAN_BUNDLE_STARTER_CENTS = 15000;
+const SCAN_BUNDLE_MAX_CENTS = 250000;
+const DEFAULT_SCAN_BUNDLES = "1000=700\n4000=2500";
+
+/** Configured bundles extend the fixed starter with increasing totals and lower rates per scan. */
+function scan_bundle_tiers(string $raw): ?array
+{
+    $starter = SCAN_BUNDLE_STARTER_SCANS;
+    $tiers = [$starter => ['scans' => $starter, 'cents' => SCAN_BUNDLE_STARTER_CENTS]];
+    foreach (preg_split('/[\r\n;]+/', $raw) as $line) {
+        if (trim($line) === '') {
+            continue;
+        }
+        if (!preg_match('/^\s*(\d+)\s*=\s*(\d+(?:\.\d{1,2})?)\s*$/', $line, $match)) {
+            return null;
+        }
+        $scans = (int) $match[1];
+        $cents = (int) round((float) $match[2] * 100);
+        if ($scans === $starter && $cents === SCAN_BUNDLE_STARTER_CENTS) {
+            continue;
+        }
+        if ($scans <= $starter || $scans > 2147483647 || $cents <= SCAN_BUNDLE_STARTER_CENTS
+            || $cents > SCAN_BUNDLE_MAX_CENTS || isset($tiers[$scans])) {
+            return null;
+        }
+        $tiers[$scans] = ['scans' => $scans, 'cents' => $cents];
+    }
+    ksort($tiers);
+    $last = null;
+    foreach ($tiers as $tier) {
+        if ($last && ($tier['cents'] <= $last['cents'] || $tier['cents'] * $last['scans'] >= $last['cents'] * $tier['scans'])) {
+            return null;
+        }
+        $last = $tier;
+    }
+    return $tiers;
+}
+
+/** Returns the current mentor bundles, keyed by scan quantity. */
 function scan_bundles(): array
 {
-    $raw = setting_get('scan_bundles', "1000=700\n4000=2500");
-    $out = [];
-    foreach (preg_split('/[\r\n;]+/', $raw) as $line) {
-        if (preg_match('/^\s*(\d+)\s*=\s*(\d+(?:\.\d{1,2})?)\s*$/', $line, $m) && (int) $m[1] > 0 && (float) $m[2] >= 5) {
-            $out[] = ['id' => count($out), 'scans' => (int) $m[1], 'price' => round((float) $m[2], 2)];
+    return scan_bundle_tiers(setting_get('scan_bundles', DEFAULT_SCAN_BUNDLES)) ?? scan_bundle_tiers(DEFAULT_SCAN_BUNDLES);
+}
+
+/** Exact checkout price in cents, interpolated between tiers, or null if support should quote it. */
+function scan_bundle_quote(int $scans, array $tiers): ?int
+{
+    if ($scans < SCAN_BUNDLE_STARTER_SCANS || $scans > 2147483647) {
+        return null;
+    }
+    $next = ['scans' => 0, 'cents' => 0];
+    foreach ($tiers as $tier) {
+        $previous = $next;
+        $next = $tier;
+        if ($scans <= $next['scans']) {
+            break;
         }
     }
-    return $out;
+    $width = $next['scans'] - $previous['scans'];
+    $rise = $next['cents'] - $previous['cents'];
+    $cents = $previous['cents'] + intdiv(($scans - $previous['scans']) * $rise + intdiv($width, 2), $width);
+    return $cents <= SCAN_BUNDLE_MAX_CENTS ? $cents : null;
 }
 
 // ─── Licence keys ────────────────────────────────────────────────────────────
@@ -76,7 +128,7 @@ function licence_key_new(string $mentorCode): string
  * Inserts up to $count unassigned keys for a product. Returns the created keys.
  * Does NOT touch credits — callers consume credits first.
  */
-function licences_generate(array $mentor, int $productId, int $count, ?string $expiresAt, int $deviceLimit, string $source, ?string $purchaseRef = null, array $owner = []): array
+function licences_generate(array $mentor, int $productId, int $count, ?string $expiresAt, string $source, ?string $purchaseRef = null, array $owner = []): array
 {
     $made = [];
     for ($i = 0; $i < $count; $i++) {
@@ -86,7 +138,7 @@ function licences_generate(array $mentor, int $productId, int $count, ?string $e
                 'INSERT IGNORE INTO licenses (mentor_id, product_id, license_key, user_name, user_email, user_id, expires_at, device_limit, status, note, source, purchase_ref, purchased_at, created_at)
                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
                 [$mentor['id'], $productId, $key, $owner['name'] ?? null, $owner['email'] ?? null, $owner['user_id'] ?? null, $expiresAt,
-                 max(1, $deviceLimit), 'active', $owner['note'] ?? null, $source, $purchaseRef, $purchaseRef !== null ? now() : null, now()]
+                 1, 'active', $owner['note'] ?? null, $source, $purchaseRef, $purchaseRef !== null ? now() : null, now()]
             );
             if ($n === 1) {
                 $made[] = $key;
@@ -102,15 +154,36 @@ function licences_generate(array $mentor, int $productId, int $count, ?string $e
 
 // ─── Mentor purchases (PayFast, platform merchant) ──────────────────────────
 
-function mentor_purchase_reference(int $mentorId): string
+function mentor_purchase_reference(int $mentorId, string $prefix = 'MP'): string
 {
     for ($i = 0; $i < 5; $i++) {
-        $ref = 'MP-' . $mentorId . '-' . random_code(8);
+        $ref = $prefix . '-' . $mentorId . '-' . random_code(8);
         if (!db_val('SELECT id FROM mentor_purchases WHERE reference = ?', [$ref])) {
             return $ref;
         }
     }
-    return 'MP-' . $mentorId . '-' . strtoupper(random_hex(6));
+    return $prefix . '-' . $mentorId . '-' . strtoupper(random_hex(6));
+}
+
+/** Applies a paid purchase within the caller's transaction. */
+function mentor_purchase_apply_credits(array $p, array $mentor, ?int $reviewerId = null): void
+{
+    $mid = (int) $mentor['id'];
+    if ($p['kind'] === 'licences') {
+        $qty = (int) $p['quantity'];
+        mentor_credit_change($mid, 'licence', $qty, 'purchase', $p['reference'], $qty . ' licence keys bought', $reviewerId);
+        $product = db_one('SELECT * FROM products WHERE id = ? AND mentor_id = ?', [$p['product_id'], $mid]);
+        if ($product) {
+            $days = $p['expiry_days'] !== null ? (int) $p['expiry_days'] : (int) $product['default_expiry_days'];
+            $expires = $days > 0 ? date('Y-m-d', time() + $days * 86400) : null;
+            $made = licences_generate($mentor, (int) $product['id'], $qty, $expires, 'purchase', $p['reference'], ['note' => 'Bought ' . date('Y-m-d')]);
+            if ($made) {
+                mentor_credit_change($mid, 'licence', -count($made), 'issue', $p['reference'], count($made) . ' keys issued for ' . $product['name'], $reviewerId);
+            }
+        }
+    } else {
+        mentor_credit_change($mid, 'scan', (int) $p['scans'], 'purchase', $p['reference'], $p['item_name'], $reviewerId);
+    }
 }
 
 /**
@@ -133,23 +206,7 @@ function mentor_purchase_complete(int $purchaseId, array $itnData): bool
             $pdo->rollBack();
             return false;
         }
-        $mid = (int) $mentor['id'];
-        if ($p['kind'] === 'licences') {
-            $qty = (int) $p['quantity'];
-            mentor_credit_change($mid, 'licence', $qty, 'purchase', $p['reference'], $qty . ' licence keys bought');
-            $product = db_one('SELECT * FROM products WHERE id = ? AND mentor_id = ?', [$p['product_id'], $mid]);
-            if ($product) {
-                $days = $p['expiry_days'] !== null ? (int) $p['expiry_days'] : (int) $product['default_expiry_days'];
-                $expires = $days > 0 ? date('Y-m-d', time() + $days * 86400) : null;
-                $limit = $p['device_limit'] !== null ? (int) $p['device_limit'] : (int) $product['default_device_limit'];
-                $made = licences_generate($mentor, (int) $product['id'], $qty, $expires, $limit, 'purchase', $p['reference'], ['note' => 'Bought ' . date('Y-m-d')]);
-                if ($made) {
-                    mentor_credit_change($mid, 'licence', -count($made), 'issue', $p['reference'], count($made) . ' keys issued for ' . $product['name']);
-                }
-            }
-        } else {
-            mentor_credit_change($mid, 'scan', (int) $p['scans'], 'purchase', $p['reference'], $p['item_name']);
-        }
+        mentor_purchase_apply_credits($p, $mentor);
         db_exec(
             "UPDATE mentor_purchases SET status = 'COMPLETE', pf_payment_id = ?, pf_status = 'COMPLETE', amount_gross = ?, credited_at = ?, updated_at = ? WHERE id = ?",
             [substr((string) ($itnData['pf_payment_id'] ?? ''), 0, 40), $itnData['amount_gross'] ?? null, now(), now(), $purchaseId]

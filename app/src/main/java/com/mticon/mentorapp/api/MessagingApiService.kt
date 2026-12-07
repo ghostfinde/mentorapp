@@ -76,7 +76,6 @@ object MessagingApiService {
         try {
             val jsonBody = buildJsonString(params)
             Log.d(TAG, "POST Request to: $urlString")
-            Log.d(TAG, "POST Body: $jsonBody")
 
             val url = URL(urlString)
             connection = url.openConnection() as HttpURLConnection

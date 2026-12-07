@@ -58,41 +58,62 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         redirect('ai_key.php');
     }
 }
-admin_header('Gemini AI key');
+admin_header('Gemini AI key', ['assets/ai-key.css']);
+$hasKey = !empty($mentor['gemini_key_enc']);
 ?>
-<div class="grid2">
-<form method="post" class="card" autocomplete="off">
-  <?= csrf_field() ?>
-  <input type="hidden" name="action" value="save">
-  <p>Status:
-    <?php if ($mentor['gemini_key_enc']): ?><span class="badge ok">Connected</span> key ending in <code>…<?= h($mentor['gemini_key_hint']) ?></code>
-    <?php else: ?><span class="badge bad">Not connected</span><?php endif; ?>
-  </p>
-  <label>Gemini API key (write-only: it is stored encrypted and never shown again)
-    <input type="password" name="gemini_key" placeholder="<?= $mentor['gemini_key_enc'] ? 'Leave empty to keep the current key' : 'AIza...' ?>" autocomplete="new-password">
-  </label>
-  <label>Model
-    <select name="gemini_model">
-      <?php foreach ($models as $v => $label): ?><option value="<?= h($v) ?>"<?= selected($mentor['gemini_model'] ?? '', $v) ?>><?= h($label) ?></option><?php endforeach; ?>
-    </select>
-  </label>
-  <button class="btn btn-primary" type="submit">Save</button>
-</form>
-<div class="card">
-  <h2>Test</h2>
-  <p class="muted small">Makes one tiny request with your key (costs a fraction of a cent).</p>
-  <form method="post"><?= csrf_field() ?><input type="hidden" name="action" value="test"><button class="btn" type="submit"<?= $mentor['gemini_key_enc'] ? '' : ' disabled' ?>>Test key</button></form>
-  <?php if ($mentor['gemini_key_enc']): ?>
-  <form method="post" class="mt"><?= csrf_field() ?><input type="hidden" name="action" value="remove"><button class="btn btn-danger" type="submit" data-confirm="Remove your Gemini key? The scanner will stop working.">Remove key</button></form>
-  <?php endif; ?>
-  <h3>How to get a key</h3>
-  <ol class="small">
-    <li>Open <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio &rarr; API keys</a> with your Google account.</li>
-    <li>Create an API key (enable billing on the Google Cloud project for higher limits).</li>
-    <li>Paste it here and press Save, then Test key.</li>
-  </ol>
-  <p class="muted small">Every scan, tutor answer and AI explanation your students use is billed to this key. Students are only charged a scan when the AI returns a valid analysis.</p>
-</div>
+<div class="gemini-settings">
+  <div class="gemini-status">
+    <div class="gemini-key-state">
+      <span class="gemini-badge<?= $hasKey ? ' is-saved' : '' ?>"><?= $hasKey ? 'Key saved' : 'No key saved' ?></span>
+      <?php if ($hasKey): ?><code class="muted" title="Last four characters of your saved key">…<?= h($mentor['gemini_key_hint']) ?></code><?php endif; ?>
+    </div>
+    <?php if ($hasKey): ?>
+      <form method="post">
+        <?= csrf_field() ?>
+        <input type="hidden" name="action" value="remove">
+        <button class="gemini-remove" type="submit" data-confirm="Remove your Gemini key? The scanner and tutor will stop working until you add a key.">Remove key</button>
+      </form>
+    <?php endif; ?>
+  </div>
+
+  <form method="post" id="gemini-key-form" class="gemini-fields" autocomplete="off">
+    <?= csrf_field() ?>
+    <input type="hidden" name="action" value="save">
+    <label for="gemini-api-key">Gemini API key
+      <input id="gemini-api-key" type="password" name="gemini_key" placeholder="<?= $hasKey ? 'Paste a replacement key' : 'Paste your API key' ?>" autocomplete="new-password" spellcheck="false" autocapitalize="none" aria-describedby="gemini-key-help">
+      <span id="gemini-key-help" class="gemini-help"><?= $hasKey ? 'Leave blank to keep your saved key.' : 'Your key is stored encrypted.' ?></span>
+    </label>
+    <label for="gemini-model">Model
+      <select id="gemini-model" name="gemini_model">
+        <?php foreach ($models as $v => $label): ?><option value="<?= h($v) ?>"<?= selected($mentor['gemini_model'] ?? '', $v) ?>><?= h($label) ?></option><?php endforeach; ?>
+      </select>
+    </label>
+  </form>
+
+  <div class="gemini-actions">
+    <button class="btn btn-primary" type="submit" form="gemini-key-form">Save settings</button>
+    <form method="post">
+      <?= csrf_field() ?>
+      <input type="hidden" name="action" value="test">
+      <button class="btn" type="submit" aria-describedby="gemini-test-help"<?= $hasKey ? '' : ' disabled' ?>>Test key</button>
+    </form>
+    <p id="gemini-test-help" class="gemini-help"><?= $hasKey ? 'Uses the saved key for one test request.' : 'Save a key to run a test.' ?></p>
+  </div>
+
+  <div class="gemini-guides">
+    <details>
+      <summary>How to get a key</summary>
+      <ol class="gemini-help">
+        <li>Open <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">API keys in Google AI Studio</a>.</li>
+        <li>Create an API key. For higher limits, set up billing on its Google Cloud project.</li>
+        <li>Paste the key here, save it and select Test key.</li>
+      </ol>
+    </details>
+    <details>
+      <summary>AI usage and billing</summary>
+      <p class="gemini-help">Scans, tutor answers and AI explanations use the Google project linked to your key. Students are charged a scan only when Gemini returns a valid analysis.</p>
+    </details>
+  </div>
 </div>
 <?php
 admin_footer();

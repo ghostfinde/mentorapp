@@ -90,7 +90,7 @@ class RegisterActivity : AppCompatActivity() {
         binding.progressBar.visibility = View.VISIBLE
 
         // Get device ID
-        val deviceId = ApiService.getDeviceId()
+        val deviceId = ApiService.getDeviceId(this@RegisterActivity)
 
         Log.d("REG_FIX", "==========================================")
         Log.d("REG_FIX", "Device ID: $deviceId")
@@ -129,7 +129,7 @@ class RegisterActivity : AppCompatActivity() {
         executor.execute {
             try {
                 val url = com.mticon.mentorapp.api.ApiConfig.url("register_user.php")
-                val deviceId = ApiService.getDeviceId()
+                val deviceId = ApiService.getDeviceId(this@RegisterActivity)
 
                 val client = okhttp3.OkHttpClient.Builder()
                     .addInterceptor(HttpLoggingInterceptor { message ->

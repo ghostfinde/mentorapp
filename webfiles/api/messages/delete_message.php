@@ -1,7 +1,7 @@
 <?php
 /**
  * Legacy: POST messages/delete_message.php { message_id, license_key } (MessageDetailActivity).
- * Sent without identity headers, so the message is hidden for that licence.
+ * Hides the message for the licence on its activated device.
  */
 require_once __DIR__ . '/../lib/bootstrap.php';
 api_start();
@@ -16,6 +16,9 @@ if ($r['status'] !== 'ok') {
     fail('LICENSE_INVALID', 'Licence not valid.', 403);
 }
 $license = $r['license'];
+if (!license_matches_device($license, request_device_id())) {
+    fail('LICENSE_DEVICE', 'This licence can only be used on the device where it was first activated.', 403);
+}
 $mentor = find_mentor((int) $license['mentor_id']);
 if (!$mentor || $id <= 0 || !inbox_messages($mentor, null, $license, $id, 1)) {
     fail('NOT_FOUND', 'Message not found.', 404);

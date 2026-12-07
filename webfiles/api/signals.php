@@ -24,9 +24,15 @@ if ($lk !== '') {
     if ($r['status'] !== 'ok') {
         signals_fail('Invalid license key');
     }
+    if (!license_matches_device($r['license'], request_device_id())) {
+        signals_fail('This licence can only be used on the device where it was first activated.');
+    }
     $product = product_find_by_id((int) $r['license']['product_id'], null);
 } elseif ($api !== '') {
     $product = product_find_by_api_code($api, $scope);
+    if ($product && !license_product_matches_device((int) $product['id'], request_device_id())) {
+        signals_fail('Activate a licence for this product on this device to receive signals.');
+    }
 }
 if (!$product) {
     signals_fail('Invalid API key');

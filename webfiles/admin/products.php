@@ -74,9 +74,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $lotsMode = post_str('lots_mode', 10) === 'student' ? 'student' : 'mentor';
         $defLots = max(0.01, min(100, round(post_float('default_lots', 0.01), 2)));
         $expDays = max(0, min(3660, post_int('default_expiry_days', 365)));
-        $devLimit = max(1, min(100, post_int('default_device_limit', 1)));
         $vals = [$name, post_str('description', 5000) ?: null, $image, $logo, post_str('platform', 40) ?: 'MT5', round(post_float('price'), 2), $api, post_bool('requires_subscription'), post_bool('active'),
-                 $lotsMode, $defLots, $expDays, $devLimit];
+                 $lotsMode, $defLots, $expDays, 1];
         if ($existing) {
             db_exec('UPDATE products SET name = ?, description = ?, image_path = ?, logo_path = ?, platform = ?, price = ?, api_code = ?, requires_subscription = ?, active = ?,
                      lots_mode = ?, default_lots = ?, default_expiry_days = ?, default_device_limit = ? WHERE id = ?', array_merge($vals, [$id]));
@@ -109,11 +108,52 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $rows = db_all('SELECT p.*, (SELECT COUNT(*) FROM licenses l WHERE l.product_id = p.id) lic, (SELECT COUNT(*) FROM signals s WHERE s.product_id = p.id) sig FROM products p WHERE p.mentor_id = ? ORDER BY p.id DESC', [$mid]);
 $edit = isset($_GET['edit']) ? db_one('SELECT * FROM products WHERE id = ? AND mentor_id = ?', [(int) $_GET['edit'], $mid]) : null;
 $e = $edit ?: ['id' => 0, 'name' => '', 'description' => '', 'platform' => 'MT5', 'price' => '0.00', 'api_code' => '', 'requires_subscription' => 0, 'active' => 1, 'image_path' => null, 'logo_path' => null,
-    'lots_mode' => 'mentor', 'default_lots' => '0.01', 'default_expiry_days' => 365, 'default_device_limit' => 1];
+    'lots_mode' => 'mentor', 'default_lots' => '0.01', 'default_expiry_days' => 365];
 $defaultPid = (int) $mentor['default_product_id'];
 admin_header('Signal products / channels');
 ?>
 <p class="muted">A product is a signal channel or robot. Students activate it with a licence key; the app polls its signals by API code.</p>
+<details class="card admin-editor"<?= $edit ? ' open' : '' ?>>
+  <summary><?= $edit ? 'Edit product' : 'Add a product' ?></summary>
+  <form method="post" class="admin-editor-body" enctype="multipart/form-data">
+    <?= csrf_field() ?>
+    <input type="hidden" name="action" value="save"><input type="hidden" name="id" value="<?= (int) $e['id'] ?>">
+    <div class="row3">
+      <label>Name (signals carry this name) <input type="text" name="name" maxlength="100" required value="<?= h($e['name']) ?>"></label>
+      <label>API code (empty = generate) <input type="text" name="api_code" maxlength="40" value="<?= h($e['api_code']) ?>"></label>
+      <label>Platform <input type="text" name="platform" maxlength="40" value="<?= h($e['platform']) ?>"></label>
+    </div>
+    <label>Description <textarea name="description" rows="3"><?= h($e['description']) ?></textarea></label>
+    <div class="row3">
+      <label>Price (ZAR, display only) <input type="number" step="0.01" min="0" name="price" value="<?= h($e['price']) ?>"></label>
+      <label>Main image <input type="file" name="image" accept="image/png,image/jpeg,image/webp"></label>
+      <label>Logo <input type="file" name="logo" accept="image/png,image/jpeg,image/webp"></label>
+    </div>
+    <label>Symbols — one per line: <code>SYMBOL, description, min lot, max lot</code>
+      <textarea name="symbols" rows="5" class="mono" placeholder="XAUUSD, Gold, 0.01, 50"><?= $edit ? h(product_symbols_text((int) $edit['id'])) : '' ?></textarea>
+    </label>
+    <div class="row3">
+      <label>Trade volume for students
+        <select name="lots_mode">
+          <option value="mentor"<?= selected($e['lots_mode'], 'mentor') ?>>Use my volume (lots from the signal / MT5)</option>
+          <option value="student"<?= selected($e['lots_mode'], 'student') ?>>Students use their own app lot settings</option>
+        </select>
+      </label>
+      <label>Fallback lots when students use their own <input type="number" step="0.01" min="0.01" name="default_lots" value="<?= h($e['default_lots']) ?>"></label>
+      <label class="inline"><input type="checkbox" name="is_default" value="1"<?= ((int) $e['id'] > 0 && (int) $e['id'] === $defaultPid) ? ' checked' : '' ?>> Default product (MT5 copier, billing)</label>
+    </div>
+    <div class="row3">
+      <label>Default licence validity (days, 0 = never) <input type="number" name="default_expiry_days" min="0" max="3660" value="<?= (int) $e['default_expiry_days'] ?>"></label>
+    </div>
+    <p class="muted small">"Students use their own": the app's per-symbol lot settings apply; students without settings trade the fallback lots.</p>
+    <div class="row3">
+      <label class="inline"><input type="checkbox" name="requires_subscription" value="1"<?= checked($e['requires_subscription']) ?>> Licence needs an active subscription</label>
+      <label class="inline"><input type="checkbox" name="active" value="1"<?= checked($e['active']) ?>> Active</label>
+    </div>
+    <button class="btn btn-primary" type="submit">Save</button>
+    <?php if ($edit): ?><a class="btn" href="products.php">Cancel</a><?php endif; ?>
+  </form>
+</details>
 <div class="card">
   <div class="table-wrap"><table>
     <thead><tr><th></th><th>Name</th><th>API code</th><th>Platform</th><th>Volume</th><th>Licences</th><th>Signals</th><th>Needs subscription</th><th>Active</th><th></th></tr></thead>
@@ -133,45 +173,5 @@ admin_header('Signal products / channels');
     </tbody>
   </table></div>
 </div>
-<form method="post" class="card" enctype="multipart/form-data">
-  <?= csrf_field() ?>
-  <input type="hidden" name="action" value="save"><input type="hidden" name="id" value="<?= (int) $e['id'] ?>">
-  <h2><?= $edit ? 'Edit product' : 'Add a product' ?></h2>
-  <div class="row3">
-    <label>Name (signals carry this name) <input type="text" name="name" maxlength="100" required value="<?= h($e['name']) ?>"></label>
-    <label>API code (empty = generate) <input type="text" name="api_code" maxlength="40" value="<?= h($e['api_code']) ?>"></label>
-    <label>Platform <input type="text" name="platform" maxlength="40" value="<?= h($e['platform']) ?>"></label>
-  </div>
-  <label>Description <textarea name="description" rows="3"><?= h($e['description']) ?></textarea></label>
-  <div class="row3">
-    <label>Price (ZAR, display only) <input type="number" step="0.01" min="0" name="price" value="<?= h($e['price']) ?>"></label>
-    <label>Main image <input type="file" name="image" accept="image/png,image/jpeg,image/webp"></label>
-    <label>Logo <input type="file" name="logo" accept="image/png,image/jpeg,image/webp"></label>
-  </div>
-  <label>Symbols — one per line: <code>SYMBOL, description, min lot, max lot</code>
-    <textarea name="symbols" rows="5" class="mono" placeholder="XAUUSD, Gold, 0.01, 50"><?= $edit ? h(product_symbols_text((int) $edit['id'])) : '' ?></textarea>
-  </label>
-  <div class="row3">
-    <label>Trade volume for students
-      <select name="lots_mode">
-        <option value="mentor"<?= selected($e['lots_mode'], 'mentor') ?>>Use my volume (lots from the signal / MT5)</option>
-        <option value="student"<?= selected($e['lots_mode'], 'student') ?>>Students use their own app lot settings</option>
-      </select>
-    </label>
-    <label>Fallback lots when students use their own <input type="number" step="0.01" min="0.01" name="default_lots" value="<?= h($e['default_lots']) ?>"></label>
-    <label class="inline"><input type="checkbox" name="is_default" value="1"<?= ((int) $e['id'] > 0 && (int) $e['id'] === $defaultPid) ? ' checked' : '' ?>> Default product (MT5 copier, billing)</label>
-  </div>
-  <div class="row3">
-    <label>Default licence validity (days, 0 = never) <input type="number" name="default_expiry_days" min="0" max="3660" value="<?= (int) $e['default_expiry_days'] ?>"></label>
-    <label>Default devices per licence <input type="number" name="default_device_limit" min="1" max="100" value="<?= (int) $e['default_device_limit'] ?>"></label>
-  </div>
-  <p class="muted small">"Students use their own": the app's per-symbol lot settings apply; students without settings trade the fallback lots.</p>
-  <div class="row3">
-    <label class="inline"><input type="checkbox" name="requires_subscription" value="1"<?= checked($e['requires_subscription']) ?>> Licence needs an active subscription</label>
-    <label class="inline"><input type="checkbox" name="active" value="1"<?= checked($e['active']) ?>> Active</label>
-  </div>
-  <button class="btn btn-primary" type="submit">Save</button>
-  <?php if ($edit): ?><a class="btn" href="products.php">Cancel</a><?php endif; ?>
-</form>
 <?php
 admin_footer();

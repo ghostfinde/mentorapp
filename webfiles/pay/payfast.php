@@ -5,6 +5,7 @@
  *   MP-… mentor purchases from the platform (opened from the dashboard Billing page)
  */
 require_once __DIR__ . '/../includes/site.php';
+require_once __DIR__ . '/../api/lib/mentor_eft.php';
 header('Cache-Control: no-store');
 
 function pay_page_message(string $title, string $text, int $status = 200): void
@@ -28,6 +29,9 @@ if (!$p || !$mentor) {
 }
 if ($p['status'] !== 'PENDING') {
     pay_page_message($p['status'] === 'COMPLETE' ? 'Already paid' : 'Payment closed', 'This payment is ' . strtolower($p['status']) . '.');
+}
+if ($isMentor && empty(mentor_eft_config()['payfast_enabled'])) {
+    pay_page_message('PayFast unavailable', 'Open Billing & credits for available payment options.', 503);
 }
 
 $sandbox = (int) $p['sandbox'] === 1;

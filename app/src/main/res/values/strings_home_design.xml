@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_channel_invitation">Connect your mentor’s signal channel to let trades flow straight to your MetaTrader.</string>
+    <string name="design_no_updates">Your mentor’s updates will appear here.</string>
+    <string name="design_scan_chart">Scan chart</string>
+    <string name="design_lessons">Lessons</string>
+    <string name="design_ai_tokens">AI tokens</string>
+    <string name="design_subscriptions">Subscriptions</string>
+    <string name="design_featured_lesson">Featured lesson</string>
+    <string name="design_open_lesson">Open lesson</string>
+    <string name="design_mentor_updates">Mentor updates</string>
+    <string name="design_view_updates">View updates</string>
+    <string name="design_tools">Tools</string>
+    <string name="design_studio_tools">Explore your tools</string>
+    <string name="design_your_tools">YOUR TOOLS</string>
+</resources>

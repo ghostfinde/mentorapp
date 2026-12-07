@@ -1,6 +1,9 @@
 package com.mticon.mentorapp.api
 
+import android.annotation.SuppressLint
 import android.content.Context
+import android.os.Build
+import android.provider.Settings
 import android.util.Log
 import com.google.gson.GsonBuilder
 import com.google.gson.annotations.SerializedName
@@ -359,7 +362,7 @@ interface ApiService {
                 val requestBuilder = original.newBuilder()
                     .header("Content-Type", "application/json")
                     .header("User-Agent", "MentorApp-Android/$APP_VERSION")
-                    .header("X-Device-ID", getDeviceId())
+                    .header("X-Device-ID", getDeviceId(context))
                     .header("Accept", "application/json")
                 com.mticon.mentorapp.tenant.TenantRepository.mentorCode(context)?.let {
                     requestBuilder.header("X-Mentor-Code", it)
@@ -370,8 +373,7 @@ interface ApiService {
                 }
 
                 val request = requestBuilder.build()
-                Log.d(TAG, "Request URL: ${request.url}")
-                Log.d(TAG, "Request Headers: ${request.headers}")
+                Log.d(TAG, "Request path: ${request.url.encodedPath}")
                 Log.d(TAG, "Request Method: ${request.method}")
 
                 val response = chain.proceed(request)
@@ -463,31 +465,26 @@ interface ApiService {
             }
         }
 
-        fun getDeviceId(): String {
-            if (deviceId.isEmpty()) {
-                // Try to load from SharedPreferences first
-                appContext?.let { context ->
-                    val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-                    val savedDeviceId = prefs.getString(DEVICE_ID_KEY, null)
+        @SuppressLint("HardwareIds") // Uses app-scoped Android IDs on Android 8+ for licence binding.
+        @Synchronized
+        fun getDeviceId(context: Context? = appContext): String {
+            if (deviceId.isNotEmpty() || context == null) return deviceId
 
-                    if (!savedDeviceId.isNullOrEmpty()) {
-                        deviceId = savedDeviceId
-                        Log.d(TAG, "Loaded existing device ID: ${deviceId.take(8)}***")
-                        return deviceId
-                    }
-                }
-
-                // Generate new device ID if none exists
-                deviceId = java.util.UUID.randomUUID().toString()
-                Log.d(TAG, "Generated new device ID: ${deviceId.take(8)}***")
-
-                // Save the new device ID to SharedPreferences
-                appContext?.let { context ->
-                    val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-                    prefs.edit().putString(DEVICE_ID_KEY, deviceId).apply()
-                    Log.d(TAG, "Saved new device ID to preferences")
-                }
+            val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            val savedDeviceId = prefs.getString(DEVICE_ID_KEY, null)
+            if (!savedDeviceId.isNullOrEmpty()) {
+                deviceId = savedDeviceId
+                return savedDeviceId
             }
+
+            // Keep existing IDs on upgrades. New installations use Android's app-scoped ID when available.
+            val androidId = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                Settings.Secure.getString(context.contentResolver, Settings.Secure.ANDROID_ID)
+            } else {
+                null
+            }
+            deviceId = if (!androidId.isNullOrBlank()) "android-$androidId" else java.util.UUID.randomUUID().toString()
+            prefs.edit().putString(DEVICE_ID_KEY, deviceId).apply()
             return deviceId
         }
 

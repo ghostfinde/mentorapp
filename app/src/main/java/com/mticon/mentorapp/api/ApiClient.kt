@@ -45,7 +45,7 @@ object ApiClient {
         TenantRepository.mentorCode(context)?.let { builder.header("X-Mentor-Code", it) }
         creds.getUserId()?.let { builder.header("X-User-Id", it.toString()) }
         creds.getAuthToken()?.takeIf { it.isNotBlank() }?.let { builder.header("Authorization", "Bearer $it") }
-        builder.header("X-Device-Id", ApiService.getDeviceId())
+        builder.header("X-Device-Id", ApiService.getDeviceId(context))
         builder.header("X-App-Version", BuildConfig.VERSION_NAME)
         builder.header("User-Agent", "MentorApp-Android/${BuildConfig.VERSION_NAME}")
         builder.header("Accept", "application/json")
@@ -73,7 +73,7 @@ object ApiClient {
     fun withIdentity(context: Context, body: JSONObject = JSONObject()): JSONObject {
         TenantRepository.mentorCode(context)?.let { body.put("mentor_code", it) }
         CredentialsManager(context).getUserId()?.let { body.put("user_id", it) }
-        body.put("device_id", ApiService.getDeviceId())
+        body.put("device_id", ApiService.getDeviceId(context))
         return body
     }
 

@@ -91,6 +91,7 @@ import com.mticon.mentorapp.utils.SymbolsManager
 
 
 class MainActivity : AppCompatActivity() {
+    internal val homeDesignContent by lazy { com.mticon.mentorapp.ui.HomeDesignContent(this) }
     private val TAG = "MainActivity"
 
     // ============================================
@@ -1477,7 +1478,7 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun openSubscriptionActivity() {
+    internal fun openSubscriptionActivity() {
         try {
             val intent = Intent(this, SubscriptionActivity::class.java).apply {
                 putExtra(SubscriptionActivity.EXTRA_LICENSE_KEY, licenseValidator.getActiveLicenseKey())
@@ -1581,7 +1582,15 @@ class MainActivity : AppCompatActivity() {
     /** Re-brands the home screen whenever a fresher mentor config arrives. */
     private fun observeTenantConfig() {
         lifecycleScope.launch {
+            var hasStarted = false
             repeatOnLifecycle(Lifecycle.State.STARTED) {
+                // Splash and onboarding fetch the initial config. Refresh when returning to home.
+                if (hasStarted) {
+                    launch {
+                        com.mticon.mentorapp.tenant.TenantRepository.refresh(applicationContext)
+                    }
+                }
+                hasStarted = true
                 com.mticon.mentorapp.tenant.TenantRepository.config.collectLatest {
                     if (it != null) {
                         applyTheme()

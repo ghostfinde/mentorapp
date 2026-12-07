@@ -60,25 +60,27 @@ $edit = isset($_GET['edit']) ? db_one('SELECT * FROM news WHERE id = ? AND mento
 $e = $edit ?: ['id' => 0, 'title' => '', 'body' => '', 'image_url' => null, 'link_url' => '', 'category' => 'update', 'impact' => '', 'published' => 1];
 admin_header('News');
 ?>
-<form method="post" class="card" enctype="multipart/form-data">
-  <?= csrf_field() ?>
-  <input type="hidden" name="action" value="save"><input type="hidden" name="id" value="<?= (int) $e['id'] ?>">
-  <h2><?= $edit ? 'Edit post' : 'New post' ?></h2>
-  <label>Title <input type="text" name="title" maxlength="160" required value="<?= h($e['title']) ?>"></label>
-  <label>Text <textarea name="body" rows="6" required><?= h($e['body']) ?></textarea></label>
-  <div class="row3">
-    <label>Category <select name="category"><?php foreach ($cats as $k => $v): ?><option value="<?= $k ?>"<?= selected($e['category'], $k) ?>><?= $v ?></option><?php endforeach; ?></select></label>
-    <label>Impact <select name="impact"><option value="">—</option><?php foreach (['low', 'medium', 'high'] as $i): ?><option value="<?= $i ?>"<?= selected($e['impact'], $i) ?>><?= ucfirst($i) ?></option><?php endforeach; ?></select></label>
-    <label>Link (optional) <input type="url" name="link_url" maxlength="500" value="<?= h($e['link_url']) ?>"></label>
-  </div>
-  <div class="row3">
-    <label>Image <input type="file" name="image" accept="image/png,image/jpeg,image/webp"></label>
-    <?php if ($e['image_url']): ?><label class="inline"><input type="checkbox" name="remove_image" value="1"> Remove current image</label><?php endif; ?>
-    <label class="inline"><input type="checkbox" name="published" value="1"<?= checked($e['published']) ?>> Published</label>
-  </div>
-  <button class="btn btn-primary" type="submit">Save</button>
-  <?php if ($edit): ?><a class="btn" href="news.php">Cancel</a><?php endif; ?>
-</form>
+<details class="card admin-editor"<?= $edit ? ' open' : '' ?>>
+  <summary><?= $edit ? 'Edit post' : 'New post' ?></summary>
+  <form method="post" class="admin-editor-body" enctype="multipart/form-data">
+    <?= csrf_field() ?>
+    <input type="hidden" name="action" value="save"><input type="hidden" name="id" value="<?= (int) $e['id'] ?>">
+    <label>Title <input type="text" name="title" maxlength="160" required value="<?= h($e['title']) ?>"></label>
+    <label>Text <textarea name="body" rows="6" required><?= h($e['body']) ?></textarea></label>
+    <div class="row3">
+      <label>Category <select name="category"><?php foreach ($cats as $k => $v): ?><option value="<?= $k ?>"<?= selected($e['category'], $k) ?>><?= $v ?></option><?php endforeach; ?></select></label>
+      <label>Impact <select name="impact"><option value="">—</option><?php foreach (['low', 'medium', 'high'] as $i): ?><option value="<?= $i ?>"<?= selected($e['impact'], $i) ?>><?= ucfirst($i) ?></option><?php endforeach; ?></select></label>
+      <label>Link (optional) <input type="url" name="link_url" maxlength="500" value="<?= h($e['link_url']) ?>"></label>
+    </div>
+    <div class="row3">
+      <label>Image <input type="file" name="image" accept="image/png,image/jpeg,image/webp"></label>
+      <?php if ($e['image_url']): ?><label class="inline"><input type="checkbox" name="remove_image" value="1"> Remove current image</label><?php endif; ?>
+      <label class="inline"><input type="checkbox" name="published" value="1"<?= checked($e['published']) ?>> Published</label>
+    </div>
+    <button class="btn btn-primary" type="submit">Save</button>
+    <?php if ($edit): ?><a class="btn" href="news.php">Cancel</a><?php endif; ?>
+  </form>
+</details>
 <div class="card">
   <div class="table-wrap"><table>
     <thead><tr><th>When</th><th>Title</th><th>Category</th><th>Impact</th><th>Published</th><th></th></tr></thead>

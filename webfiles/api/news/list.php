@@ -1,10 +1,11 @@
 <?php
-/** GET news/list.php → { success, news: [...] } newest first, max 50 */
+/** GET news/list.php?limit=50 → { success, news: [...] } newest first, max 50 */
 require_once __DIR__ . '/../lib/bootstrap.php';
 api_start();
 
 $mentor = api_mentor();
-$rows = db_all('SELECT id, title, body, image_url, link_url, category, impact, created_at FROM news WHERE mentor_id = ? AND published = 1 ORDER BY id DESC LIMIT 50', [$mentor['id']]);
+$limit = max(1, min(50, (int) ($_GET['limit'] ?? 50)));
+$rows = db_all('SELECT id, title, body, image_url, link_url, category, impact, created_at FROM news WHERE mentor_id = ? AND published = 1 ORDER BY id DESC LIMIT ' . $limit, [$mentor['id']]);
 $news = [];
 foreach ($rows as $r) {
     $news[] = [

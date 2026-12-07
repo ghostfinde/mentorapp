@@ -18,10 +18,24 @@ android {
         versionCode = 1
         versionName = "1.0.0"
 
+        buildConfigField("String", "MENTORAPP_WEB_URL", "\"https://mentorapp.co.za/\"")
+        buildConfigField("String", "MENTORAPP_SOCKET_URL", "\"https://mentorapp.co.za:3000\"")
+        manifestPlaceholders["mentorAppLinkHost"] = "mentorapp.co.za"
+        manifestPlaceholders["mentorAppLinkScheme"] = "mentorapp"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildTypes {
+        create("local") {
+            initWith(getByName("debug"))
+            applicationIdSuffix = ".local"
+            matchingFallbacks += listOf("debug")
+            resValue("string", "app_name", "MentorApp Local")
+            buildConfigField("String", "MENTORAPP_WEB_URL", "\"http://localhost:8000/\"")
+            buildConfigField("String", "MENTORAPP_SOCKET_URL", "\"http://localhost:3000\"")
+            manifestPlaceholders["mentorAppLinkHost"] = "localhost"
+            manifestPlaceholders["mentorAppLinkScheme"] = "mentorapp-local"
+        }
         release {
             isMinifyEnabled = false
             proguardFiles(
