@@ -305,6 +305,12 @@
             android:screenOrientation="portrait" />
 
         <activity
+            android:name=".ai.TradingViewCaptureActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
             android:name=".ai.AiResultActivity"
             android:exported="false"
             android:screenOrientation="portrait" />

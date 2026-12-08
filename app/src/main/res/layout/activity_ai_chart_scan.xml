@@ -374,7 +374,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:text="Take a photo or pick from gallery"
+                        android:text="Take a photo, pick from gallery or open TradingView"
                         android:textColor="#666666"
                         android:textSize="11sp" />
                 </LinearLayout>
@@ -387,7 +387,7 @@
                     android:layout_height="match_parent" />
             </FrameLayout>
 
-            <!-- ═══ CAMERA + GALLERY BUTTONS ═══ -->
+            <!-- ═══ CAMERA + GALLERY + TRADINGVIEW BUTTONS ═══ -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -395,7 +395,7 @@
                 android:layout_marginEnd="16dp"
                 android:layout_marginTop="14dp"
                 android:orientation="horizontal"
-                android:weightSum="2">
+                android:weightSum="3">
 
                 <LinearLayout
                     android:id="@+id/btnTakePhoto"
@@ -455,6 +455,38 @@
                         android:textSize="12sp"
                         android:textStyle="bold"
                         android:letterSpacing="0.15" />
+                </LinearLayout>
+
+                <!-- Live TradingView chart, captured in-app: no screenshot needed. -->
+                <LinearLayout
+                    android:id="@+id/btnTradingView"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="7dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_ai_card"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="📈"
+                        android:textSize="22sp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:maxLines="1"
+                        android:text="TRADINGVIEW"
+                        android:textColor="@color/ai_accent_cyan"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        android:letterSpacing="0.05" />
                 </LinearLayout>
             </LinearLayout>
 

@@ -119,6 +119,23 @@ class AiChartScanActivity : AppCompatActivity() {
             uri?.let { handleImageUri(it) }
         }
 
+    /**
+     * Chart captured from the in-app TradingView screen. The interval on that
+     * chart is known exactly, so it replaces the timeframe selector for this
+     * scan (not saved as the default — the next gallery scan may differ).
+     */
+    private val tradingViewLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { res ->
+            val data = res.data ?: return@registerForActivityResult
+            if (res.resultCode != RESULT_OK) return@registerForActivityResult
+            val uri = data.getStringExtra(TradingViewCaptureActivity.EXTRA_IMAGE_URI)
+                ?.let(Uri::parse) ?: return@registerForActivityResult
+            data.getStringExtra(TradingViewCaptureActivity.EXTRA_TIMEFRAME)
+                ?.takeIf { it in TIMEFRAMES }
+                ?.let { selectedTimeframe = it; refreshSelectorLabels() }
+            handleImageUri(uri)
+        }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_ai_chart_scan)
@@ -196,6 +213,9 @@ class AiChartScanActivity : AppCompatActivity() {
     private fun setupClickListeners() {
         btnCamera.setOnClickListener       { checkCameraPermissionAndLaunch() }
         btnGallery.setOnClickListener      { launchGallery() }
+        findViewById<View>(R.id.btnTradingView)?.setOnClickListener {
+            tradingViewLauncher.launch(Intent(this, TradingViewCaptureActivity::class.java))
+        }
         btnScan.setOnClickListener         { it.tapHaptic(); Reveal.pressFeedback(it) { startScan() } }
         btnPickSymbol.setOnClickListener   { showSymbolDialog() }
         btnPickStrategy.setOnClickListener { showStrategyDialog() }
