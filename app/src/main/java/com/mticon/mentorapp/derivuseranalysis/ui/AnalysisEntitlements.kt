@@ -8,7 +8,7 @@ import com.mticon.mentorapp.derivuseranalysis.data.Timeframe
 /**
  * Everything this feature needs to know about what the user has paid for.
  *
- * Deliberately an interface. iTradeBot already has ScanManager doing free /
+ * Deliberately an interface. MentorApp already has ScanManager doing free /
  * starter / premium tiers with daily caps, and this package should adapt to
  * it rather than invent a second entitlement system that drifts out of sync.
  * Write one adapter (see ScanManagerEntitlements below) and the rest of the

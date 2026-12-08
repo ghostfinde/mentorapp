@@ -69,7 +69,7 @@
                     android:layout_width="38dp"
                     android:layout_height="38dp"
                     android:layout_gravity="center"
-                    android:src="@drawable/itradelogot"
+                    android:src="@drawable/mentorlogo"
             android:tag="brand_logo" 
             android:importantForAccessibility="no"/>
             </androidx.cardview.widget.CardView>

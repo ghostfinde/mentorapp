@@ -13,7 +13,7 @@ import kotlin.random.Random
 /**
  * Phase 2 verification. Runs on the JVM with `./gradlew test` — no emulator.
  *
- * Place under: app/src/test/java/com/mticon/itradebot/derivuseranalysis/engine/
+ * Place under: app/src/test/java/com/mticon/mentorapp/derivuseranalysis/engine/
  *
  * The engine is deterministic, so these tests use a seeded generator and are
  * safe to assert on exactly. If one of these starts failing after a change to

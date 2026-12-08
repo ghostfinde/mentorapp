@@ -18,7 +18,7 @@ class GeminiHttpException(val statusCode: Int, message: String) : IOException(me
 /**
  * How much explanation the user gets.
  *
- * EDUCATIONAL is the default for iTradeBot's audience — it explains why each
+ * EDUCATIONAL is the default for MentorApp's audience — it explains why each
  * observation matters rather than only stating it, which is the same job the
  * lessons module does.
  */
@@ -39,7 +39,7 @@ enum class NarrationTone {
  * package is built the way it is, and it is worth protecting: if someone later
  * "improves" this by attaching a chart image, the guarantee is gone.
  *
- * INTEGRATION NOTE: if iTradeBot already has a shared Gemini HTTP layer, make
+ * INTEGRATION NOTE: if MentorApp already has a shared Gemini HTTP layer, make
  * this delegate to it rather than keeping a second OkHttpClient. The prompt
  * construction below is the part worth keeping either way.
  */

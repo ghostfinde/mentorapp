@@ -50,7 +50,7 @@
             android:id="@+id/floating_money_icon"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:src="@drawable/itradelogot"
+            android:src="@drawable/mentorlogo"
             android:scaleType="centerCrop"
             android:contentDescription="Trading bot status" />
 
