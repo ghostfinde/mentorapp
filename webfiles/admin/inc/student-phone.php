@@ -20,6 +20,17 @@ foreach (array_chunk($layout['tools_order'], 2) as $pair) {
 $toolIcons = ['scanner' => 'scan', 'bot' => 'bot', 'pulse' => 'pulse', 'academy' => 'academy'];
 $statuses = ['scanner' => (int) $mentor['free_scans'] > 0 ? '✦ ' . (int) $mentor['free_scans'] . ' free scans to start' : '✦ Uses your scan balance',
     'bot' => '✦ Uses your scan balance', 'pulse' => 'Forex · Synthetics'];
+$freeScans = (int) $mentor['free_scans'];
+$compactStatuses = [
+    'scanner' => match (true) {
+        $freeScans === 1 => '1 free scan',
+        $freeScans > 0 => "$freeScans free scans",
+        default => 'Scan credits',
+    },
+    'bot' => 'Scan credits',
+    'pulse' => 'Forex · Synthetics',
+    'academy' => 'Lessons',
+];
 $hour = (int) date('G');
 $greeting = match (true) {
     $hour >= 5 && $hour <= 11 => 'Good morning',
@@ -41,6 +52,7 @@ $iconPaths = [
     'bot' => '<path d="M7,9h10a3,3 0 0,1 3,3v4a3,3 0 0,1 -3,3H7a3,3 0 0,1 -3,-3v-4a3,3 0 0,1 3,-3z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M12,9V5.5M12,4.5m-1.2,0a1.2,1.2 0 1,0 2.4,0a1.2,1.2 0 1,0 -2.4,0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.5,13.5v1M14.5,13.5v1M2,13v2M22,13v2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
     'pulse' => '<path d="M3,12h3.5l2,-5l3.5,10l2.5,-7l1.5,2H21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
     'academy' => '<path d="M2.5,9.5L12,5l9.5,4.5L12,14z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.5,11.6V16c0,1.2 2.5,2.5 5.5,2.5s5.5,-1.3 5.5,-2.5v-4.4M21.5,9.5v5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
+    'play' => '<path d="M8,5v14l11,-7z" fill="currentColor"/>',
     'power' => '<path d="M12,3.5v8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M7,6.5a7,7 0 1,0 10,0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
     'pairs' => '<path d="M5,8h12l-3,-3M19,16H7l3,3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
     'signal' => '<path d="M12,13.5m-1.5,0a1.5,1.5 0 1,0 3,0a1.5,1.5 0 1,0 -3,0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M8.5,10a5,5 0 0,0 0,7M15.5,10a5,5 0 0,1 0,7M5.5,7a9,9 0 0,0 0,13M18.5,7a9,9 0 0,1 0,13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
@@ -56,6 +68,8 @@ $edit = static function (string $key, string $label, string $alternate = '', str
 };
 $marker = '<span class="branding-edit-mark" aria-hidden="true">✎</span>';
 $logo = '<img data-brand-logo src="' . h($logoUrl ?: $logoPlaceholder) . '" alt="">';
+$centreFallback = site_url('assets/smart-robot-centre-red.jpg');
+$centreUrl = $remove['centre_image'] ? null : $brand['centre_image_url'];
 ?>
 <div class="branding-phone-home" id="brand-home" data-brand-preview="home"
      data-design="<?= h($layout['design'] ?? '') ?>" data-template="<?= h($layout['home_template']) ?>" data-card="<?= h($layout['card_style']) ?>"
@@ -75,6 +89,12 @@ $logo = '<img data-brand-logo src="' . h($logoUrl ?: $logoPlaceholder) . '" alt=
         </span>
         <button class="branding-hotspot branding-phone-header-colour"<?= $edit('header', 'Edit header and background colour', 'background', 'Edit screen background') ?>><?= $icon('settings') ?><?= $marker ?></button>
       </div>
+    </div>
+
+    <div class="student-smart-centre" data-home-section="centre"<?= ($layout['design'] ?? '') === 'smart' ? '' : ' hidden' ?>>
+      <img class="student-smart-photo" data-brand-centre data-fallback="<?= h($centreFallback) ?>" src="<?= h($centreUrl ?: $centreFallback) ?>" alt="">
+      <button class="branding-hotspot student-smart-centre-edit" type="button" data-layout-edit="centre"
+              aria-pressed="false" aria-controls="branding-editor" aria-label="Edit Smart centre image"><?= $marker ?></button>
     </div>
 
     <?php if ($scanner || $education || $plansAvailable): ?>
@@ -107,22 +127,36 @@ $logo = '<img data-brand-logo src="' . h($logoUrl ?: $logoPlaceholder) . '" alt=
     <div class="student-phone-hero" data-layout-hero data-home-section="channel" data-signal-channel="<?= $signals ? 'true' : 'false' ?>">
       <div class="branding-phone-welcome" data-layout-channel-state="welcome">
         <span class="student-phone-orbit" aria-hidden="true"><span></span><?= $logo ?></span>
-        <strong data-brand-name><?= h($brandName) ?></strong>
-        <?php if ($signals): ?>
-          <small>Connect your mentor’s signal channel to let trades flow straight to your MetaTrader.</small>
-          <button class="branding-hotspot branding-phone-action"<?= $edit('accent', 'Edit button colour', 'content', 'Edit home content') ?>><?= $icon('key') ?>Activate a licence key<?= $marker ?></button>
-        <?php else: ?>
-          <small data-design-tagline<?= empty($brand['tagline']) ? ' hidden' : '' ?>><?= h($brand['tagline'] ?? '') ?></small>
-        <?php endif; ?>
+        <div class="student-welcome-footer">
+          <strong data-brand-name><?= h($brandName) ?></strong>
+          <?php if ($signals): ?>
+            <small>Connect your mentor’s signal channel to let trades flow straight to your MetaTrader.</small>
+            <button class="branding-hotspot branding-phone-action"<?= $edit('accent', 'Edit button colour', 'content', 'Edit home content') ?>><?= $icon('key') ?>Activate a licence key<?= $marker ?></button>
+          <?php else: ?>
+            <small data-design-tagline<?= empty($brand['tagline']) ? ' hidden' : '' ?>><?= h($brand['tagline'] ?? '') ?></small>
+          <?php endif; ?>
+        </div>
       </div>
       <?php if ($signals): ?>
+        <?php $utilities = '<span>' . $icon('pairs') . ' Pairs</span><span>' . $icon('signal') . ' Feed</span>'; ?>
         <button class="branding-hotspot student-phone-channel"<?= $edit('content', 'Edit channel label') ?> data-layout-channel-state="channel" hidden>
           <span class="student-phone-orbit" aria-hidden="true"><span></span><?= $logo ?></span>
-          <small data-layout-hero-label<?= $layout['hero_label'] === '' ? ' hidden' : '' ?>><?= h($layout['hero_label']) ?></small>
-          <strong<?= $channelName ? '' : ' data-brand-name' ?>><?= h($channelName ?: $brandName) ?></strong>
-          <small>Powered by <span data-brand-name><?= h($brandName) ?></span></small>
-          <span class="student-channel-status">Stopped</span>
-          <span class="student-channel-actions" aria-hidden="true"><span><?= $icon('power') ?> Start</span><span><?= $icon('pairs') ?> Pairs</span><span><?= $icon('signal') ?> Feed</span></span><?= $marker ?>
+          <span class="student-channel-footer">
+            <span class="student-channel-identity">
+              <small data-layout-hero-label<?= $layout['hero_label'] === '' ? ' hidden' : '' ?>><?= h($layout['hero_label']) ?></small>
+              <strong<?= $channelName ? '' : ' data-brand-name' ?>><?= h($channelName ?: $brandName) ?></strong>
+              <small>Powered by <span data-brand-name><?= h($brandName) ?></span></small>
+            </span>
+            <span class="student-channel-topline">
+              <span class="student-channel-status"><span class="student-channel-state">Stopped</span><span class="student-channel-pairs"> · All pairs</span></span>
+              <span class="student-smart-shortcuts" aria-hidden="true"><?= $utilities ?></span>
+            </span>
+            <span class="student-channel-actions" aria-hidden="true">
+              <span><span class="student-start-power"><?= $icon('power') ?></span><span class="student-start-play"><?= $icon('play') ?></span> Start</span>
+              <?= $utilities ?>
+            </span>
+          </span>
+          <?= $marker ?>
         </button>
       <?php endif; ?>
     </div>
@@ -144,6 +178,7 @@ $logo = '<img data-brand-logo src="' . h($logoUrl ?: $logoPlaceholder) . '" alt=
             <strong data-layout-title data-default="<?= h($default['title']) ?>"><?= h($label) ?></strong>
             <small data-layout-subtitle data-default="<?= h($default['subtitle']) ?>"><?= h($subtitle) ?></small>
             <?php if (isset($statuses[$tool])): ?><small class="student-tool-status"><?= h($statuses[$tool]) ?></small><?php endif; ?>
+            <small class="student-tool-status-compact"><?= h($compactStatuses[$tool]) ?></small>
             <?= $marker ?>
           </button>
         <?php endforeach; ?>

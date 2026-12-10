@@ -14,6 +14,7 @@ import android.widget.ImageView
 import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.cardview.widget.CardView
+import androidx.core.graphics.ColorUtils
 import androidx.core.view.WindowCompat
 import com.bumptech.glide.Glide
 import com.google.android.material.card.MaterialCardView
@@ -103,9 +104,16 @@ object ThemeManager {
         val t = tenant(context)
         if (!mentorBranding(context) || t == null) return null
         val skin = AppSkin.fromKey(t.skin)
-        val base = skin.palette
+        val design = t.layout.design
+        val smart = design == HomeDesign.SMART
+        val base = if (smart) smartPalette else skin.palette
         val accent = t.accentColor
-        val bg = t.backgroundColor
+        val bg = t.backgroundColor?.let {
+            if (smart) {
+                val tint = ColorUtils.blendARGB(Color.parseColor(base.backgroundColor), Color.parseColor(it), 0.22f)
+                String.format("#%06X", tint and 0xFFFFFF)
+            } else it
+        }
         val theme = base.copy(
             name = t.appName,
             primaryColor = accent ?: base.primaryColor,
@@ -116,8 +124,21 @@ object ThemeManager {
             backgroundGradientStart = bg?.let { lighten(it, 0.10f) } ?: base.backgroundGradientStart,
             cardBackgroundColor = bg?.let { lighten(it, 0.07f) } ?: base.cardBackgroundColor
         )
-        return "tenant:${t.mentorId}:${skin.key}:$accent:$bg" to theme
+        return "tenant:${t.mentorId}:${skin.key}:${design?.key}:$accent:$bg" to theme
     }
+
+    private val smartPalette = AppTheme(
+        name = "Smart",
+        primaryColor = "#AC373D",
+        secondaryColor = "#802F32",
+        backgroundColor = "#000000",
+        backgroundGradientStart = "#000000",
+        backgroundGradientEnd = "#000000",
+        cardBackgroundColor = "#232322",
+        textPrimaryColor = "#F5F2EE",
+        textSecondaryColor = "#C5BFB7",
+        accentColor = "#AC373D"
+    )
 
     private fun darken(hex: String, f: Float): String =
         String.format("#%06X", 0xFFFFFF and ThemeHelper.darkenColor(Color.parseColor(hex), f))

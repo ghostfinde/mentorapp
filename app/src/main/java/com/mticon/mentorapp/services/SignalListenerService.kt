@@ -356,12 +356,12 @@ class SignalListenerService : Service(), SignalCallback {
         TradeLogManager.info(this, "Signal monitoring service stopped")
         try {
             signalListener?.stopListening()
-            // Broadcast service stopping
-            broadcastSignalUpdate("Service stopped for productName: '$productName'")
         } catch (e: Exception) {
             Log.e(TAG, "Error stopping signal listener: ${e.message}, productName: '$productName'", e)
+        } finally {
+            broadcastSignalUpdate("Service stopped for productName: '$productName'")
+            super.onDestroy()
         }
-        super.onDestroy()
     }
 
     override fun onBind(intent: Intent?): IBinder? {
@@ -491,7 +491,7 @@ class SignalListenerService : Service(), SignalCallback {
         signalUpdateListener?.invoke(signalInfo)
 
         // Broadcast via intent for activities that might not be running
-        val intent = Intent(ACTION_SIGNAL_UPDATE).apply {
+        val intent = Intent(ACTION_SIGNAL_UPDATE).setPackage(packageName).apply {
             putExtra(EXTRA_SIGNAL_INFO, signalInfo)
         }
         sendBroadcast(intent)

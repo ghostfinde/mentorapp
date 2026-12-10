@@ -346,9 +346,13 @@
 }
 .student-phone-channel [data-layout-hero-label] { letter-spacing: .1em; text-transform: uppercase; font-weight: 750; }
 .student-channel-status { padding: 2px 8px; border-radius: 8px; background: #ffffff17; }
+.student-channel-pairs { display: none; }
 .student-channel-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; width: 100%; }
 .student-channel-actions > span { display: inline-flex; align-items: center; justify-content: center; gap: 2px; min-height: 22px; border-radius: 8px; background: #ffffff24; font-size: .52rem; font-weight: 700; }
 .student-channel-actions > span:first-child { background: var(--phone-accent); }
+.student-welcome-footer, .student-channel-footer, .student-channel-identity { display: contents; }
+.student-start-power, .student-smart-centre .student-start-play { display: inline-flex; }
+.student-start-play, .student-smart-centre .student-start-power { display: none; }
 .branding-phone-style { margin-bottom: 2.4cqi; font-size: max(.54rem, 2.9cqi); letter-spacing: .13em; }
 .branding-phone-tool-grid { gap: 2.1cqi; }
 .branding-phone-tool[data-layout-wide] { grid-column: 1 / -1; }
@@ -438,7 +442,7 @@
 }
 
 .branding-preview .branding-design-picker {
-  max-width: 420px;
+  max-width: 444px;
   min-width: 0;
   margin: 12px auto 0;
   padding: 0;
@@ -446,7 +450,7 @@
   text-align: start;
 }
 .branding-design-picker legend { margin-bottom: 6px; padding: 0; font-size: .83rem; font-weight: 700; }
-.branding-design-choices { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+.branding-design-choices { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; }
 .branding-design-choice {
   position: relative;
   display: grid;
@@ -465,6 +469,7 @@
   line-height: 1.1;
   cursor: pointer;
 }
+.branding-design-choice > span:last-child { white-space: nowrap; letter-spacing: -.015em; }
 .branding-design-choice input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .branding-design-choice:has(:focus-visible) { outline: 2px solid var(--editor-blue); outline-offset: 2px; }
 .branding-design-choice:hover { border-color: var(--editor-blue); }
@@ -722,6 +727,252 @@
   border-radius: 50%;
 }
 
+.branding-phone[data-design=smart] { --design-heading: system-ui; }
+.branding-phone-home[data-design=smart][data-background] { background: var(--phone-bg); }
+.branding-phone-home[data-design=smart][data-background=image]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--layout-photo, none) center / cover;
+  opacity: .17;
+  pointer-events: none;
+}
+.branding-phone-home[data-design=smart] .branding-phone-scroll { position: relative; padding-inline: 3cqi; }
+.branding-phone-home[data-design=smart] .branding-phone-header { margin-bottom: 1.25cqi; }
+.branding-phone-home[data-design=smart] .branding-phone-logo {
+  border-radius: 3cqi;
+  background: var(--phone-card);
+}
+.branding-phone-home[data-design=smart] .branding-phone-logo img {
+  border: 0;
+  border-radius: 0;
+  object-fit: contain;
+}
+.branding-phone-home[data-design=smart] .branding-phone-name strong {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  white-space: normal;
+  font-size: max(.65rem, 5.3cqi);
+}
+.student-smart-centre {
+  position: relative;
+  min-height: 65cqi;
+  margin-bottom: 2.6cqi;
+  overflow: hidden;
+  border-radius: calc(var(--student-radius) * .75);
+  background: var(--phone-card);
+}
+.student-smart-centre[hidden] { display: none; }
+.branding-hotspot.student-smart-centre-edit {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+}
+.student-smart-centre-edit:focus-visible { outline-offset: -3px; }
+.student-smart-centre-edit .branding-edit-mark { top: 6px; right: 6px; }
+.student-smart-photo { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+.student-smart-centre:has(.student-phone-hero:not([hidden])) .student-smart-centre-edit {
+  inset: 3px 3px auto auto;
+  z-index: 1;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+}
+.student-smart-centre:has(.student-phone-channel:not([hidden])) .student-smart-centre-edit { inset-block-start: 13cqi; }
+.student-smart-centre .student-phone-channel > .branding-edit-mark { inset: auto 3px 3px auto; }
+.student-smart-centre .student-phone-hero { position: relative; margin: 0; }
+.branding-phone-home[data-design=smart] .student-smart-centre .student-phone-hero :is(.branding-phone-welcome, .student-phone-channel) {
+  position: relative;
+  display: grid;
+  align-content: end;
+  justify-items: stretch;
+  gap: 0;
+  min-height: 65cqi;
+  margin: 0;
+  padding: 20cqi 0 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.student-smart-centre .student-channel-footer, .student-smart-centre .student-welcome-footer {
+  display: grid;
+  align-items: center;
+  gap: 2cqi;
+  padding: 2.5cqi 3.25cqi;
+  background: var(--phone-card);
+}
+.student-smart-centre .student-channel-footer { grid-template-columns: minmax(0, 1fr) auto; text-align: start; }
+.student-smart-centre .student-welcome-footer { justify-items: center; }
+.student-smart-centre .student-channel-identity { display: grid; gap: .65cqi; overflow-wrap: anywhere; }
+.student-smart-centre .student-channel-identity > strong { font-size: max(.67rem, 4.5cqi); }
+.student-smart-centre .student-channel-identity > small { font-size: max(.51rem, 2.65cqi); }
+.student-smart-centre .student-channel-identity > small:last-child { display: none; }
+.student-channel-topline { display: contents; }
+.student-smart-centre .student-channel-topline {
+  position: absolute;
+  inset: 2.5cqi 2.5cqi auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5cqi;
+}
+.student-smart-centre .student-channel-status {
+  display: inline-flex;
+  align-items: center;
+  gap: .35em;
+  padding: .6cqi 2.4cqi;
+  border: 1px solid #ffffff40;
+  border-radius: 999px;
+  background: var(--phone-card);
+  font-size: max(.51rem, 2.75cqi);
+}
+.student-smart-centre .student-channel-status::before {
+  content: "";
+  width: 1.5cqi;
+  height: 1.5cqi;
+  margin-inline-end: .5cqi;
+  border-radius: 50%;
+  background: #eab454;
+}
+.student-smart-centre .student-channel-state { font-weight: 700; }
+.student-smart-centre .student-channel-pairs { display: inline; }
+.student-smart-centre .student-channel-actions { width: max-content; grid-template-columns: max-content; }
+.student-smart-centre .student-channel-actions > span:not(:first-child) { display: none; }
+.student-smart-centre .student-channel-actions > span:first-child {
+  min-height: 0;
+  gap: 1cqi;
+  padding: 1.25cqi 2cqi;
+  border-radius: 2cqi;
+  color: var(--phone-accent-ink);
+  font-size: max(.5rem, 2.65cqi);
+}
+.student-smart-shortcuts { display: none; }
+.student-smart-centre .student-smart-shortcuts {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 2cqi;
+}
+.student-smart-shortcuts > span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1cqi;
+  padding: 1.25cqi 2cqi;
+  border-radius: 2cqi;
+  background: var(--phone-card);
+  box-shadow: inset 0 0 0 1px #ffffff28;
+  color: #fff;
+  font-size: max(.5rem, 2.65cqi);
+  font-weight: 650;
+}
+.student-tool-status-compact { display: none; }
+.branding-phone-home[data-design=smart] .branding-phone-tool {
+  grid-template-columns: 8cqi minmax(0, 1fr);
+  align-items: center;
+  align-content: center;
+  gap: .65cqi 2cqi;
+  min-height: 16cqi;
+  padding: 2.5cqi 4.5cqi 2.5cqi 2.5cqi;
+  border-radius: calc(var(--student-radius) * .6);
+}
+.branding-phone-home[data-design=smart] .branding-phone-tool[data-preview-tool] > .student-phone-chip {
+  grid-column: 1;
+  grid-row: 1 / span 3;
+  width: 8cqi;
+  height: 8cqi;
+  margin: 0;
+}
+.branding-phone-home[data-design=smart] .branding-phone-tool > strong {
+  grid-column: 2;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: max(.53rem, 3.25cqi);
+  line-height: 1.2;
+}
+.branding-phone-home[data-design=smart] .branding-phone-tool > small {
+  grid-column: 2;
+  overflow: hidden;
+  color: var(--phone-text);
+  font-size: max(.51rem, 2.75cqi);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.branding-phone-home[data-design=smart] .branding-phone-tool > .student-tool-status,
+.branding-phone-home[data-design=smart] .branding-phone-tool > [data-layout-subtitle]:not([data-custom]),
+.branding-phone-home[data-design=smart] [data-preview-tool=academy]:has([data-layout-subtitle][data-custom]) > .student-tool-status-compact {
+  display: none;
+}
+.branding-phone-home[data-design=smart] .student-tool-status-compact { display: block; }
+.branding-phone-home[data-design=smart]:not([data-card=outline]) .branding-phone-tool {
+  border-color: #ffffff1f;
+  background: var(--phone-card);
+  box-shadow: none;
+}
+.branding-phone-home[data-design=smart] .branding-phone-tool[data-preview-tool=bot] { --smart-tool-tone: #b77669; }
+.branding-phone-home[data-design=smart] .branding-phone-tool[data-preview-tool=pulse] { --smart-tool-tone: #8b9a9e; }
+.branding-phone-home[data-design=smart] .branding-phone-tool[data-preview-tool=academy] { --smart-tool-tone: #b7a17e; }
+.branding-phone-home[data-design=smart]:not([data-icon=outline]) .branding-phone-tool[data-preview-tool] > .student-phone-chip {
+  border-radius: calc(var(--student-radius) * .5);
+  background: color-mix(in srgb, var(--phone-card) 77%, var(--smart-tool-tone, var(--phone-accent)));
+  color: color-mix(in srgb, var(--smart-tool-tone, var(--phone-accent)) 45%, #fff);
+}
+.branding-phone-home[data-design=smart] :is(.branding-phone-tool, .student-phone-channel, .branding-phone-action):focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -3px;
+}
+.branding-phone-home[data-design=smart] .branding-phone-tool:active {
+  background: color-mix(in srgb, var(--phone-card) 82%, #fff);
+}
+.branding-phone-home[data-design=smart] :is(.student-phone-channel, .branding-phone-action):active {
+  box-shadow: inset 0 0 0 2px #ffffffb3;
+}
+@media (hover: hover) {
+  .branding-phone-home[data-design=smart] .branding-phone-tool:hover:not(:active) { border-color: #ffffff80; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .branding-phone-home[data-design=smart][data-motion=full] .branding-phone-tool {
+    transition: border-color 140ms ease-out, background-color 140ms ease-out;
+  }
+}
+.branding-phone-home[data-design=smart] :is(.student-design-shortcuts, .student-design-panel, .student-phone-connect > span) {
+  background: var(--phone-card);
+  border-color: transparent;
+}
+.branding-phone-home[data-design=smart] :is(.student-design-shortcuts > span, .student-design-panel small) {
+  color: var(--phone-text);
+}
+.branding-phone-home[data-design=smart] .branding-phone-dock {
+  background: var(--phone-card);
+  color: var(--phone-text);
+}
+.branding-phone-home[data-design=smart] .student-dock-item:first-child {
+  color: color-mix(in srgb, var(--phone-accent) 56%, #fff);
+}
+.branding-phone-home[data-design=smart] .student-dock-item:first-child > svg {
+  background: color-mix(in srgb, var(--phone-card) 80%, var(--phone-accent));
+}
+.branding-design-thumbnail[data-mini-design=smart] { background: #232322; }
+.branding-design-thumbnail[data-mini-design=smart] i:nth-child(2) {
+  grid-column: 1 / -1;
+  height: 10px;
+  border-radius: 3px;
+  background: url("smart-robot-centre-red.jpg") center 35% / cover;
+}
+.branding-design-thumbnail[data-mini-design=smart] i:not(:nth-child(2)) { background: #ac373d; }
+
+@media (max-width: 360px) {
+  .branding-phone-home[data-design=smart] .branding-phone-tool-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
 @media (max-width: 480px) {
-  .branding-design-choice { font-size: clamp(.56rem, 2.6vw, .68rem); }
+  .branding-design-choices { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .branding-design-choice { font-size: clamp(.62rem, 2.6vw, .73rem); }
 }

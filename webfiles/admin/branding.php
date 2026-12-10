@@ -16,8 +16,9 @@ $brand = [
     'logo_url' => upload_url($mentor['logo_path']),
     'splash_url' => upload_url($mentor['splash_path']),
     'background_image_url' => upload_url(mentor_background_image_path($mentor)),
+    'centre_image_url' => upload_url(mentor_centre_image_path($mentor)),
 ];
-$remove = ['logo' => false, 'splash' => false, 'background_image' => false];
+$remove = ['logo' => false, 'splash' => false, 'background_image' => false, 'centre_image' => false];
 $error = '';
 $errorField = '';
 
@@ -29,6 +30,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($saveLayout) {
         $layout = layout_normalize($_POST + ['show_greeting' => false]);
         $remove['background_image'] = post_bool('remove_background_image');
+        $remove['centre_image'] = post_bool('remove_centre_image');
     }
     if ($action === 'remove_logo' || $action === 'remove_splash') {
         $remove[substr($action, 7)] = true;
@@ -49,6 +51,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $uploadFolders = ['logo' => 'logos', 'splash' => 'splash'];
     if ($saveLayout) {
         $uploadFolders['background_image'] = 'backgrounds';
+        $uploadFolders['centre_image'] = 'centres';
     }
     $uploads = [];
     $status = 422;
@@ -79,6 +82,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $splash = $uploads['splash'] ?? ($remove['splash'] ? null : $previous['splash_path']);
             $previousBackground = mentor_background_image_path($previous);
             $backgroundImage = $previousBackground;
+            $previousCentreImage = mentor_centre_image_path($previous);
+            $centreImage = $previousCentreImage;
             $layoutJson = $previous['layout_json'];
             if ($saveLayout) {
                 if (!array_key_exists('design', $_POST)) {
@@ -89,6 +94,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $layout['background_image_path'] = $backgroundImage;
                 } elseif ($layout['background'] === 'image') {
                     $layout['background'] = 'landscape';
+                }
+                $centreImage = $uploads['centre_image'] ?? ($remove['centre_image'] ? null : $previousCentreImage);
+                if ($centreImage !== null) {
+                    $layout['centre_image_path'] = $centreImage;
                 }
                 $layoutJson = json_encode($layout, JSON_UNESCAPED_UNICODE);
             }
@@ -125,6 +134,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $brand['logo_url'] = upload_url($logo);
         $brand['splash_url'] = upload_url($splash);
         $brand['background_image_url'] = upload_url($backgroundImage);
+        $brand['centre_image_url'] = upload_url($centreImage);
+        if ($centreImage !== $previousCentreImage) {
+            delete_upload($previousCentreImage);
+        }
     }
 
     if (($_SERVER['HTTP_ACCEPT'] ?? '') === 'application/json') {
@@ -142,8 +155,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $skin = SKINS[$brand['skin']];
-$accent = $brand['accent_color'] ?: $skin['primary'];
-$background = $brand['background_color'] ?: $skin['background'];
+$smartPalette = ['name' => 'Smart', 'primary' => '#AC373D', 'background' => '#000000', 'card' => '#232322', 'text' => '#C5BFB7'];
+$previewPalette = $layout['design'] === 'smart' ? $smartPalette : $skin + ['text' => $skin['text2']];
+$accent = $brand['accent_color'] ?: $previewPalette['primary'];
+$background = $brand['background_color'] ?: $previewPalette['background'];
 $logoUrl = $remove['logo'] ? '' : ($brand['logo_url'] ?? '');
 $splashUrl = $remove['splash'] ? '' : ($brand['splash_url'] ?? '');
 $logoPlaceholder = site_url('favicon.svg');
@@ -153,11 +168,11 @@ $channelName = $mentor['default_product_id']
     : null;
 $shortcuts = ['identity' => 'Name & logo', 'colours' => 'Colours', 'style' => 'App style', 'splash' => 'Splash screen'];
 $maxUploadMb = round(UPLOAD_MAX_BYTES / 1048576, 1);
-$initialField = $errorField === 'background_image' ? 'background' : $errorField;
+$initialField = ['background_image' => 'background', 'centre_image' => 'centre'][$errorField] ?? $errorField;
 if ($initialField === '') {
     $panel = $_GET['panel'] ?? '';
-    if ($activeTab === 'layout' && $panel === 'background') {
-        $initialField = 'background';
+    if ($activeTab === 'layout' && in_array($panel, ['background', 'centre'], true)) {
+        $initialField = $panel;
     } elseif ($activeTab === 'branding' && $panel === 'style') {
         $initialField = 'style';
     }
@@ -166,7 +181,8 @@ if ($initialField === '') {
 admin_header('Customize app', ['assets/branding.css']);
 ?>
 <form id="brandForm" class="branding-workspace" method="post" action="branding.php" enctype="multipart/form-data"
-      data-mentor="<?= $mid ?>" data-active-tab="<?= h($activeTab) ?>" data-initial-field="<?= h($initialField) ?>" data-logo-placeholder="<?= h($logoPlaceholder) ?>">
+      data-mentor="<?= $mid ?>" data-active-tab="<?= h($activeTab) ?>" data-initial-field="<?= h($initialField) ?>" data-logo-placeholder="<?= h($logoPlaceholder) ?>"
+      data-smart-palette="<?= h(json_encode($smartPalette)) ?>">
   <?= csrf_field() ?>
   <input type="hidden" name="action" value="save">
   <input type="hidden" name="editor_tab" value="<?= h($activeTab) ?>">
@@ -197,7 +213,7 @@ admin_header('Customize app', ['assets/branding.css']);
         <button type="button" data-brand-screen="splash" aria-pressed="false" aria-controls="brand-splash">Splash screen</button>
       </div>
 
-      <div class="branding-phone" data-brand-phone data-design="<?= h($layout['design'] ?? '') ?>" style="--phone-accent:<?= h($accent) ?>;--phone-bg:<?= h($background) ?>;--phone-card:<?= h($skin['card']) ?>;--phone-text:<?= h($skin['text2']) ?>">
+      <div class="branding-phone" data-brand-phone data-design="<?= h($layout['design'] ?? '') ?>" style="--phone-accent:<?= h($accent) ?>;--phone-bg:<?= h($background) ?>;--phone-card:<?= h($previewPalette['card']) ?>;--phone-text:<?= h($previewPalette['text']) ?>">
         <div class="branding-phone-status" aria-hidden="true"><span>9:41</span><span class="branding-camera"></span><span class="branding-battery"></span></div>
         <?php require __DIR__ . '/inc/student-phone.php'; ?>
 

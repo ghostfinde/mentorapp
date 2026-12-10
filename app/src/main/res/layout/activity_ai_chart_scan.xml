@@ -1,621 +1,429 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/scanRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/ai_bg_dark">
+    android:background="@android:color/black">
 
-    <ScrollView
-        android:id="@+id/scanScroll"
+    <ImageView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:scrollbars="none">
+        android:alpha="0.82"
+        android:importantForAccessibility="no"
+        android:scaleType="centerCrop"
+        android:src="@drawable/forex_scanner_backdrop" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
 
         <LinearLayout
-            android:id="@+id/scanContent"
+            android:id="@+id/scanHero"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingBottom="24dp">
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp">
 
-            <!-- ═══ HERO HEADER ═══
-                 Top padding is applied at runtime from the status-bar inset, so
-                 the header can run edge to edge without the title colliding with
-                 the clock. Do not hard-code a top padding here. -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnBack"
+                style="@style/ScannerButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/scanner_back"
+                app:icon="@drawable/ic_arrow_back" />
+
+            <Space
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnHistory"
+                style="@style/ScannerButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/scanner_history"
+                app:icon="@drawable/ic_fx_clock" />
+        </LinearLayout>
+
+        <ScrollView
+            android:id="@+id/scanScroll"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:clipToPadding="false">
+
             <LinearLayout
-                android:id="@+id/scanHero"
+                android:id="@+id/scanContent"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:background="@drawable/bg_ai_hero"
                 android:paddingStart="16dp"
                 android:paddingEnd="16dp"
-                android:paddingBottom="20dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:id="@+id/btnBack"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:padding="8dp"
-                        android:text="←"
-                        android:textColor="@color/ai_accent_cyan"
-                        android:textSize="24sp"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:contentDescription="@string/cd_back"
-                        android:background="?android:attr/selectableItemBackgroundBorderless" />
-
-                    <View
-                        android:layout_width="0dp"
-                        android:layout_height="1dp"
-                        android:layout_weight="1" />
-
-                    <TextView
-                        android:id="@+id/btnHistory"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:padding="8dp"
-                        android:text="⌚"
-                        android:textColor="@color/ai_accent_cyan"
-                        android:textSize="22sp"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:contentDescription="@string/scan_history_title"
-                        android:background="?android:attr/selectableItemBackgroundBorderless" />
-                </LinearLayout>
+                android:paddingTop="4dp"
+                android:paddingBottom="16dp">
 
                 <TextView
-                    android:layout_width="wrap_content"
+                    android:id="@+id/tvScannerTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif"
+                    android:text="@string/scanner_title"
+                    android:textColor="@android:color/white"
+                    android:textSize="26sp"
+                    android:textStyle="bold" />
+
+                <LinearLayout
+                    android:id="@+id/scanBalance"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:id="@+id/tvScannerTitle"
-                    android:text="AI CHART SCANNER"
-                    android:textColor="@color/ai_accent_cyan"
-                    android:textSize="11sp"
-                    android:letterSpacing="0.28"
-                    android:fontFamily="sans-serif-medium" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:text="Read any chart in seconds"
-                    android:textColor="#EAF6FF"
-                    android:textSize="26sp"
-                    android:fontFamily="sans-serif-bold"
-                    android:lineSpacingMultiplier="1.05" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:text="Screenshot a chart, pick your strategy, and get an entry, stop and target."
-                    android:textColor="#7B8B99"
-                    android:textSize="13sp"
-                    android:lineSpacingMultiplier="1.3" />
-
-                <!-- Scan credits. Wording is set in code; kept as a pill so the
-                     number is a status badge rather than body text. -->
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
-                    android:orientation="horizontal"
                     android:gravity="center_vertical"
-                    android:background="@drawable/bg_ai_credit_pill"
-                    android:paddingStart="14dp"
-                    android:paddingEnd="16dp"
-                    android:paddingTop="8dp"
+                    android:orientation="horizontal"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="4dp">
+
+                    <TextView
+                        android:id="@+id/tvFreeScansLabel"
+                        style="@style/ScannerValue"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/scanner_balance_unknown" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnBuyScans"
+                        style="@style/ScannerButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/scanner_buy_scans"
+                        app:icon="@drawable/ic_os_store" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/scanImageCard"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical"
                     android:paddingBottom="8dp">
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="✦"
-                        android:textColor="@color/ai_accent_cyan"
-                        android:textSize="15sp" />
+                    <ImageView
+                        android:id="@+id/imgChartPreview"
+                        android:layout_width="match_parent"
+                        android:layout_height="154dp"
+                        android:layout_marginStart="8dp"
+                        android:layout_marginTop="8dp"
+                        android:layout_marginEnd="8dp"
+                        android:contentDescription="@string/scanner_selected_chart"
+                        android:scaleType="fitCenter"
+                        android:visibility="gone" />
 
                     <LinearLayout
-                        android:layout_width="wrap_content"
+                        android:id="@+id/layoutImagePlaceholder"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="10dp"
-                        android:orientation="vertical">
+                        android:gravity="center"
+                        android:orientation="vertical"
+                        android:paddingStart="12dp"
+                        android:paddingTop="12dp"
+                        android:paddingEnd="12dp"
+                        android:paddingBottom="4dp">
+
+                        <FrameLayout
+                            android:id="@+id/scanCandlestickArtwork"
+                            android:layout_width="184dp"
+                            android:layout_height="96dp"
+                            android:importantForAccessibility="noHideDescendants">
+
+                            <ImageView
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:importantForAccessibility="no"
+                                android:scaleType="fitCenter"
+                                android:src="@drawable/fx_candlestick_studio" />
+
+                            <com.mticon.mentorapp.views.ScanRadarView
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent" />
+                        </FrameLayout>
 
                         <TextView
-                            android:id="@+id/tvFreeScansLabel"
-                            android:layout_width="wrap_content"
+                            android:id="@+id/scanPlaceholderText"
+                            style="@style/ScannerHeading"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="SCANS LEFT"
-                            android:textColor="#6B7A88"
-                            android:textSize="9sp"
-                            android:letterSpacing="0.18" />
+                            android:layout_marginTop="4dp"
+                            android:gravity="center"
+                            android:text="@string/scanner_image_empty" />
 
                         <TextView
-                            android:id="@+id/tvFreeScansCount"
-                            android:layout_width="wrap_content"
+                            android:id="@+id/scanPlaceholderHint"
+                            style="@style/ScannerDetail"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="—"
-                            android:textColor="@color/ai_accent_cyan"
-                            android:textSize="14sp"
-                            android:fontFamily="sans-serif-medium" />
+                            android:layout_marginTop="2dp"
+                            android:gravity="center"
+                            android:text="@string/scanner_image_hint"
+                            android:textSize="13sp" />
                     </LinearLayout>
-                </LinearLayout>
-            </LinearLayout>
 
-            <!-- ═══ STEP 1 ═══ -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:layout_marginTop="22dp"
-                android:paddingStart="16dp"
-                android:paddingEnd="16dp">
-
-                <TextView
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
-                    android:background="@drawable/bg_ai_step_number"
-                    android:gravity="center"
-                    android:text="1"
-                    android:textColor="@color/ai_accent_cyan"
-                    android:textSize="11sp"
-                    android:fontFamily="sans-serif-medium" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="10dp"
-                    android:text="Pair and strategy"
-                    android:textColor="#8B9AA8"
-                    android:textSize="12sp"
-                    android:letterSpacing="0.06" />
-            </LinearLayout>
-
-            <!-- ═══ SYMBOL + STRATEGY SELECTORS ═══ -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="16dp"
-                android:layout_marginEnd="16dp"
-                android:layout_marginTop="10dp"
-                android:orientation="horizontal"
-                android:weightSum="2">
-
-                <!-- Symbol (typed) -->
-                <LinearLayout
-                    android:id="@+id/btnPickSymbol"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="7dp"
-                    android:layout_weight="1"
-                    android:background="@drawable/bg_ai_card"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:orientation="vertical"
-                    android:padding="14dp">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="SYMBOL"
-                        android:textColor="#AAAAAA"
-                        android:textSize="10sp"
-                        android:letterSpacing="0.2" />
-
-                    <TextView
-                        android:id="@+id/tvSymbolValue"
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnOpenChart"
+                        style="@style/ScannerButton"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:text="Auto-detect"
-                        android:textColor="@color/ai_accent_cyan"
-                        android:textSize="14sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:text="Tap to type"
-                        android:textColor="#777777"
-                        android:textSize="9sp" />
+                        android:paddingStart="16dp"
+                        android:paddingEnd="16dp"
+                        android:text="@string/scanner_open_chart"
+                        app:icon="@drawable/ic_fx_candles" />
                 </LinearLayout>
 
-                <!-- Strategy (preset list) -->
                 <LinearLayout
-                    android:id="@+id/btnPickStrategy"
-                    android:layout_width="0dp"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="7dp"
-                    android:layout_weight="1"
-                    android:background="@drawable/bg_ai_card"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:orientation="vertical"
-                    android:padding="14dp">
+                    android:layout_marginTop="8dp"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal">
 
-                    <TextView
-                        android:layout_width="wrap_content"
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnTakePhoto"
+                        style="@style/ScannerButton"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="4dp"
                         android:layout_height="wrap_content"
-                        android:text="STRATEGY"
-                        android:textColor="#AAAAAA"
-                        android:textSize="10sp"
-                        android:letterSpacing="0.2" />
+                        android:text="@string/scanner_take_photo"
+                        app:icon="@drawable/ic_fx_camera" />
 
-                    <TextView
-                        android:id="@+id/tvStrategyValue"
-                        android:layout_width="wrap_content"
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnChooseGallery"
+                        style="@style/ScannerButton"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_marginStart="4dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:text="🎯  Price Action"
-                        android:textColor="@color/ai_accent_cyan"
-                        android:textSize="14sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:text="Tap to change"
-                        android:textColor="#777777"
-                        android:textSize="9sp" />
+                        android:text="@string/scanner_choose_image"
+                        app:icon="@drawable/ic_fx_image" />
                 </LinearLayout>
-            </LinearLayout>
-
-            <!-- Timeframe (sent to the AI; AUTO lets it read the chart) -->
-            <LinearLayout
-                android:id="@+id/btnPickTimeframe"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="16dp"
-                android:layout_marginTop="8dp"
-                android:layout_marginEnd="16dp"
-                android:background="@drawable/bg_ai_card"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:padding="14dp">
 
                 <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:letterSpacing="0.2"
-                    android:text="TIMEFRAME"
-                    android:textColor="#AAAAAA"
-                    android:textSize="10sp" />
-
-                <TextView
-                    android:id="@+id/tvTimeframeValue"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Auto-detect"
-                    android:textColor="@color/ai_accent_cyan"
-                    android:textSize="14sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
-
-            <!-- ═══ STEP 2 ═══ -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:layout_marginTop="22dp"
-                android:paddingStart="16dp"
-                android:paddingEnd="16dp">
-
-                <TextView
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
-                    android:background="@drawable/bg_ai_step_number"
-                    android:gravity="center"
-                    android:text="2"
-                    android:textColor="@color/ai_accent_cyan"
-                    android:textSize="11sp"
-                    android:fontFamily="sans-serif-medium" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="10dp"
-                    android:text="Your chart"
-                    android:textColor="#8B9AA8"
-                    android:textSize="12sp"
-                    android:letterSpacing="0.06" />
-            </LinearLayout>
-
-            <!-- ═══ CHART IMAGE PREVIEW ═══ -->
-            <FrameLayout
-                android:layout_width="match_parent"
-                android:layout_height="220dp"
-                android:layout_marginStart="16dp"
-                android:layout_marginEnd="16dp"
-                android:layout_marginTop="10dp"
-                android:background="@drawable/bg_ai_card">
-
-                <ImageView
-                    android:id="@+id/imgChartPreview"
+                    android:id="@+id/scanSettingsHeading"
+                    style="@style/ScannerHeading"
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:scaleType="centerCrop"
-                    android:visibility="gone"
-                    android:contentDescription="Selected chart" />
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:layout_marginBottom="7dp"
+                    android:text="@string/scanner_analysis_settings" />
 
                 <LinearLayout
-                    android:id="@+id/layoutImagePlaceholder"
+                    android:id="@+id/scanSettings"
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:gravity="center"
+                    android:layout_height="wrap_content"
                     android:orientation="vertical">
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="📊"
-                        android:textSize="42sp" />
+                    <LinearLayout
+                        android:id="@+id/btnPickSymbol"
+                        style="@style/ScannerSelector"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content">
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:text="No chart selected"
-                        android:textColor="#888888"
-                        android:textSize="13sp" />
+                        <ImageView
+                            android:id="@+id/scanSymbolIcon"
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:layout_marginEnd="8dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_fx_currency_pair" />
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:text="Take a photo, pick from gallery or open TradingView"
-                        android:textColor="#666666"
-                        android:textSize="11sp" />
+                        <TextView
+                            style="@style/ScannerValue"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:paddingEnd="8dp"
+                            android:text="@string/scanner_trading_symbol" />
+
+                        <TextView
+                            android:id="@+id/tvSymbolValue"
+                            style="@style/ScannerDetail"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:gravity="end" />
+
+                        <ImageView
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:layout_marginStart="8dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_os_chevron"
+                            app:tint="#C5BFB7" />
+                    </LinearLayout>
+
+                    <View
+                        style="@style/ScannerDivider"
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp" />
+
+                    <LinearLayout
+                        android:id="@+id/btnPickStrategy"
+                        style="@style/ScannerSelector"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content">
+
+                        <ImageView
+                            android:id="@+id/scanStrategyIcon"
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:layout_marginEnd="8dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_fx_target" />
+
+                        <TextView
+                            style="@style/ScannerValue"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:paddingEnd="8dp"
+                            android:text="@string/scanner_strategy" />
+
+                        <TextView
+                            android:id="@+id/tvStrategyValue"
+                            style="@style/ScannerDetail"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:gravity="end" />
+
+                        <ImageView
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:layout_marginStart="8dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_os_chevron"
+                            app:tint="#C5BFB7" />
+                    </LinearLayout>
+
+                    <View
+                        style="@style/ScannerDivider"
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp" />
+
+                    <LinearLayout
+                        android:id="@+id/btnPickTimeframe"
+                        style="@style/ScannerSelector"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content">
+
+                        <ImageView
+                            android:id="@+id/scanTimeframeIcon"
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:layout_marginEnd="8dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_fx_clock" />
+
+                        <TextView
+                            style="@style/ScannerValue"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:paddingEnd="8dp"
+                            android:text="@string/scanner_timeframe" />
+
+                        <TextView
+                            android:id="@+id/tvTimeframeValue"
+                            style="@style/ScannerDetail"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:gravity="end" />
+
+                        <ImageView
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:layout_marginStart="8dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_os_chevron"
+                            app:tint="#C5BFB7" />
+                    </LinearLayout>
                 </LinearLayout>
 
-                <!-- Sits over the user's own chart while the model reads it.
-                     Idle by default; the Activity switches it on for the scan. -->
-                <com.mticon.mentorapp.views.ScanRadarView
-                    android:id="@+id/scanRadar"
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnScanChart"
+                    style="@style/ScannerButton"
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent" />
-            </FrameLayout>
-
-            <!-- ═══ CAMERA + GALLERY + TRADINGVIEW BUTTONS ═══ -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="16dp"
-                android:layout_marginEnd="16dp"
-                android:layout_marginTop="14dp"
-                android:orientation="horizontal"
-                android:weightSum="3">
-
-                <LinearLayout
-                    android:id="@+id/btnTakePhoto"
-                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginEnd="7dp"
-                    android:layout_weight="1"
-                    android:background="@drawable/bg_ai_card"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:gravity="center"
-                    android:orientation="vertical"
-                    android:padding="16dp">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="📷"
-                        android:textSize="22sp" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:text="CAMERA"
-                        android:textColor="@color/ai_accent_cyan"
-                        android:textSize="12sp"
-                        android:textStyle="bold"
-                        android:letterSpacing="0.15" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:id="@+id/btnChooseGallery"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="7dp"
-                    android:layout_weight="1"
-                    android:background="@drawable/bg_ai_card"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:gravity="center"
-                    android:orientation="vertical"
-                    android:padding="16dp">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="🖼"
-                        android:textSize="22sp" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:text="GALLERY"
-                        android:textColor="@color/ai_accent_cyan"
-                        android:textSize="12sp"
-                        android:textStyle="bold"
-                        android:letterSpacing="0.15" />
-                </LinearLayout>
-
-                <!-- Live TradingView chart, captured in-app: no screenshot needed. -->
-                <LinearLayout
-                    android:id="@+id/btnTradingView"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="7dp"
-                    android:layout_weight="1"
-                    android:background="@drawable/bg_ai_card"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:gravity="center"
-                    android:orientation="vertical"
-                    android:padding="16dp">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="📈"
-                        android:textSize="22sp" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:maxLines="1"
-                        android:text="TRADINGVIEW"
-                        android:textColor="@color/ai_accent_cyan"
-                        android:textSize="12sp"
-                        android:textStyle="bold"
-                        android:letterSpacing="0.05" />
-                </LinearLayout>
-            </LinearLayout>
-
-            <!-- ═══ STEP 3 ═══ -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:layout_marginTop="22dp"
-                android:paddingStart="16dp"
-                android:paddingEnd="16dp">
+                    android:layout_marginTop="14dp"
+                    android:enabled="false"
+                    android:text="@string/scanner_action"
+                    app:icon="@drawable/ic_os_scan" />
 
                 <TextView
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
-                    android:background="@drawable/bg_ai_step_number"
+                    android:id="@+id/scanEducationNotice"
+                    style="@style/ScannerDetail"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="9dp"
                     android:gravity="center"
-                    android:text="3"
-                    android:textColor="@color/ai_accent_cyan"
-                    android:textSize="11sp"
-                    android:fontFamily="sans-serif-medium" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="10dp"
-                    android:text="Run the scan"
-                    android:textColor="#8B9AA8"
-                    android:textSize="12sp"
-                    android:letterSpacing="0.06" />
+                    android:text="@string/scanner_education_notice"
+                    android:textSize="12sp" />
             </LinearLayout>
+        </ScrollView>
+    </LinearLayout>
 
-            <!-- ═══ SCAN BUTTON ═══ -->
-            <LinearLayout
-                android:id="@+id/btnScanChart"
-                android:layout_marginStart="16dp"
-                android:layout_marginEnd="16dp"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:layout_marginBottom="16dp"
-                android:background="@drawable/bg_ai_button_primary"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center"
-                android:orientation="horizontal"
-                android:padding="20dp">
-
-                <TextView
-                    android:id="@+id/tvScanBtnLabel"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="⬡  SELECT A CHART FIRST"
-                    android:textColor="#000000"
-                    android:textSize="15sp"
-                    android:textStyle="bold"
-                    android:letterSpacing="0.1" />
-            </LinearLayout>
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center"
-                android:padding="8dp"
-                android:text="AI signals are educational. Always verify before trading."
-                android:textColor="#666666"
-                android:textSize="10sp" />
-        </LinearLayout>
-    </ScrollView>
-
-    <!-- ═══ LOADING OVERLAY ═══
-         Deliberately shows the stage the scan is at rather than a bare spinner:
-         the call takes a few seconds and a named step reads as progress where a
-         rotating circle reads as a hang. -->
     <FrameLayout
         android:id="@+id/loadingOverlay"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="#E6060910"
+        android:background="#CC000000"
         android:clickable="true"
         android:focusable="true"
         android:visibility="gone">
 
         <LinearLayout
+            android:id="@+id/scanLoadingCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
+            android:layout_marginStart="24dp"
+            android:layout_marginEnd="24dp"
+            android:accessibilityLiveRegion="polite"
             android:gravity="center"
             android:orientation="vertical"
-            android:paddingStart="32dp"
-            android:paddingEnd="32dp">
-
-            <com.mticon.mentorapp.views.HolographicGlowView
-                android:id="@+id/scanGlow"
-                android:layout_width="150dp"
-                android:layout_height="150dp" />
+            android:padding="20dp">
 
             <TextView
                 android:id="@+id/tvLoadingMessage"
-                android:layout_width="wrap_content"
+                style="@style/ScannerValue"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="26dp"
-                android:text="Analysing chart…"
-                android:textColor="@color/ai_accent_cyan"
-                android:textSize="15sp"
-                android:letterSpacing="0.05"
-                android:fontFamily="sans-serif-medium" />
+                android:gravity="center"
+                android:text="@string/scanner_analysing"
+                android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/tvLoadingStage"
-                android:layout_width="wrap_content"
+                style="@style/ScannerDetail"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:gravity="center"
-                android:textColor="#5A6B7A"
-                android:textSize="12sp" />
+                android:layout_marginTop="6dp"
+                android:gravity="center" />
 
-            <!-- Indeterminate: the model gives no progress signal, so a
-                 percentage here would be invented. -->
             <ProgressBar
                 android:id="@+id/progressBarScan"
                 style="?android:attr/progressBarStyleHorizontal"
-                android:layout_width="180dp"
-                android:layout_height="3dp"
-                android:layout_marginTop="22dp"
-                android:indeterminate="true"
-                android:indeterminateTint="@color/ai_accent_cyan" />
+                android:layout_width="match_parent"
+                android:layout_height="4dp"
+                android:layout_marginTop="14dp"
+                android:indeterminate="true" />
         </LinearLayout>
     </FrameLayout>
-
 </FrameLayout>

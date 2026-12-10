@@ -8,13 +8,19 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.SharedPreferences
+import android.content.res.ColorStateList
 import android.graphics.Bitmap
+import android.graphics.Color
+import android.graphics.Typeface
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.StyleSpan
 import android.util.Log
 import android.view.View
 import android.view.accessibility.AccessibilityManager
@@ -28,6 +34,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.cardview.widget.CardView
 import androidx.core.content.ContextCompat
+import androidx.core.graphics.ColorUtils
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -76,16 +83,18 @@ import com.mticon.mentorapp.views.AiPanelBgView
 import com.mticon.mentorapp.messages.MessagesApi
 import com.mticon.mentorapp.messages.MessageCheckWorker
 import com.mticon.mentorapp.messages.MessageNotifier
-import android.animation.ValueAnimator
 import android.view.animation.OvershootInterpolator
 import com.mticon.mentorapp.views.LiveStatusDot
 import com.mticon.mentorapp.utils.Reveal
+import com.mticon.mentorapp.ui.HomeStyler
 import android.widget.ProgressBar
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import com.mticon.mentorapp.lessons.data.LessonRepository
 import com.mticon.mentorapp.lessons.data.ProgressStore
+import com.mticon.mentorapp.tenant.HomeDesign
+import com.mticon.mentorapp.tenant.ThemeManager
 import com.mticon.mentorapp.utils.SignalHistoryManager
 import com.mticon.mentorapp.utils.SymbolsManager
 
@@ -209,9 +218,11 @@ class MainActivity : AppCompatActivity() {
     // Signal update receiver
     private val signalUpdateReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
-            if (intent.action == "ACTION_SIGNAL_UPDATE") {
-                val signalInfo = intent.getStringExtra("EXTRA_SIGNAL_INFO") ?: "No signal info"
-                updateLastSignalInfo(signalInfo)
+            if (intent.action == SignalListenerService.ACTION_SIGNAL_UPDATE) {
+                isServiceStarting = false
+                intent.getStringExtra(SignalListenerService.EXTRA_SIGNAL_INFO)?.let { lastSignalInfo = it }
+                updateServiceStatus()
+                renderSignalsToday()
             }
         }
     }
@@ -702,7 +713,7 @@ class MainActivity : AppCompatActivity() {
         productNameHeader?.setTextColor(android.graphics.Color.WHITE)
         eaNameText?.setTextColor(ThemeHelper.getThemeColor(this, "text_primary"))
         findViewById<View>(R.id.main)?.let { UiStyle.applyTypeface(it) }
-        com.mticon.mentorapp.ui.HomeStyler.engine(this, isServiceRunning("SignalListenerService"))
+        updateServiceStatus()
     }
 
     // Enhanced onResume to check if product changed
@@ -1018,8 +1029,12 @@ class MainActivity : AppCompatActivity() {
      */
     private fun renderAlgoBotCardLine(session: BotSession?, tokens: Int) {
         val label = findViewById<TextView>(R.id.tvAlgoBotStatus) ?: return
-
+        val smart = ThemeManager.layout(this).design == HomeDesign.SMART
         label.text = when {
+            smart && session != null -> session.botState.label
+            smart && tokens == 1 -> "1 scan ready"
+            smart && tokens > 0 -> "$tokens scans ready"
+            smart -> "Scan credits"
             session != null ->
                 "● ${session.botState.label} · ${session.pairDisplay} ${session.timeframe} · $tokens scans"
             tokens > 0 -> "$tokens scans ready · tap to start"
@@ -1055,18 +1070,23 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun renderStatusStrip() {
-        val running = isServiceRunning("SignalListenerService")
+        val running = SignalListenerService.isRunning
 
         findViewById<LiveStatusDot>(R.id.status_dot)?.isLive = running
 
-        val parts = mutableListOf<String>()
-        parts += if (running) "Running" else "Stopped"
+        val smart = ThemeManager.layout(this).design == HomeDesign.SMART
+        val status = when {
+            running && isServiceStopping -> "Stopping"
+            running -> "Running"
+            else -> "Stopped"
+        }
+        val parts = mutableListOf(status)
 
         // Pair count, matching how the bot actually decides what to trade.
         runCatching {
             val symbols = SymbolsManager(this)
             parts += if (symbols.getUseAllSymbols()) {
-                "all pairs"
+                if (smart) "All pairs" else "all pairs"
             } else {
                 val n = symbols.getSelectedSymbols().size
                 "$n ${if (n == 1) "pair" else "pairs"}"
@@ -1075,14 +1095,21 @@ class MainActivity : AppCompatActivity() {
 
         // Last signal, as a time rather than a date — anything older than today
         // is not what this line is for.
-        runCatching {
-            SignalHistoryManager(this).getAllSignals().firstOrNull()?.let { last ->
-                parts += "last " + SimpleDateFormat("HH:mm", Locale.getDefault())
-                    .format(Date(last.timestamp))
+        if (!smart) {
+            runCatching {
+                SignalHistoryManager(this).getAllSignals().firstOrNull()?.let { last ->
+                    parts += "last " + SimpleDateFormat("HH:mm", Locale.getDefault())
+                        .format(Date(last.timestamp))
+                }
             }
         }
 
-        findViewById<TextView>(R.id.status_text)?.text = parts.joinToString("  ·  ")
+        val summary = parts.joinToString(if (smart) " · " else "  ·  ")
+        findViewById<TextView>(R.id.status_text)?.text = if (smart) {
+            SpannableString(summary).apply {
+                setSpan(StyleSpan(Typeface.BOLD), 0, status.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            }
+        } else summary
     }
 
     private fun renderSignalsToday() {
@@ -1115,7 +1142,7 @@ class MainActivity : AppCompatActivity() {
             return
         }
 
-        label.text = buildString {
+        label.text = if (ThemeManager.layout(this).design == HomeDesign.SMART) "$done of $total complete" else buildString {
             append("✦ $done of $total lessons")
             if (streak > 0) append("  •  $streak-day streak")
         }
@@ -1140,6 +1167,20 @@ class MainActivity : AppCompatActivity() {
 
         val root = findViewById<View>(R.id.main) ?: return
         root.post {
+            if (ThemeManager.layout(this).design == HomeDesign.SMART) {
+                Reveal.stagger(
+                    findViewById(R.id.smart_centre_card),
+                    findViewById(R.id.no_license_container),
+                    headerCard,
+                    findViewById(R.id.tools_row_1),
+                    findViewById(R.id.tools_row_2),
+                    mentorMessagesCard,
+                    liftDp = 4f,
+                    stepMs = 25L,
+                    durationMs = 180L
+                )
+                return@post
+            }
             Reveal.stagger(
                 headerCard,
                 startButton,
@@ -1181,13 +1222,13 @@ class MainActivity : AppCompatActivity() {
 
                 if (isOverlayPermissionGranted) {
                     UiFeedback.success(this, "✅ Draw on Top permission granted!")
-                    if (!isServiceRunning("SignalListenerService")) {
+                    if (!SignalListenerService.isRunning) {
                         startSignalService()
                     }
                 } else {
                     UiFeedback.error(this, "❌ Draw on Top permission denied. Floating icon will not work.")
                     isFloatingIconEnabled = false
-                    if (!isServiceRunning("SignalListenerService")) {
+                    if (!SignalListenerService.isRunning) {
                         startSignalService()
                     }
                 }
@@ -1201,7 +1242,7 @@ class MainActivity : AppCompatActivity() {
             ContextCompat.registerReceiver(
                 this,
                 signalUpdateReceiver,
-                IntentFilter("ACTION_SIGNAL_UPDATE"),
+                IntentFilter(SignalListenerService.ACTION_SIGNAL_UPDATE),
                 ContextCompat.RECEIVER_NOT_EXPORTED
             )
         } catch (e: Exception) {
@@ -1262,7 +1303,8 @@ class MainActivity : AppCompatActivity() {
     private fun setupClickListeners() {
         // START button
         startButton?.setOnClickListener {
-            if (isServiceRunning("SignalListenerService")) {
+            if (isServiceStopping) return@setOnClickListener
+            if (SignalListenerService.isRunning) {
                 stopSignalService()
             } else {
                 startSignalService()
@@ -1539,6 +1581,7 @@ class MainActivity : AppCompatActivity() {
         if (hasActiveLicense) {
             // Show all content
             headerCard?.visibility = View.VISIBLE
+            findViewById<View>(R.id.status_strip)?.visibility = View.VISIBLE
             findViewById<LinearLayout>(R.id.action_buttons_container)?.visibility = View.VISIBLE
             findViewById<TextView>(R.id.select_ea_title)?.visibility = View.VISIBLE
             eaSelectionCard?.visibility = View.VISIBLE
@@ -1862,7 +1905,8 @@ class MainActivity : AppCompatActivity() {
                 }
             }
 
-            if (isServiceRunning("SignalListenerService")) {
+            if (isServiceStopping) return
+            if (SignalListenerService.isRunning) {
                 Log.d(TAG, "SignalListenerService is already running")
                 updateServiceStatus()
                 return
@@ -1983,7 +2027,7 @@ class MainActivity : AppCompatActivity() {
     @RequiresApi(Build.VERSION_CODES.O)
     private fun startFloatingIconService() {
         try {
-            if (isServiceRunning("FloatingIconService")) {
+            if (isFloatingIconRunning()) {
                 Log.d(TAG, "FloatingIconService is already running")
                 return
             }
@@ -2014,116 +2058,68 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun stopSignalService() {
+        if (isServiceStopping) return
+        isServiceStopping = true
+
         try {
-            if (isServiceStopping) {
-                Log.d(TAG, "Service is already stopping, ignoring request")
-                return
-            }
-
-            isServiceStopping = true
-            Log.d(TAG, "Stopping SignalListenerService")
-
-            stopService(Intent(this, SignalListenerService::class.java))
-            stopService(Intent(this, FloatingIconService::class.java))
-
-            UiFeedback.success(this, "Signal listener stopped")
-
-            handler.postDelayed({
-                updateServiceStatus()
-                lastSignalInfo = "No signals yet"
+            if (!stopService(Intent(this, SignalListenerService::class.java))) {
                 isServiceStopping = false
-            }, 1500)
-
+            }
+            stopService(Intent(this, FloatingIconService::class.java))
         } catch (e: Exception) {
+            isServiceStopping = false
             Log.e(TAG, "Failed to stop service", e)
             UiFeedback.error(this, "Failed to stop service: ${e.message}")
-            isServiceStopping = false
         }
+        updateServiceStatus()
     }
 
     private fun updateServiceStatus() {
-        val isRunning = isServiceRunning("SignalListenerService")
-        Log.d(TAG, "updateServiceStatus - Service running: $isRunning")
+        val running = SignalListenerService.isRunning
+        if (!running && isServiceStopping) {
+            isServiceStopping = false
+            lastSignalInfo = "No signals yet"
+            UiFeedback.success(this, "Signal listener stopped")
+        }
 
         startButton?.let { button ->
-            val btnStartText = button.findViewById<TextView>(R.id.btnStartText)
-            val btnStartIcon = button.findViewById<ImageView>(R.id.btnStartIcon)
-            val liveDot = button.findViewById<LiveStatusDot>(R.id.startLiveDot)
+            val colour = if (running) getColor(R.color.red_button) else ThemeHelper.colors(this).primary
+            val smart = ThemeManager.layout(this).design == HomeDesign.SMART
+            val ink = if (smart && ColorUtils.calculateContrast(Color.WHITE, colour) < 4.5) Color.BLACK else Color.WHITE
+            val label = if (running) "Stop" else "Start"
 
-            val targetColor = if (isRunning) {
-                getColor(R.color.red_button)
-            } else {
-                ThemeHelper.colors(this).primary
+            button.setCardBackgroundColor(if (smart) Color.TRANSPARENT else colour)
+            button.findViewById<View>(R.id.start_button_face)?.backgroundTintList =
+                if (smart) ColorStateList.valueOf(colour) else null
+            if (smart) {
+                val density = resources.displayMetrics.density
+                HomeStyler.smartFeedback(button, 8f * density, ink, verticalInset = (9f * density).toInt())
             }
-
-            // Crossfade the card colour instead of snapping. This is the app's
-            // most consequential control and an instant colour flip reads as a
-            // glitch rather than a state change.
-            animateCardColor(button, targetColor)
-
-            // Icon and label swap at the midpoint of a quick fade, so the button
-            // never shows "START" with a pause icon.
-            val newLabel = if (isRunning) "STOP" else "START"
-            if (btnStartText?.text != newLabel) {
-                btnStartText?.animate()?.alpha(0f)?.setDuration(90)?.withEndAction {
-                    btnStartText.text = newLabel
-                    com.mticon.mentorapp.ui.HomeStyler.engine(this, isRunning)
-                    btnStartText.animate().alpha(1f).setDuration(120).start()
-                }?.start()
-            } else {
-                com.mticon.mentorapp.ui.HomeStyler.engine(this, isRunning)
+            button.findViewById<TextView>(R.id.btnStartText)?.apply {
+                text = if (smart) label else label.uppercase(Locale.ROOT)
+                setTextColor(ink)
             }
-
-            // The dot is the at-a-glance answer to "is it actually running".
-            liveDot?.isLive = isRunning
-            liveDot?.visibility = if (isRunning) View.VISIBLE else View.GONE
-
-            button.contentDescription =
-                if (isRunning) "Bot running. Tap to stop." else "Bot stopped. Tap to start."
+            button.findViewById<ImageView>(R.id.btnStartIcon)?.imageTintList = ColorStateList.valueOf(ink)
+            button.findViewById<LiveStatusDot>(R.id.startLiveDot)?.apply {
+                isLive = running
+                visibility = if (running && !smart) View.VISIBLE else View.GONE
+            }
+            button.contentDescription = when {
+                isServiceStopping -> "Stopping signal listener"
+                running -> "Bot running. Tap to stop."
+                else -> "Bot stopped. Tap to start."
+            }
         }
 
-        // The strip mirrors this state, so it has to move with it.
+        com.mticon.mentorapp.ui.HomeStyler.engine(this, running)
         renderStatusStrip()
     }
 
-    /**
-     * Crossfades a CardView's background colour.
-     *
-     * Tagged with the target so a rapid start/stop does not leave two animators
-     * fighting over the same card and settling on the wrong colour.
-     */
-    private fun animateCardColor(card: CardView, target: Int) {
-        val current = card.cardBackgroundColor.defaultColor
-        if (current == target) return
-        if (card.getTag(R.id.start_button) == target) return
-        card.setTag(R.id.start_button, target)
-
-        ValueAnimator.ofArgb(current, target).apply {
-            duration = 320
-            addUpdateListener { card.setCardBackgroundColor(it.animatedValue as Int) }
-            start()
-        }
-    }
-
-    private fun updateLastSignalInfo(signalInfo: String) {
-        // A signal just landed: refresh the strip's "last" time and the badge
-        // rather than waiting for the next resume.
-        renderStatusStrip()
-        renderSignalsToday()
-
-        lastSignalInfo = signalInfo
-        if (isServiceRunning("FloatingIconService")) {
-            val intent = Intent("ACTION_SIGNAL_UPDATE")
-            intent.putExtra("EXTRA_SIGNAL_INFO", lastSignalInfo)
-            sendBroadcast(intent)
-        }
-    }
-
-    private fun isServiceRunning(serviceName: String): Boolean {
+    private fun isFloatingIconRunning(): Boolean {
         return try {
             val manager = getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
             val runningServices = manager.getRunningServices(Integer.MAX_VALUE)
-            runningServices.any { it.service.className.contains(serviceName) }
+            runningServices.any { it.service.className == FloatingIconService::class.java.name }
         } catch (e: Exception) {
             Log.e(TAG, "Error checking if service is running: ${e.message}")
             false

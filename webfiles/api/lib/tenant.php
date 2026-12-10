@@ -137,6 +137,7 @@ function tenant_config(array $m): array
         'free_scans' => (int) $m['free_scans'],
         'layout' => mentor_layout($m) + [
             'background_image_url' => upload_url(mentor_background_image_path($m)),
+            'centre_image_url' => upload_url(mentor_centre_image_path($m)),
         ],
         'updated_at' => $m['updated_at'],
     ];

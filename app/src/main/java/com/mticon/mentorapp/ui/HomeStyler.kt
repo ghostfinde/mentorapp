@@ -3,14 +3,24 @@ package com.mticon.mentorapp.ui
 import android.app.Activity
 import android.content.res.ColorStateList
 import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.InsetDrawable
+import android.graphics.drawable.RippleDrawable
+import android.graphics.drawable.StateListDrawable
+import android.util.TypedValue
+import android.text.TextUtils
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.appcompat.content.res.AppCompatResources
 import androidx.cardview.widget.CardView
+import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.graphics.ColorUtils
 import androidx.core.view.children
 import com.bumptech.glide.Glide
@@ -19,6 +29,7 @@ import com.google.android.material.card.MaterialCardView
 import com.mticon.mentorapp.R
 import com.mticon.mentorapp.api.ApiConfig
 import com.mticon.mentorapp.tenant.HomeDesign
+import com.mticon.mentorapp.tenant.TenantRepository
 import com.mticon.mentorapp.tenant.ThemeManager
 import com.mticon.mentorapp.utils.ThemeHelper
 import com.mticon.mentorapp.utils.UiStyle
@@ -71,32 +82,43 @@ object HomeStyler {
 
         // ── Channel core ────────────────────────────────────────────────────
         val layout = ThemeManager.layout(activity)
-        val showChannelArtwork = layout.design == null || layout.design == HomeDesign.WELCOME
-        styleChannelPresentation(activity, layout.design)
-        val backgroundUrl = ApiConfig.uploadUrl(layout.backgroundImageUrl)
+        val smart = layout.design == HomeDesign.SMART
+        val signals = TenantRepository.current(activity)?.modules?.signals != false
+        val legacyArtwork = layout.design == null || layout.design == HomeDesign.WELCOME
+        val showChannelArtwork = legacyArtwork || (smart && signals)
+        styleChannelPresentation(activity, layout.design, c.cardBackground)
+        val artworkUrl = ApiConfig.uploadUrl(if (smart) layout.centreImageUrl else layout.backgroundImageUrl)
         val requests = Glide.with(activity)
-        val backdrop = R.drawable.mentor_lake_background
-        for (id in listOf(R.id.welcome_background_image, R.id.channel_background_image)) {
-            activity.findViewById<ImageView>(id)?.let { image ->
-                image.visibility = if (showChannelArtwork) View.VISIBLE else View.GONE
-                if (!showChannelArtwork) {
-                    requests.clear(image)
-                } else if (backgroundUrl == null) {
-                    requests.clear(image)
-                    image.setImageResource(backdrop)
-                } else {
-                    requests.asBitmap().load(backgroundUrl).centerCrop()
-                        .placeholder(backdrop).error(backdrop).into(image)
-                }
+        val backdrop = if (smart) R.drawable.smart_robot_centre_red else R.drawable.mentor_lake_background
+
+        fun bindArtwork(image: ImageView, visible: Boolean) {
+            image.visibility = if (visible) View.VISIBLE else View.GONE
+            if (visible) {
+                requests.asBitmap().load(artworkUrl).centerCrop()
+                    .placeholder(backdrop).fallback(backdrop).error(backdrop).into(image)
+            } else {
+                requests.clear(image)
             }
         }
+
+        activity.findViewById<CardView>(R.id.smart_centre_card)?.apply {
+            val photoOnly = smart && !signals
+            visibility = if (photoOnly) View.VISIBLE else View.GONE
+            radius = activity.dp(18f * layout.cornerScale)
+            setCardBackgroundColor(c.cardBackground)
+            bindArtwork(findViewById(R.id.smart_centre_image), photoOnly)
+        }
+        listOf(R.id.welcome_background_image, R.id.channel_background_image).forEach { id ->
+            activity.findViewById<ImageView>(id)?.let { bindArtwork(it, showChannelArtwork) }
+        }
         val channelShade = 0xB80C1518.toInt()
-        activity.findViewById<ImageView>(R.id.welcome_background_image)?.foreground =
-            android.graphics.drawable.ColorDrawable(if (backgroundUrl == null) 0x490C1518 else channelShade)
-        activity.findViewById<View>(R.id.robot_avatar)?.visibility = if (showChannelArtwork) View.VISIBLE else View.GONE
+        activity.findViewById<ImageView>(R.id.welcome_background_image)?.foreground = if (smart) null else {
+            ColorDrawable(if (artworkUrl == null) 0x490C1518 else channelShade)
+        }
+        activity.findViewById<View>(R.id.robot_avatar)?.visibility = if (legacyArtwork) View.VISIBLE else View.GONE
         activity.findViewById<View>(R.id.channel_background_shade)?.apply {
-            visibility = if (showChannelArtwork) View.VISIBLE else View.GONE
-            setBackgroundColor(if (backgroundUrl == null) 0x660C1518 else channelShade)
+            visibility = if (legacyArtwork) View.VISIBLE else View.GONE
+            setBackgroundColor(if (artworkUrl == null) 0x660C1518 else channelShade)
         }
         activity.findViewById<CardView>(R.id.header_card)?.let { card ->
             card.setCardBackgroundColor(c.cardBackground)
@@ -104,7 +126,7 @@ object HomeStyler {
         }
         activity.findViewById<View>(R.id.no_license_container)?.let { card ->
             card.background = GradientDrawable().apply {
-                cornerRadius = activity.dp(26f * layout.cornerScale)
+                cornerRadius = activity.dp((if (smart) 18f else 26f) * layout.cornerScale)
                 setColor(c.cardBackground)
             }
         }
@@ -118,15 +140,23 @@ object HomeStyler {
                 }
             }
         }
-        activity.findViewById<TextView>(R.id.hero_live_pill)?.setTextColor(ThemeHelper.lightenColor(primary, 0.35f))
+        val channelLabel = if (smart) Color.WHITE else ThemeHelper.lightenColor(primary, 0.35f)
+        activity.findViewById<TextView>(R.id.hero_live_pill)?.setTextColor(channelLabel)
         activity.findViewById<TextView>(R.id.product_name_header)?.setTextColor(Color.WHITE)
         activity.findViewById<TextView>(R.id.hero_powered_by)?.setTextColor(textSecondary)
-        activity.findViewById<View>(R.id.status_strip)?.background = glass(activity, 16f, 0.18f, 0.06f)
+        activity.findViewById<View>(R.id.status_strip)?.background = if (smart) {
+            GradientDrawable().apply {
+                cornerRadius = activity.dp(20f)
+                setColor(c.cardBackground)
+                setStroke(activity.dp(1f).toInt(), 0x40FFFFFF)
+            }
+        } else glass(activity, 16f, 0.18f, 0.06f)
         activity.findViewById<TextView>(R.id.status_text)?.setTextColor(ThemeHelper.adjustColorAlpha(Color.WHITE, 0.85f))
 
         // Secondary engine controls are glass; START is coloured by MainActivity.updateServiceStatus.
         listOf(R.id.symbols_button, R.id.signals_button).forEach { id ->
-            activity.findViewById<CardView>(id)?.setCardBackgroundColor(ThemeHelper.adjustColorAlpha(Color.WHITE, 0.10f))
+            val fill = if (smart) Color.TRANSPARENT else ThemeHelper.adjustColorAlpha(Color.WHITE, 0.10f)
+            activity.findViewById<CardView>(id)?.setCardBackgroundColor(fill)
         }
 
         // ── Tools grid ──────────────────────────────────────────────────────
@@ -164,10 +194,8 @@ object HomeStyler {
                 imageTintList = ColorStateList.valueOf(Color.WHITE)
             }
         }
-        listOf(R.id.tvScannerTag, R.id.tvAlgoBotStatus).forEach { id ->
-            activity.findViewById<TextView>(id)?.setTextColor(ThemeHelper.lightenColor(primary, 0.3f))
-        }
-        activity.findViewById<TextView>(R.id.tools_title)?.setTextColor(textSecondary)
+        activity.findViewById<TextView>(R.id.tools_title)?.setTextColor(if (smart) c.textSecondary else textSecondary)
+        activity.findViewById<TextView>(R.id.home_connect_title)?.setTextColor(if (smart) c.textSecondary else 0xFF7F95B4.toInt())
 
         // ── Dock ────────────────────────────────────────────────────────────
         nav?.let { styleDock(activity, it) }
@@ -180,7 +208,7 @@ object HomeStyler {
         val c = ThemeHelper.colors(activity)
         val l = com.mticon.mentorapp.tenant.ThemeManager.layout(activity)
         val r = radiusDp * l.cornerScale
-        return when (l.cardStyle) {
+        return when (if (l.design == HomeDesign.SMART && l.cardStyle != "outline") "solid" else l.cardStyle) {
             "solid" -> GradientDrawable().apply { cornerRadius = activity.dp(r); setColor(c.cardBackground) }
             "outline" -> GradientDrawable().apply {
                 cornerRadius = activity.dp(r)
@@ -199,7 +227,7 @@ object HomeStyler {
         val l = com.mticon.mentorapp.tenant.ThemeManager.layout(activity)
         card.radius = activity.dp(radiusDp * l.cornerScale)
         val stroke = activity.dp(1f).toInt()
-        when (l.cardStyle) {
+        when (if (l.design == HomeDesign.SMART && l.cardStyle != "outline") "solid" else l.cardStyle) {
             "solid" -> { card.setCardBackgroundColor(c.cardBackground); card.cardElevation = 0f; (card as? MaterialCardView)?.strokeWidth = 0 }
             "outline" -> {
                 // Plain CardView can't draw a stroke, so it keeps a faint fill to stay visible.
@@ -220,8 +248,34 @@ object HomeStyler {
         }
     }
 
-    private fun styleChannelPresentation(activity: Activity, design: HomeDesign?) {
+    internal fun smartFeedback(view: View, radius: Float, ink: Int = Color.WHITE, verticalInset: Int = 0) {
+        fun shape(fill: Int) = GradientDrawable().apply {
+            cornerRadius = radius
+            setColor(fill)
+        }
+
+        val focus = StateListDrawable().apply {
+            addState(intArrayOf(android.R.attr.state_focused), shape(Color.TRANSPARENT).apply {
+                val stroke = (2f * view.resources.displayMetrics.density + 0.5f).toInt()
+                setStroke(stroke, ink)
+            })
+            addState(intArrayOf(), ColorDrawable(Color.TRANSPARENT))
+        }
+        val press = ThemeHelper.adjustColorAlpha(ink, 0.18f)
+        val ripple = RippleDrawable(ColorStateList.valueOf(press), focus, shape(Color.WHITE))
+        view.foreground = if (verticalInset == 0) ripple else InsetDrawable(ripple, 0, verticalInset, 0, verticalInset)
+    }
+
+    private fun defaultFeedback(activity: Activity, view: View) {
+        val value = TypedValue()
+        if (activity.theme.resolveAttribute(android.R.attr.selectableItemBackground, value, true)) {
+            view.foreground = AppCompatResources.getDrawable(activity, value.resourceId)
+        }
+    }
+
+    private fun styleChannelPresentation(activity: Activity, design: HomeDesign?, cardColor: Int) {
         val centered = design == HomeDesign.WELCOME
+        val smart = design == HomeDesign.SMART
         val plainAccessCard = design != null && !centered
         val ringSize = activity.dp(if (centered) 148f else 120f).toInt()
 
@@ -241,9 +295,12 @@ object HomeStyler {
         listOf(R.id.welcome_channel_content to 22f, R.id.active_channel_content to 18f).forEach { (id, original) ->
             activity.findViewById<View>(id)?.apply {
                 val padding = activity.dp(if (plainAccessCard) 13f else original).toInt()
-                setPadding(padding, padding, padding, padding)
+                val vertical = if (smart) activity.dp(10f).toInt() else padding
+                setPadding(padding, vertical, padding, vertical)
+                background = if (smart) ColorDrawable(cardColor) else null
             }
         }
+        placeChannelContent(activity, smart)
         activity.findViewById<LinearLayout>(R.id.active_channel_heading)?.let { row ->
             val titles = activity.findViewById<LinearLayout>(R.id.active_channel_titles)
             val orbit = activity.findViewById<View>(R.id.active_orbit_frame)
@@ -257,9 +314,225 @@ object HomeStyler {
             val last = if (centered) titles else orbit
             if (row.getChildAt(row.childCount - 1) != last) row.bringChildToFront(last)
         }
+        listOf(R.id.hero_live_pill, R.id.product_name_header, R.id.hero_powered_by).forEach { id ->
+            activity.findViewById<TextView>(id)?.gravity = if (centered) Gravity.CENTER else Gravity.START
+        }
+        activity.findViewById<TextView>(R.id.hero_live_pill)?.apply {
+            textSize = if (smart) 9f else 10f
+            letterSpacing = if (smart) 0.16f else 0.22f
+        }
         activity.findViewById<TextView>(R.id.product_name_header)?.apply {
-            gravity = if (centered) Gravity.CENTER else Gravity.START
             textSize = if (plainAccessCard) 18f else 24f
+            layoutParams = (layoutParams as LinearLayout.LayoutParams).apply {
+                topMargin = activity.dp(if (smart) 3f else 6f).toInt()
+            }
+        }
+        activity.findViewById<TextView>(R.id.hero_powered_by)?.visibility = if (smart) View.GONE else View.VISIBLE
+        styleChannelControls(activity, smart)
+    }
+
+    private fun placeChannelContent(activity: Activity, smart: Boolean) {
+        val active = activity.findViewById<LinearLayout>(R.id.active_channel_content)
+        val welcome = activity.findViewById<LinearLayout>(R.id.welcome_channel_content)
+        val artwork = active.parent as ConstraintLayout
+        val heading = activity.findViewById<LinearLayout>(R.id.active_channel_heading)
+        val status = activity.findViewById<View>(R.id.status_strip)
+        val actions = activity.findViewById<LinearLayout>(R.id.action_buttons_container)
+        val start = activity.findViewById<View>(R.id.start_button)
+        val wrap = ViewGroup.LayoutParams.WRAP_CONTENT
+
+        // Reuse the same views so licence visibility, signal counts and button actions continue to apply.
+        if (smart && actions.parent === active) {
+            actions.removeView(start)
+            heading.addView(start, LinearLayout.LayoutParams(wrap, wrap))
+            active.removeView(actions)
+            artwork.addView(actions, artwork.indexOfChild(active), ConstraintLayout.LayoutParams(wrap, wrap))
+            active.removeView(status)
+            artwork.addView(status, artwork.indexOfChild(active), ConstraintLayout.LayoutParams(wrap, wrap))
+        } else if (!smart && actions.parent === artwork) {
+            heading.removeView(start)
+            actions.addView(start, 0, LinearLayout.LayoutParams(0, wrap))
+            artwork.removeView(status)
+            active.addView(status, LinearLayout.LayoutParams(wrap, wrap))
+            artwork.removeView(actions)
+            active.addView(actions, LinearLayout.LayoutParams(wrap, wrap))
+        }
+
+        val photoHeight = if (smart) activity.dp(260f).toInt() else 0
+        artwork.minHeight = photoHeight
+        (welcome.parent as ConstraintLayout).minHeight = photoHeight
+        listOf(active, welcome).forEach { content ->
+            content.layoutParams = (content.layoutParams as ConstraintLayout.LayoutParams).apply {
+                verticalBias = if (smart) 1f else 0.5f
+                topToTop = if (smart && content === active) ConstraintLayout.LayoutParams.UNSET else ConstraintLayout.LayoutParams.PARENT_ID
+                topToBottom = if (smart && content === active) R.id.action_buttons_container else ConstraintLayout.LayoutParams.UNSET
+                topMargin = if (smart && content === active) activity.dp(36f).toInt() else 0
+            }
+        }
+    }
+
+    private fun styleChannelControls(activity: Activity, smart: Boolean) {
+        fun dp(value: Float) = activity.dp(value).toInt()
+
+        activity.findViewById<View>(R.id.status_strip)?.apply {
+            val horizontal = dp(if (smart) 10f else 14f)
+            val vertical = dp(if (smart) 3f else 10f)
+            setPadding(horizontal, vertical, horizontal, vertical)
+            layoutParams = if (smart) {
+                (layoutParams as ConstraintLayout.LayoutParams).apply {
+                    topToTop = R.id.action_buttons_container
+                    bottomToBottom = R.id.action_buttons_container
+                    startToStart = ConstraintLayout.LayoutParams.PARENT_ID
+                    endToStart = R.id.action_buttons_container
+                    horizontalBias = 0f
+                    constrainedWidth = true
+                    marginStart = dp(10f)
+                    marginEnd = dp(6f)
+                }
+            } else {
+                (layoutParams as LinearLayout.LayoutParams).apply {
+                    width = ViewGroup.LayoutParams.MATCH_PARENT
+                    gravity = Gravity.START
+                    topMargin = dp(14f)
+                    marginStart = 0
+                }
+            }
+        }
+        activity.findViewById<View>(R.id.status_dot)?.apply {
+            val size = dp(if (smart) 6f else 10f)
+            layoutParams = layoutParams.apply {
+                width = size
+                height = size
+            }
+        }
+        activity.findViewById<TextView>(R.id.status_text)?.apply {
+            textSize = if (smart) 10.5f else 12f
+            maxLines = if (smart) 2 else 1
+            ellipsize = if (smart) TextUtils.TruncateAt.END else null
+            layoutParams = (layoutParams as LinearLayout.LayoutParams).apply {
+                width = if (smart) ViewGroup.LayoutParams.WRAP_CONTENT else 0
+                marginStart = dp(if (smart) 7f else 10f)
+            }
+        }
+        activity.findViewById<LinearLayout>(R.id.action_buttons_container)?.apply {
+            gravity = Gravity.START
+            layoutParams = if (smart) {
+                (layoutParams as ConstraintLayout.LayoutParams).apply {
+                    topToTop = ConstraintLayout.LayoutParams.PARENT_ID
+                    endToEnd = ConstraintLayout.LayoutParams.PARENT_ID
+                    topMargin = dp(4f)
+                    marginEnd = dp(10f)
+                }
+            } else {
+                (layoutParams as LinearLayout.LayoutParams).apply {
+                    width = ViewGroup.LayoutParams.MATCH_PARENT
+                    topMargin = dp(12f)
+                }
+            }
+        }
+        listOf(R.id.start_button, R.id.symbols_button, R.id.signals_button).forEach { id ->
+            val primary = id == R.id.start_button
+            activity.findViewById<View>(id)?.apply {
+                layoutParams = (layoutParams as LinearLayout.LayoutParams).apply {
+                    width = if (smart) ViewGroup.LayoutParams.WRAP_CONTENT else 0
+                    height = dp(if (smart) 48f else 56f)
+                    weight = when {
+                        smart -> 0f
+                        primary -> 1.6f
+                        else -> 1f
+                    }
+                    marginStart = when (id) {
+                        R.id.start_button -> if (smart) dp(8f) else 0
+                        R.id.symbols_button -> if (smart) 0 else dp(8f)
+                        else -> dp(8f)
+                    }
+                }
+                minimumWidth = if (smart) dp(48f) else 0
+                if (smart && !primary) smartFeedback(this, activity.dp(8f), verticalInset = dp(9f))
+                if (!smart) defaultFeedback(activity, this)
+            }
+        }
+        val faceIds = listOf(R.id.start_button_face, R.id.symbols_button_face, R.id.signals_button_face)
+        val size = if (smart) ViewGroup.LayoutParams.WRAP_CONTENT else ViewGroup.LayoutParams.MATCH_PARENT
+        val horizontal = if (smart) dp(8f) else 0
+        val vertical = if (smart) dp(5f) else 0
+        val colours = ThemeHelper.colors(activity)
+        faceIds.forEach { id ->
+            val primary = id == R.id.start_button_face
+            activity.findViewById<View>(id)?.apply {
+                setPadding(horizontal, vertical, horizontal, vertical)
+                layoutParams = (layoutParams as FrameLayout.LayoutParams).apply {
+                    width = size
+                    height = size
+                    gravity = if (primary) Gravity.END or Gravity.CENTER_VERTICAL else Gravity.CENTER
+                }
+                background = if (smart) {
+                    GradientDrawable().apply {
+                        cornerRadius = activity.dp(8f)
+                        setColor(if (primary) Color.WHITE else colours.cardBackground)
+                        if (!primary) setStroke(dp(1f), 0x28FFFFFF)
+                    }
+                } else null
+            }
+        }
+        val feedFace = activity.findViewById<LinearLayout>(R.id.signals_button_face)
+        val feedFrame = feedFace.parent as FrameLayout
+        feedFrame.layoutParams = feedFrame.layoutParams.apply { width = size }
+        activity.findViewById<TextView>(R.id.signals_today_badge)?.apply {
+            minimumWidth = dp(if (smart) 14f else 18f)
+            textSize = if (smart) 8f else 10f
+            val side = dp(if (smart) 3f else 5f)
+            setPadding(side, 0, side, 0)
+            val wrap = ViewGroup.LayoutParams.WRAP_CONTENT
+            val target: ViewGroup = if (smart) feedFace else feedFrame
+            val params = if (smart) {
+                LinearLayout.LayoutParams(wrap, dp(14f)).apply { marginStart = dp(4f) }
+            } else {
+                FrameLayout.LayoutParams(wrap, dp(18f), Gravity.TOP or Gravity.END).apply {
+                    topMargin = dp(6f)
+                    marginEnd = dp(10f)
+                }
+            }
+            if (parent !== target) {
+                (parent as ViewGroup).removeView(this)
+                target.addView(this, params)
+            } else {
+                layoutParams = params
+            }
+        }
+        listOf(R.id.btnStartIcon to 20f, R.id.symbols_icon to 18f, R.id.signals_icon to 18f).forEach { (id, original) ->
+            activity.findViewById<View>(id)?.apply {
+                val iconSize = dp(if (smart) 14f else original)
+                layoutParams = layoutParams.apply {
+                    width = iconSize
+                    height = iconSize
+                }
+            }
+        }
+        activity.findViewById<View>(R.id.startLiveDot)?.apply {
+            val size = dp(if (smart) 7f else 10f)
+            layoutParams = (layoutParams as LinearLayout.LayoutParams).apply {
+                width = size
+                height = size
+                marginEnd = dp(if (smart) 4f else 8f)
+            }
+        }
+        activity.findViewById<TextView>(R.id.btnStartText)?.apply {
+            textSize = if (smart) 11f else 15f
+            letterSpacing = if (smart) 0f else 0.12f
+            layoutParams = (layoutParams as LinearLayout.LayoutParams).apply {
+                marginStart = dp(if (smart) 4f else 8f)
+            }
+        }
+        listOf(R.id.symbols_button_text, R.id.signals_button_text).forEach { id ->
+            activity.findViewById<TextView>(id)?.apply {
+                (parent as LinearLayout).orientation = if (smart) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
+                textSize = 11f
+                layoutParams = (layoutParams as LinearLayout.LayoutParams).apply {
+                    marginStart = if (smart) dp(4f) else 0
+                    topMargin = if (smart) 0 else dp(2f)
+                }
+            }
         }
     }
 
@@ -269,6 +542,81 @@ object HomeStyler {
         "pulse" to R.id.cardPairAnalysis,
         "academy" to R.id.cardLearnForex
     )
+
+    private fun styleToolTile(activity: Activity, card: MaterialCardView, design: HomeDesign?, stacked: Boolean, customSubtitle: Boolean) {
+        val body = card.getChildAt(0) as LinearLayout
+        val icon = body.getChildAt(0)
+        val labels = body.getChildAt(1) as LinearLayout
+        val smart = design == HomeDesign.SMART
+        val dashboard = design == HomeDesign.DASHBOARD
+
+        fun dp(value: Int) = activity.dp(value.toFloat()).toInt()
+
+        body.orientation = if (smart) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
+        body.gravity = when {
+            smart -> Gravity.CENTER_VERTICAL
+            dashboard -> Gravity.CENTER_HORIZONTAL
+            else -> Gravity.START
+        }
+        body.minimumHeight = dp(design?.tileMinHeight ?: if (stacked) 0 else 150)
+        val pad = dp(design?.tilePadding ?: 16)
+        body.setPadding(pad, pad, pad, pad)
+        val iconSize = when {
+            smart -> 32
+            dashboard -> 34
+            design == HomeDesign.STUDIO -> 48
+            else -> 44
+        }
+        icon.layoutParams = icon.layoutParams.apply {
+            width = dp(iconSize)
+            height = dp(iconSize)
+        }
+        val iconPadding = dp(if (smart) 8 else 11)
+        icon.setPadding(iconPadding, iconPadding, iconPadding, iconPadding)
+        labels.gravity = if (dashboard) Gravity.CENTER_HORIZONTAL else Gravity.START
+        labels.layoutParams = (labels.layoutParams as LinearLayout.LayoutParams).apply {
+            width = if (smart) 0 else ViewGroup.LayoutParams.MATCH_PARENT
+            weight = if (smart) 1f else 0f
+            marginStart = if (smart) dp(8) else 0
+        }
+
+        val title = labels.getChildAt(0) as TextView
+        val subtitle = labels.getChildAt(1) as TextView
+        val extra = labels.getChildAt(2)
+        title.gravity = if (dashboard) Gravity.CENTER else Gravity.START
+        subtitle.gravity = title.gravity
+        title.textSize = when (design) {
+            HomeDesign.SMART -> 13f
+            HomeDesign.STUDIO -> 20f
+            else -> 15f
+        }
+        title.maxLines = if (design == null) 1 else 2
+        title.layoutParams = (title.layoutParams as LinearLayout.LayoutParams).apply {
+            topMargin = dp(if (smart) 0 else if (dashboard) 7 else 14)
+        }
+        subtitle.visibility = if (!smart || customSubtitle || card.id == R.id.cardLearnForex) View.VISIBLE else View.GONE
+        subtitle.textSize = if (smart) 11f else 12f
+        val colours = ThemeHelper.colors(activity)
+        subtitle.setTextColor(if (smart) colours.textSecondary else 0xFF9FB0C8.toInt())
+        subtitle.maxLines = if (smart) 1 else Int.MAX_VALUE
+        subtitle.ellipsize = if (smart) TextUtils.TruncateAt.END else null
+
+        if (extra is TextView) {
+            extra.gravity = title.gravity
+            extra.setTypeface(extra.typeface, if (smart) Typeface.NORMAL else Typeface.BOLD)
+            val statusColour = when {
+                smart -> colours.textSecondary
+                extra.id == R.id.tvScannerTag || extra.id == R.id.tvAlgoBotStatus -> ThemeHelper.lightenColor(colours.primary, 0.3f)
+                else -> 0xFF7FA6FF.toInt()
+            }
+            extra.setTextColor(statusColour)
+            extra.maxLines = if (smart) 1 else 2
+            extra.ellipsize = if (smart) TextUtils.TruncateAt.END else null
+        }
+        extra.layoutParams = (extra.layoutParams as LinearLayout.LayoutParams).apply {
+            topMargin = dp(if (smart) 3 else 10)
+        }
+    }
 
     /**
      * Template, tool order and labels, card style, corners, icon style, dock —
@@ -284,43 +632,27 @@ object HomeStyler {
         val row1 = activity.findViewById<android.widget.LinearLayout>(R.id.tools_row_1)
         val row2 = activity.findViewById<android.widget.LinearLayout>(R.id.tools_row_2)
         if (row1 != null && row2 != null) {
-            val cards = l.toolsOrder.mapNotNull { key -> TOOL_CARDS[key]?.let { activity.findViewById<MaterialCardView>(it) } }
-            cards.forEach { (it.parent as? android.view.ViewGroup)?.removeView(it) }
-            val compact = design == HomeDesign.STUDIO || (design == null && l.homeTemplate == "compact")
-            listOf(row1, row2).forEach { it.orientation = if (compact) android.widget.LinearLayout.VERTICAL else android.widget.LinearLayout.HORIZONTAL }
-            cards.forEachIndexed { i, card ->
-                val lp = if (compact) {
-                    android.widget.LinearLayout.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT)
+            val cards = l.toolsOrder.mapNotNull { key ->
+                TOOL_CARDS[key]?.let { activity.findViewById<MaterialCardView>(it) }?.let { key to it }
+            }
+            cards.forEach { (_, card) -> (card.parent as? ViewGroup)?.removeView(card) }
+            val smart = design == HomeDesign.SMART
+            val config = activity.resources.configuration
+            val smartStack = smart && (config.screenWidthDp < 360 || config.fontScale >= 1.3f)
+            val stacked = smartStack || design == HomeDesign.STUDIO || (design == null && l.homeTemplate == "compact")
+            listOf(row1, row2).forEach { it.orientation = if (stacked) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL }
+            cards.forEachIndexed { i, (key, card) ->
+                val lp = if (stacked) {
+                    LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
                 } else {
-                    val height = if (design == HomeDesign.DASHBOARD) ViewGroup.LayoutParams.MATCH_PARENT
-                    else ViewGroup.LayoutParams.WRAP_CONTENT
+                    val height = if (design == HomeDesign.DASHBOARD || smart) ViewGroup.LayoutParams.MATCH_PARENT
+                        else ViewGroup.LayoutParams.WRAP_CONTENT
                     LinearLayout.LayoutParams(0, height, 1f)
                 }
                 val m = activity.dp((design?.gap ?: 4).toFloat()).toInt()
                 lp.setMargins(m, m, m, m)
                 (if (i < 2) row1 else row2).addView(card, lp)
-                (card.getChildAt(0) as? LinearLayout)?.apply {
-                    minimumHeight = activity.dp((design?.tileMinHeight ?: if (compact) 0 else 150).toFloat()).toInt()
-                    val pad = activity.dp((design?.tilePadding ?: 16).toFloat()).toInt()
-                    setPadding(pad, pad, pad, pad)
-                    gravity = if (design == HomeDesign.DASHBOARD) Gravity.CENTER_HORIZONTAL else Gravity.START
-                    children.filterIsInstance<TextView>().forEach { text ->
-                        text.gravity = if (design == HomeDesign.DASHBOARD) Gravity.CENTER else Gravity.START
-                    }
-                    getChildAt(0)?.let { icon ->
-                        val size = activity.dp(if (design == HomeDesign.DASHBOARD) 34f else if (design == HomeDesign.STUDIO) 48f else 44f).toInt()
-                        icon.layoutParams = icon.layoutParams.apply { width = size; height = size }
-                    }
-                    (getChildAt(1) as? TextView)?.apply {
-                        textSize = if (design == HomeDesign.STUDIO) 20f else 15f
-                        maxLines = if (design == null) 1 else 2
-                        val params = layoutParams as? ViewGroup.MarginLayoutParams
-                        if (params != null) {
-                            params.topMargin = activity.dp(if (design == HomeDesign.DASHBOARD) 7f else 14f).toInt()
-                            layoutParams = params
-                        }
-                    }
-                }
+                styleToolTile(activity, card, design, stacked, l.subtitle(key) != null)
             }
         }
 
@@ -336,27 +668,69 @@ object HomeStyler {
         label(R.id.tvPulseSub, l.subtitle("pulse"))
         label(R.id.tvAcademyTitle, l.title("academy"))
         if (activity.findViewById<View>(R.id.lessons_progress_bar)?.visibility != View.VISIBLE) {
-            label(R.id.lessons_progress_text, l.subtitle("academy") ?: activity.getString(R.string.home_academy_invitation))
+            val invitation = if (design == HomeDesign.SMART) R.string.design_lessons else R.string.home_academy_invitation
+            label(R.id.lessons_progress_text, l.subtitle("academy") ?: activity.getString(invitation))
         }
         activity.findViewById<TextView>(R.id.hero_live_pill)?.text = l.heroLabel.uppercase()
 
         // Card style + corners
-        TOOL_CARDS.values.forEach { id -> activity.findViewById<CardView>(id)?.let { styleCard(activity, it, design?.tileRadius ?: 22f) } }
+        TOOL_CARDS.values.forEach { id ->
+            activity.findViewById<MaterialCardView>(id)?.apply {
+                styleCard(activity, this, design?.tileRadius ?: 22f)
+                if (design == HomeDesign.SMART) {
+                    if (l.cardStyle != "outline") {
+                        strokeColor = ThemeHelper.adjustColorAlpha(Color.WHITE, 0.12f)
+                        strokeWidth = activity.dp(1f).toInt()
+                    }
+                    smartFeedback(this, radius)
+                } else {
+                    defaultFeedback(activity, this)
+                }
+            }
+        }
         listOf(R.id.mentor_messages_card, R.id.ea_selection_card, R.id.add_robot_button, R.id.cardCommunity)
-            .forEach { id -> activity.findViewById<CardView>(id)?.let { styleCard(activity, it, 20f) } }
-        activity.findViewById<CardView>(R.id.header_card)?.radius = activity.dp(26f * k)
+            .forEach { id ->
+                activity.findViewById<CardView>(id)?.let { card ->
+                    styleCard(activity, card, 20f)
+                    if (design == HomeDesign.SMART) smartFeedback(card, card.radius) else defaultFeedback(activity, card)
+                }
+            }
+        activity.findViewById<CardView>(R.id.add_robot_button_centered)?.let { card ->
+            if (design == HomeDesign.SMART) {
+                val ink = if (ColorUtils.calculateContrast(Color.WHITE, c.primary) >= 4.5) Color.WHITE else Color.BLACK
+                smartFeedback(card, activity.dp(28f * k), ink)
+            } else {
+                defaultFeedback(activity, card)
+            }
+        }
+        activity.findViewById<CardView>(R.id.header_card)?.radius = activity.dp((if (design == HomeDesign.SMART) 18f else 26f) * k)
         listOf(R.id.start_button, R.id.symbols_button, R.id.signals_button, R.id.add_robot_button_centered).forEach { id ->
-            activity.findViewById<CardView>(id)?.radius = activity.dp(28f * k)
+            val radius = if (design == HomeDesign.SMART && id != R.id.add_robot_button_centered) 12f else 28f
+            activity.findViewById<CardView>(id)?.radius = activity.dp(radius * k)
         }
 
         // Icon style
         val iconIds = listOf(R.id.iconScanner, R.id.iconBot, R.id.iconPairAnalysis, R.id.iconAcademy,
             R.id.iconInbox, R.id.iconCommunity, R.id.iconAddLicence)
-        when (l.iconStyle) {
+        val iconStyle = if (design == HomeDesign.SMART && l.iconStyle != "outline") "solid" else l.iconStyle
+        when (iconStyle) {
             "solid" -> iconIds.forEach { id ->
                 activity.findViewById<ImageView>(id)?.apply {
-                    background = GradientDrawable().apply { cornerRadius = activity.dp(14f * k); setColor(c.primary) }
-                    imageTintList = ColorStateList.valueOf(Color.WHITE)
+                    val smart = design == HomeDesign.SMART
+                    val tone = if (smart) {
+                        when (id) {
+                            R.id.iconBot -> 0xFFB77669.toInt()
+                            R.id.iconPairAnalysis -> 0xFF8B9A9E.toInt()
+                            R.id.iconAcademy -> 0xFFB7A17E.toInt()
+                            else -> c.primary
+                        }
+                    } else c.primary
+                    background = GradientDrawable().apply {
+                        cornerRadius = activity.dp((if (smart) 11f else 14f) * k)
+                        setColor(if (smart) ColorUtils.blendARGB(c.cardBackground, tone, 0.23f) else c.primary)
+                    }
+                    val ink = if (smart) ThemeHelper.lightenColor(tone, 0.55f) else Color.WHITE
+                    imageTintList = ColorStateList.valueOf(ink)
                 }
             }
             "outline" -> iconIds.forEach { id ->
@@ -393,6 +767,26 @@ object HomeStyler {
         val column = activity.findViewById<LinearLayout>(R.id.home_column) ?: return
         val tools = listOf(R.id.tools_title, R.id.tools_row_1, R.id.tools_row_2)
         val channel = listOf(R.id.no_license_container, R.id.header_card, R.id.subscription_warning_card)
+        val smart = design == HomeDesign.SMART
+        val horizontal = activity.dp(if (smart) 12f else 16f).toInt()
+        channel.forEach { id ->
+            activity.findViewById<View>(id)?.apply {
+                layoutParams = (layoutParams as LinearLayout.LayoutParams).apply {
+                    marginStart = horizontal
+                    marginEnd = horizontal
+                    if (id != R.id.subscription_warning_card) topMargin = activity.dp(if (smart) 4f else 8f).toInt()
+                }
+            }
+        }
+        listOf(R.id.tools_row_1, R.id.tools_row_2).forEach { id ->
+            activity.findViewById<View>(id)?.apply {
+                val outer = activity.dp(if (smart) 8f else 12f).toInt()
+                layoutParams = (layoutParams as LinearLayout.LayoutParams).apply {
+                    marginStart = outer
+                    marginEnd = outer
+                }
+            }
+        }
         val activityPanels = listOf(R.id.panelBotLive, R.id.panelHomeStats)
         val connect = listOf(R.id.home_connect_title, R.id.mentor_messages_card, R.id.cardCommunity, R.id.mentor_extras_container)
         val quick = R.id.home_quick_actions
@@ -404,6 +798,7 @@ object HomeStyler {
             HomeDesign.LIBRARY -> listOf(featured) + tools + channel + listOf(quick, updates)
             HomeDesign.COMMUNITY -> listOf(updates) + tools + channel + listOf(quick, featured)
             HomeDesign.STUDIO -> tools + channel + listOf(quick, updates, featured)
+            HomeDesign.SMART -> listOf(R.id.smart_centre_card) + channel + tools + listOf(updates, featured, quick)
             null -> if (template == "focus") tools + channel else channel + activityPanels + tools
         }
         val desiredIds = (listOf(R.id.mentor_brand_bar) + sections + activityPanels + connect).distinct()
@@ -418,8 +813,18 @@ object HomeStyler {
                 null -> R.string.design_your_tools
                 else -> R.string.design_tools
             })
-            textSize = if (design == HomeDesign.STUDIO) 23f else if (design == null) 11f else 17f
+            textSize = when (design) {
+                HomeDesign.STUDIO -> 23f
+                HomeDesign.SMART -> 15f
+                null -> 11f
+                else -> 17f
+            }
             letterSpacing = if (design == null) 0.22f else 0f
+            layoutParams = (layoutParams as LinearLayout.LayoutParams).apply {
+                marginStart = activity.dp(if (smart) 12f else 20f).toInt()
+                topMargin = activity.dp(if (smart) 12f else 22f).toInt()
+                bottomMargin = activity.dp(if (smart) 4f else 8f).toInt()
+            }
         }
 
         val previous = column.getTag(R.id.home_column) as? String
@@ -436,29 +841,42 @@ object HomeStyler {
 
     fun styleDock(activity: Activity, nav: BottomNavigationView) {
         val c = ThemeHelper.colors(activity)
+        val smart = ThemeManager.layout(activity).design == HomeDesign.SMART
         nav.background = GradientDrawable().apply {
             cornerRadius = activity.dp(26f)
-            setColor(ThemeHelper.adjustColorAlpha(ThemeHelper.darkenColor(c.cardBackground, 0.9f), 0.94f))
-            setStroke(activity.dp(1f).toInt(), ThemeHelper.adjustColorAlpha(ThemeHelper.lightenColor(c.primary, 0.3f), 0.25f))
+            val fill = if (smart) c.cardBackground else ThemeHelper.adjustColorAlpha(ThemeHelper.darkenColor(c.cardBackground, 0.9f), 0.94f)
+            setColor(fill)
+            val border = if (smart) ColorUtils.blendARGB(fill, Color.WHITE, 0.16f) else {
+                ThemeHelper.adjustColorAlpha(ThemeHelper.lightenColor(c.primary, 0.3f), 0.25f)
+            }
+            setStroke(activity.dp(1f).toInt(), border)
         }
         val states = arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf())
-        val tint = ColorStateList(states, intArrayOf(ThemeHelper.lightenColor(c.primary, 0.15f), ThemeHelper.adjustColorAlpha(Color.WHITE, 0.55f)))
+        val activeInk = ThemeHelper.lightenColor(c.primary, if (smart) 0.44f else 0.15f)
+        val inactiveInk = if (smart) c.textSecondary else ThemeHelper.adjustColorAlpha(Color.WHITE, 0.55f)
+        val tint = ColorStateList(states, intArrayOf(activeInk, inactiveInk))
         nav.itemIconTintList = tint
         nav.itemTextColor = tint
         nav.itemRippleColor = ColorStateList.valueOf(ThemeHelper.adjustColorAlpha(c.primary, 0.18f))
         runCatching {
             nav.isItemActiveIndicatorEnabled = true
-            nav.itemActiveIndicatorColor = ColorStateList.valueOf(ThemeHelper.adjustColorAlpha(c.primary, 0.18f))
+            val selectedFill = if (smart) ColorUtils.blendARGB(c.cardBackground, c.primary, 0.20f)
+                else ThemeHelper.adjustColorAlpha(c.primary, 0.18f)
+            nav.itemActiveIndicatorColor = ColorStateList.valueOf(selectedFill)
         }
-        nav.elevation = activity.dp(12f)
+        nav.elevation = if (smart) 0f else activity.dp(12f)
         nav.removeBadge(R.id.nav_help)
     }
 
-    /** Engine on/off: the orbit speeds up and the power pill changes icon. */
+    /** Updates the orbit and action icon to reflect the engine state. */
     fun engine(activity: Activity, running: Boolean) {
         activity.findViewById<OrbitView>(R.id.hero_orbit)?.active = running
-        activity.findViewById<ImageView>(R.id.btnStartIcon)?.setImageResource(
-            if (running) R.drawable.ic_os_pause else R.drawable.ic_os_power
-        )
+        val smart = ThemeManager.layout(activity).design == HomeDesign.SMART
+        val icon = when {
+            smart -> if (running) R.drawable.ic_stop else R.drawable.ic_os_play
+            running -> R.drawable.ic_os_pause
+            else -> R.drawable.ic_os_power
+        }
+        activity.findViewById<ImageView>(R.id.btnStartIcon)?.setImageResource(icon)
     }
 }

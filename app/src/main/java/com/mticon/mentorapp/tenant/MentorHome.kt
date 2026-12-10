@@ -110,13 +110,23 @@ object MentorHome {
         }
         activity.findViewById<TextView>(R.id.tvScannerCardTitle)?.text =
             ThemeManager.layout(activity).title("scanner") ?: ThemeManager.scannerName(activity)
-        activity.findViewById<TextView>(R.id.tvScannerTag)?.text = when {
-            (tenant?.freeScans ?: 0) > 0 -> "✦ ${tenant!!.freeScans} free scans to start"
-            else -> "✦ Uses your scan balance"
-        }
         val balance = ScanManager(activity).cachedBalance()
-        if (balance >= 0) {
-            activity.findViewById<TextView>(R.id.tvScannerTag)?.text = "✦ $balance scans left · tap to scan"
+        val freeScans = tenant?.freeScans ?: 0
+        val smart = ThemeManager.layout(activity).design == HomeDesign.SMART
+        activity.findViewById<TextView>(R.id.tvScannerTag)?.text = if (smart) {
+            when {
+                balance == 1 -> "1 scan left"
+                balance >= 0 -> "$balance scans left"
+                freeScans == 1 -> "1 free scan"
+                freeScans > 0 -> "$freeScans free scans"
+                else -> "Scan credits"
+            }
+        } else {
+            when {
+                balance >= 0 -> "✦ $balance scans left · tap to scan"
+                freeScans > 0 -> "✦ $freeScans free scans to start"
+                else -> "✦ Uses your scan balance"
+            }
         }
     }
 
@@ -135,8 +145,13 @@ object MentorHome {
 
         val design = layout.design
         val studio = design == HomeDesign.STUDIO
+        val smart = design == HomeDesign.SMART
         val row = kit.row().apply {
-            setPadding(kit.dp(18), kit.dp(if (studio) 25 else 14), kit.dp(if (studio) 18 else 12), kit.dp(10))
+            if (smart) {
+                setPadding(kit.dp(12), kit.dp(8), kit.dp(12), kit.dp(4))
+            } else {
+                setPadding(kit.dp(18), kit.dp(if (studio) 25 else 14), kit.dp(if (studio) 18 else 12), kit.dp(10))
+            }
             if (studio) {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER_HORIZONTAL
@@ -144,23 +159,31 @@ object MentorHome {
         }
         val logoSize = when (design) {
             HomeDesign.STUDIO -> 76
-            HomeDesign.WELCOME -> 50
+            HomeDesign.WELCOME, HomeDesign.SMART -> 50
             HomeDesign.DASHBOARD -> 40
             else -> 46
         }
 
-        // Logo inside a brand-colour ring.
+        // Smart uses a flat logo plate so the whole mark stays visible.
         val ring = android.widget.FrameLayout(activity).apply {
             layoutParams = LinearLayout.LayoutParams(kit.dp(logoSize), kit.dp(logoSize))
-            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(c.primary, c.accent)).apply {
-                shape = GradientDrawable.OVAL
+            background = if (smart) HomeStyler.surface(activity, 12f) else {
+                GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(c.primary, c.accent)).apply {
+                    shape = GradientDrawable.OVAL
+                }
             }
-            setPadding(kit.dp(2), kit.dp(2), kit.dp(2), kit.dp(2))
+            val inset = kit.dp(if (smart) 6 else 2)
+            setPadding(inset, inset, inset, inset)
         }
         val logo = ImageView(activity).apply {
-            scaleType = ImageView.ScaleType.CENTER_CROP
-            clipToOutline = true
-            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(c.background) }
+            scaleType = if (smart) ImageView.ScaleType.FIT_CENTER else ImageView.ScaleType.CENTER_CROP
+            if (!smart) {
+                clipToOutline = true
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.OVAL
+                    setColor(c.background)
+                }
+            }
         }
         ring.addView(logo, android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         ThemeManager.loadLogo(logo)
@@ -179,7 +202,7 @@ object MentorHome {
             if (studio) gravity = Gravity.CENTER
         })
         texts.addView(kit.text(ThemeManager.appName(activity), design?.brandTitleSp ?: 18f, Color.WHITE, bold = true).apply {
-            maxLines = if (studio) 2 else 1
+            maxLines = if (studio || smart) 2 else 1
             gravity = if (studio) Gravity.CENTER else Gravity.START
             ellipsize = android.text.TextUtils.TruncateAt.END
             if (design != null) typeface = design.headingTypeface(activity)

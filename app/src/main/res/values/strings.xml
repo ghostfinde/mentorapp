@@ -210,6 +210,31 @@
     <string name="empty_search_title">Nothing matches</string>
     <string name="empty_search_body">Try a different pair, strategy or date.</string>
 
+    <!-- Chart Scanner -->
+    <string name="scanner_title">Chart Scanner</string>
+    <string name="scanner_back">Back</string>
+    <string name="scanner_history">Scan history</string>
+    <string name="scanner_balance_unknown">Scan balance unavailable</string>
+    <string name="scanner_balance">Scans remaining: %1$d</string>
+    <string name="scanner_buy_scans">Buy scans</string>
+    <string name="scanner_open_chart">Open chart</string>
+    <string name="scanner_selected_chart">Selected chart image</string>
+    <string name="scanner_image_empty">Add a chart</string>
+    <string name="scanner_image_hint">Keep the symbol and timeframe visible.</string>
+    <string name="scanner_take_photo">Take a photo</string>
+    <string name="scanner_choose_image">Choose an image</string>
+    <string name="scanner_analysis_settings">Analysis settings</string>
+    <string name="scanner_trading_symbol">Trading symbol</string>
+    <string name="scanner_strategy">Analysis strategy</string>
+    <string name="scanner_timeframe">Chart timeframe</string>
+    <string name="scanner_action">Scan chart</string>
+    <string name="scanner_education_notice">Scan results are for education. Always verify before trading.</string>
+    <string name="scanner_analysing">Analysing your chart…</string>
+    <string name="scanner_detect_automatically">Detect automatically</string>
+    <string name="scanner_timeframe_result">Chart timeframe: %1$s</string>
+    <string name="scanner_confidence_result">Analysis confidence: %1$d%%</string>
+    <string name="scanner_risk_reward">Risk-to-reward ratio: %1$s</string>
+
     <!-- Scan history / journal -->
     <string name="scan_history_title">Scan History</string>
     <string name="scan_search_hint">Search pair or pattern</string>

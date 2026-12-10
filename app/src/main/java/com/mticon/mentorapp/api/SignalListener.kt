@@ -35,7 +35,7 @@ class SignalListener(
     private var lastSignalId: Long = 0
     private val knownSignalIds = mutableSetOf<Long>()
     private var scheduler: ScheduledExecutorService? = null
-    private var isRunning = false
+    @Volatile private var isRunning = false
     private val dateFormat = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).apply {
         timeZone = TimeZone.getTimeZone("UTC")
     }
@@ -157,19 +157,7 @@ class SignalListener(
     fun stopListening() {
         Log.d(TAG, "Stopping signal listener, productName: '$productName'")
         isRunning = false
-        scheduler?.let { sched ->
-            sched.shutdown()
-            try {
-                if (!sched.awaitTermination(5, TimeUnit.SECONDS)) {
-                    Log.w(TAG, "Scheduler did not terminate gracefully, forcing shutdown, productName: '$productName'")
-                    sched.shutdownNow()
-                }
-            } catch (e: InterruptedException) {
-                Log.e(TAG, "Interrupted while shutting down scheduler: ${e.message}, productName: '$productName'", e)
-                sched.shutdownNow()
-                Thread.currentThread().interrupt()
-            }
-        }
+        scheduler?.shutdownNow()
         scheduler = null
         consecutiveFailures = 0
         Log.d(TAG, "Signal listener stopped, productName: '$productName'")
@@ -239,6 +227,7 @@ class SignalListener(
     }
 
     private fun fetchSignals() {
+        if (!isRunning) return
         val currentApiKey = apiKey ?: ApiService.getApiKey()
         if (currentApiKey.isNullOrEmpty()) {
             Log.e(TAG, "No API key available for signals fetch, productName: '$productName'")

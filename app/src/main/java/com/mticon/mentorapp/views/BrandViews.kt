@@ -1,19 +1,23 @@
 package com.mticon.mentorapp.views
 
+import android.animation.Animator
+import android.animation.AnimatorListenerAdapter
 import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.LinearGradient
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.RadialGradient
 import android.graphics.RectF
 import android.graphics.Shader
-import android.graphics.SweepGradient
+import android.os.Build
 import android.util.AttributeSet
 import android.view.View
 import android.view.animation.DecelerateInterpolator
 import android.view.animation.LinearInterpolator
+import androidx.core.graphics.withClip
 import com.mticon.mentorapp.utils.ThemeHelper
 import com.mticon.mentorapp.utils.UiStyle
 import kotlin.math.min
@@ -137,68 +141,117 @@ class LiveStatusDot @JvmOverloads constructor(
     }
 }
 
-/** Radar sweep drawn over the chart preview while a scan runs. */
+/** Decorative scan beam for the candlestick artwork on the empty scanner. */
 class ScanRadarView @JvmOverloads constructor(
     context: Context, attrs: AttributeSet? = null, defStyle: Int = 0
 ) : View(context, attrs, defStyle) {
 
-    private val sweep = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+    private val density = resources.displayMetrics.density
+    private val inset = 4f * density
+    private val tailHeight = 13f * density
+    private val guide = Path()
+    private val guidePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = 0x7298B7A5
         style = Paint.Style.STROKE
-        strokeWidth = 2f * resources.displayMetrics.density
+        strokeWidth = density
+        strokeCap = Paint.Cap.ROUND
     }
-    private var angle = 0f
-    private var scanY = 0f
+    private val beamPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = 0xFFD7F6E4.toInt()
+        strokeWidth = density
+        strokeCap = Paint.Cap.ROUND
+    }
+    private val glow = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        shader = LinearGradient(
+            0f, -tailHeight, 0f, 0f,
+            intArrayOf(Color.TRANSPARENT, 0x6296DABD), null, Shader.TileMode.CLAMP
+        )
+    }
 
+    private var visible = false
+    private var position = 0f
+    private var strength = 0f
+    private val playSweep = Runnable(::startSweep)
     private val animator = ValueAnimator.ofFloat(0f, 1f).apply {
-        duration = 2200
-        repeatCount = ValueAnimator.INFINITE
+        duration = 1750
         interpolator = LinearInterpolator()
         addUpdateListener {
-            val f = it.animatedValue as Float
-            angle = f * 360f
-            scanY = f
+            position = it.animatedFraction
+            strength = minOf(1f, position * 6f, (1f - position) * 6f)
             invalidate()
         }
+        addListener(object : AnimatorListenerAdapter() {
+            override fun onAnimationEnd(animation: Animator) {
+                strength = 0f
+                invalidate()
+                if (canAnimate()) postDelayed(playSweep, 2300)
+            }
+        })
     }
 
-    var isScanning: Boolean = false
-        set(value) {
-            field = value
-            visibility = if (value) VISIBLE else GONE
-            if (value) animator.start() else animator.cancel()
-        }
-
-    init {
-        visibility = GONE
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        super.onSizeChanged(w, h, oldw, oldh)
+        val right = w - inset
+        val bottom = h - inset
+        val arm = 8f * density
+        guide.rewind()
+        guide.moveTo(inset, inset + arm)
+        guide.lineTo(inset, inset)
+        guide.lineTo(inset + arm, inset)
+        guide.moveTo(right - arm, inset)
+        guide.lineTo(right, inset)
+        guide.lineTo(right, inset + arm)
+        guide.moveTo(right, bottom - arm)
+        guide.lineTo(right, bottom)
+        guide.lineTo(right - arm, bottom)
+        guide.moveTo(inset + arm, bottom)
+        guide.lineTo(inset, bottom)
+        guide.lineTo(inset, bottom - arm)
     }
 
     override fun onDraw(canvas: Canvas) {
-        if (!isScanning) return
-        val primary = ThemeHelper.colors(context).primary
-        val cx = width / 2f
-        val cy = height / 2f
-        val r = min(width, height) * 0.45f
+        canvas.drawPath(guide, guidePaint)
+        if (strength <= 0f) return
 
-        canvas.save()
-        canvas.rotate(angle, cx, cy)
-        sweep.shader = SweepGradient(
-            cx, cy,
-            intArrayOf(Color.TRANSPARENT, ThemeHelper.adjustColorAlpha(primary, 0.35f), Color.TRANSPARENT),
-            floatArrayOf(0f, 0.12f, 0.25f)
-        )
-        canvas.drawCircle(cx, cy, r, sweep)
-        canvas.restore()
+        val right = width - inset
+        val y = inset + position * (height - 2f * inset)
+        canvas.withClip(inset, inset, right, height - inset) {
+            translate(0f, y)
+            glow.alpha = (strength * 255f).toInt()
+            beamPaint.alpha = (strength * 215f).toInt()
+            drawRect(inset, -tailHeight, right, 0f, glow)
+            drawLine(inset, 0f, right, 0f, beamPaint)
+        }
+    }
 
-        line.color = ThemeHelper.adjustColorAlpha(primary, 0.85f)
-        val y = height * scanY
-        canvas.drawLine(0f, y, width.toFloat(), y, line)
+    override fun onVisibilityAggregated(isVisible: Boolean) {
+        super.onVisibilityAggregated(isVisible)
+        if (visible == isVisible) return
+        visible = isVisible
+        if (canAnimate()) {
+            postDelayed(playSweep, 350)
+        } else {
+            stopSweep()
+        }
     }
 
     override fun onDetachedFromWindow() {
-        animator.cancel()
+        visible = false
+        stopSweep()
         super.onDetachedFromWindow()
     }
+
+    private fun startSweep() {
+        if (canAnimate()) animator.start()
+    }
+
+    private fun stopSweep() {
+        removeCallbacks(playSweep)
+        animator.cancel()
+    }
+
+    private fun canAnimate(): Boolean = visible && isAttachedToWindow && !reducedMotion() &&
+        (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || ValueAnimator.areAnimatorsEnabled())
 }
 
 /** Circular confidence gauge (0–100) that animates to its value. */

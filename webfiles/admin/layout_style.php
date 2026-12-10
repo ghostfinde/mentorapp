@@ -16,12 +16,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $pdo->beginTransaction();
         $previous = db_one('SELECT layout_json FROM mentors WHERE id = ? FOR UPDATE', [$mid]);
         $backgroundImage = $previous ? mentor_background_image_path($previous) : null;
+        $centreImage = $previous ? mentor_centre_image_path($previous) : null;
         $design = $previous ? mentor_layout($previous)['design'] : null;
-        if ($backgroundImage !== null || $design !== null) {
+        if ($backgroundImage !== null || $centreImage !== null || $design !== null) {
             $layout ??= layout_defaults();
             $layout['design'] = $design;
             if ($backgroundImage !== null) {
                 $layout['background_image_path'] = $backgroundImage;
+            }
+            if ($centreImage !== null) {
+                $layout['centre_image_path'] = $centreImage;
             }
         }
         db_exec(

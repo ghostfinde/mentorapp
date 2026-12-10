@@ -49,3 +49,18 @@ data class ScanResult(
     val supportReason: String?     = null,
     val resistanceReason: String?  = null
 ) : Serializable
+
+internal val chartTimeframeNames = mapOf(
+    "AUTO" to "Detect automatically",
+    "M1" to "1 minute",
+    "M5" to "5 minutes",
+    "M15" to "15 minutes",
+    "M30" to "30 minutes",
+    "H1" to "1 hour",
+    "H4" to "4 hours",
+    "D1" to "1 day",
+    "W1" to "1 week"
+)
+
+internal fun chartTimeframeName(value: String): String =
+    chartTimeframeNames[value.trim().uppercase()] ?: value.ifBlank { "Not detected" }

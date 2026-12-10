@@ -19,7 +19,8 @@
     dashboard: ['tools', 'channel', 'quick', 'updates', 'connect'],
     library: ['featured', 'tools', 'channel', 'quick', 'updates', 'connect'],
     community: ['updates', 'tools', 'channel', 'quick', 'featured', 'connect'],
-    studio: ['tools', 'channel', 'quick', 'updates', 'featured', 'connect']
+    studio: ['tools', 'channel', 'quick', 'updates', 'featured', 'connect'],
+    smart: ['centre', 'tools', 'updates', 'featured', 'quick', 'connect']
   };
   const dock = home.querySelector('[data-dock]');
   const greeting = home.querySelector('[data-layout-greeting]');
@@ -32,13 +33,16 @@
     const design = fields.design.value;
     const order = layoutOrders[design] || (home.dataset.template === 'focus'
       ? ['tools', 'channel', 'connect'] : ['channel', 'tools', 'connect']);
+    const channel = sections.get('channel');
+    const centre = sections.get('centre');
+    const smart = design === 'smart';
+    if (smart && channel.parentElement !== centre) centre.append(channel);
     const target = ['brand', ...order].map(key => sections.get(key)).filter(Boolean);
-    const tail = [...sections.values()].filter(section => !target.includes(section));
+    const tail = [...sections.values()].filter(section => !target.includes(section) && !(smart && section === channel));
     const next = [...target, ...tail];
     if (next.some((section, index) => scroll.children[index] !== section)) scroll.append(...next);
-    const channel = sections.get('channel');
     channel.hidden = channel.dataset.signalChannel === 'false' && design !== 'welcome';
-    for (const key of ['quick', 'featured', 'updates']) {
+    for (const key of ['centre', 'quick', 'featured', 'updates']) {
       const section = sections.get(key);
       if (section) section.hidden = !design || !order.includes(key);
     }
@@ -86,7 +90,9 @@
       const label = card.querySelector('[data-layout-title]');
       const subtitle = card.querySelector('[data-layout-subtitle]');
       label.textContent = row.querySelector('[data-layout-tool-title]').value.trim() || label.dataset.default;
-      subtitle.textContent = row.querySelector('[data-layout-tool-subtitle]').value.trim() || subtitle.dataset.default;
+      const customSubtitle = row.querySelector('[data-layout-tool-subtitle]').value.trim();
+      subtitle.textContent = customSubtitle || subtitle.dataset.default;
+      subtitle.toggleAttribute('data-custom', customSubtitle !== '');
       orderedCards.push(card);
     }
     if (orderedCards.some((card, index) => previewGrid.children[index] !== card)) previewGrid.append(...orderedCards);

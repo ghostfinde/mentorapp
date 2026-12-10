@@ -23,6 +23,12 @@
         <item name="android:padding">16dp</item>
     </style>
 
+    <style name="OsTileLabels">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:orientation">vertical</item>
+    </style>
+
     <style name="OsTileIcon">
         <item name="android:layout_width">44dp</item>
         <item name="android:layout_height">44dp</item>

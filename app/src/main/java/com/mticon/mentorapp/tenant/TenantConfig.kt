@@ -49,7 +49,8 @@ data class TenantConfig(
         val toolsOrder: List<String> = DEFAULT_TOOLS,
         val toolLabels: Map<String, Pair<String, String>> = emptyMap(),
         val backgroundImageUrl: String? = null,
-        val design: HomeDesign? = null
+        val design: HomeDesign? = null,
+        val centreImageUrl: String? = null
     ) {
         /** Corner radius multiplier applied to the design's base radii. */
         val cornerScale: Float get() = when (corner) { "sharp" -> 0.3f; "pill" -> 1.6f; else -> 1f }
@@ -90,7 +91,8 @@ data class TenantConfig(
                     toolsOrder = fullOrder,
                     toolLabels = labels,
                     backgroundImageUrl = o.optNullableString("background_image_url").takeIf { background == "image" },
-                    design = HomeDesign.fromKey(o.optNullableString("design"))
+                    design = HomeDesign.fromKey(o.optNullableString("design")),
+                    centreImageUrl = o.optNullableString("centre_image_url")
                 )
             }
         }

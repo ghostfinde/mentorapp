@@ -47,6 +47,13 @@ data class ScanStrategy(
     val tagline: String
 ) : java.io.Serializable {
 
+    internal val nameForDisplay: String get() = when (displayName) {
+        "Smart Money (ICT)" -> "Smart Money Concepts"
+        "Support & Resistance" -> "Support and Resistance"
+        "Supply & Demand" -> "Supply and Demand"
+        else -> displayName
+    }
+
     companion object {
 
         /** The mentor's enabled strategies, in their order; all built-ins when none are set. */

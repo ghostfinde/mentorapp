@@ -9,7 +9,7 @@ $templates = [
     'compact' => ['Compact', 'Stack tools in full-width rows.'],
     'focus' => ['Focus', 'Move the tools above the licence or channel card.'],
 ];
-$appearance = ['background' => 'Background', 'cards' => 'Cards & corners', 'font' => 'Font', 'icons' => 'Icons', 'motion' => 'Motion'];
+$appearance = ['background' => 'Background', 'centre' => 'Centre image', 'cards' => 'Cards & corners', 'font' => 'Font', 'icons' => 'Icons', 'motion' => 'Motion'];
 
 function layout_radio_options(string $name, string $label, array $options, array $layout): void
 {
@@ -49,13 +49,23 @@ function layout_radio_options(string $name, string $label, array $options, array
           <input type="text" id="layout-hero-label" name="hero_label" maxlength="<?= LAYOUT_HERO_LABEL_MAX ?>" value="<?= h($layout['hero_label']) ?>">
         </div>
 
+        <div data-layout-panel="centre">
+          <div class="layout-background-upload">
+            <label for="layout-centre-image">Smart centre image</label>
+            <input type="file" id="layout-centre-image" name="centre_image" accept="image/jpeg,image/png,image/webp,image/gif" aria-describedby="layout-centre-help">
+            <p class="muted small" id="layout-centre-help">Use a wide photo for the top of your Smart home screen. Up to <?= h($maxUploadMb) ?> MB.</p>
+            <label class="inline" data-brand-current="centre_image"<?= $brand['centre_image_url'] ? '' : ' hidden' ?>><input type="checkbox" name="remove_centre_image" value="1"<?= $remove['centre_image'] ? ' checked' : '' ?>> Remove centre image</label>
+          </div>
+        </div>
+
         <div data-layout-panel="background">
           <div class="layout-background-upload">
             <label for="layout-background-image">Background image</label>
             <input type="file" id="layout-background-image" name="background_image" accept="image/jpeg,image/png,image/webp,image/gif" aria-describedby="layout-background-help">
-            <p class="muted small" id="layout-background-help">Used on student home and the rotating channel card · up to <?= h($maxUploadMb) ?> MB</p>
+            <p class="muted small" id="layout-background-help">Used behind your home screen. Some designs also use it on the rotating channel card. Up to <?= h($maxUploadMb) ?> MB.</p>
             <label class="inline" data-brand-current="background_image"<?= $brand['background_image_url'] ? '' : ' hidden' ?>><input type="checkbox" name="remove_background_image" value="1"<?= $remove['background_image'] ? ' checked' : '' ?>> Remove background image</label>
           </div>
+          <p class="muted small" data-smart-background-help hidden>Smart uses a solid backdrop or a custom background image.</p>
           <?php layout_radio_options('background', 'Screen background', ['image' => 'Custom image', 'landscape' => 'Landscape', 'aurora' => 'Aurora', 'stars' => 'Stars', 'gradient' => 'Gradient', 'solid' => 'Solid'], $layout); ?>
           <button class="btn btn-sm layout-edit-content" type="button" data-brand-edit="colours" aria-pressed="false" aria-controls="branding-editor" data-brand-enhanced hidden>Edit brand colours</button>
           <button class="btn btn-sm layout-edit-content" type="button" data-brand-edit="splash" aria-pressed="false" aria-controls="branding-editor" data-brand-enhanced hidden>Edit splash image</button>

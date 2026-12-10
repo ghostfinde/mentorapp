@@ -24,6 +24,7 @@ import com.bumptech.glide.request.target.CustomTarget
 import com.bumptech.glide.request.transition.Transition
 import com.mticon.mentorapp.R
 import com.mticon.mentorapp.api.ApiConfig
+import com.mticon.mentorapp.tenant.HomeDesign
 import com.mticon.mentorapp.tenant.ThemeManager
 import com.mticon.mentorapp.utils.ThemeHelper
 import com.mticon.mentorapp.utils.UiStyle
@@ -85,16 +86,17 @@ class AuroraView @JvmOverloads constructor(
 
     fun readTheme() {
         val layout = ThemeManager.layout(context)
-        mode = layout.background
+        val smart = layout.design == HomeDesign.SMART
+        mode = if (smart && layout.background != "image") "solid" else layout.background
         if (isAttachedToWindow) loadPhoto(ApiConfig.uploadUrl(layout.backgroundImageUrl))
         val c = ThemeHelper.colors(context)
         base = c.background
         c1 = c.primary
         c2 = c.secondary
         c3 = c.accent
-        photoWash = ThemeHelper.adjustColorAlpha(
-            ColorUtils.blendARGB(Color.rgb(12, 21, 24), base, 0.32f), 0.76f
-        )
+        photoWash = if (smart) ThemeHelper.adjustColorAlpha(base, 0.83f) else {
+            ThemeHelper.adjustColorAlpha(ColorUtils.blendARGB(Color.rgb(12, 21, 24), base, 0.32f), 0.76f)
+        }
         updateAnimation()
         invalidate()
     }

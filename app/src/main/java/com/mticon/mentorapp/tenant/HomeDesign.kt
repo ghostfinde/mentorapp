@@ -14,7 +14,8 @@ enum class HomeDesign(
     DASHBOARD("dashboard", "sans-serif-condensed", 20f, 100, 10, 3, 14f),
     LIBRARY("library", "serif", 23f, 106, 12, 4, 16f),
     COMMUNITY("community", "sans-serif-medium", 21f, 116, 13, 5, 20f),
-    STUDIO("studio", "sans-serif-black", 32f, 116, 20, 6, 28f);
+    STUDIO("studio", "sans-serif-black", 32f, 116, 20, 6, 28f),
+    SMART("smart", "sans-serif", 21f, 64, 10, 4, 12f);
 
     companion object {
         fun fromKey(key: String?): HomeDesign? = entries.find { it.key == key }

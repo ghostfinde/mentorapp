@@ -45,6 +45,8 @@
     };
   });
   const selectedSkin = () => form.querySelector('[name=skin]:checked').dataset;
+  const smartPalette = JSON.parse(form.dataset.smartPalette);
+  const activePalette = () => fields.design.value === 'smart' ? smartPalette : selectedSkin();
   const guide = ['identity', 'colours', 'style', 'splash'];
   const titles = {
     identity: 'Name & logo',
@@ -57,10 +59,10 @@
     splash: 'Splash screen'
   };
   const layoutTitles = {
-    template: 'Home layout', content: 'Home content', background: 'Background', cards: 'Cards & corners',
+    template: 'Home layout', content: 'Home content', background: 'Background', centre: 'Centre image', cards: 'Cards & corners',
     font: 'Font', icons: 'Icons', motion: 'Motion', tools: 'Tools', dock: 'Dock'
   };
-  const appearance = ['background', 'cards', 'font', 'icons', 'motion'];
+  const appearance = ['background', 'centre', 'cards', 'font', 'icons', 'motion'];
   const brandGroup = item => panels.find(panel => panel.dataset.brandField === item)?.dataset.brandGroup || item;
   const layoutGroup = item => item === 'template' || item === 'content' ? 'home'
     : appearance.includes(item) ? 'appearance'
@@ -75,8 +77,11 @@
   let screen = 'home';
   let savedDesign = designPicker.dataset.savedDesign;
   let saving = false;
-  const uploads = { logo: '', splash: '', background_image: '' };
-  const backgroundUpload = form.querySelector('[data-brand-current=background_image]');
+  const uploads = { logo: '', splash: '', background_image: '', centre_image: '' };
+  const centreImage = phone.querySelector('[data-brand-centre]');
+  const smartBackgroundHelp = form.querySelector('[data-smart-background-help]');
+  const skinPresets = form.querySelector('.branding-skin-presets');
+  const imageOptions = ['background_image', 'centre_image'];
 
   function makePanelVisible() {
     if (!mobile.matches) return;
@@ -134,7 +139,7 @@
     const url = new URL(location.href);
     if (editingLayout) url.searchParams.set('tab', 'layout');
     else url.searchParams.delete('tab');
-    if (item === 'background' || item === 'style') url.searchParams.set('panel', item);
+    if (['background', 'centre', 'style'].includes(item)) url.searchParams.set('panel', item);
     else url.searchParams.delete('panel');
     if (url.href !== location.href) history.replaceState(null, '', url);
 
@@ -220,8 +225,20 @@
   }
 
   function render() {
-    const skin = selectedSkin();
-    const background = fields.use_background.checked ? fields.background_color.value : skin.background;
+    const design = fields.design.value;
+    const smart = design === 'smart';
+    const skin = activePalette();
+    const customBackground = fields.use_background.checked;
+    const selectedBackground = fields.background_color.value;
+    const background = !customBackground ? skin.background : smart
+      ? 'color-mix(in srgb, ' + skin.background + ' 78%, ' + selectedBackground + ')'
+      : selectedBackground;
+    skinPresets.hidden = smart;
+    smartBackgroundHelp.hidden = !smart;
+    for (const control of colourControls) {
+      control.reset.textContent = smart ? 'Use Smart colour' : 'Use skin colour';
+      if (!control.custom.checked && control.error.hidden) syncColour(control, skin[control.skinKey]);
+    }
     skinLabel.textContent = skin.name;
     const accent = fields.use_accent.checked ? fields.accent_color.value : skin.primary;
     phone.style.setProperty('--phone-accent', accent);
@@ -231,7 +248,6 @@
     phone.style.setProperty('--phone-text', skin.text);
     phone.toggleAttribute('data-custom-background', fields.use_background.checked);
 
-    const design = fields.design.value;
     phone.dataset.design = design;
     designPicker.style.setProperty('--thumbnail-accent', phone.style.getPropertyValue('--phone-accent'));
     designPicker.style.setProperty('--thumbnail-bg', background);
@@ -260,7 +276,10 @@
     } else {
       phone.style.removeProperty('--layout-photo');
     }
-    backgroundUpload.hidden = !saved.background_image_url && !uploads.background_image;
+    imageSource(centreImage, assetUrl('centre_image') || centreImage.dataset.fallback);
+    for (const key of imageOptions) {
+      form.querySelector('[data-brand-current=' + key + ']').hidden = !saved[key + '_url'] && !uploads[key];
+    }
   }
 
   function changeUpload(key) {
@@ -275,12 +294,13 @@
     error.hidden = false;
     status.textContent = '';
     if (!field) return;
-    activate(field === 'background_image' ? 'background' : field);
+    activate(({background_image: 'background', centre_image: 'centre'})[field] || field);
     const input = field === 'name' ? fields.app_name : fields[field];
     input.focus({preventScroll: true});
     makePanelVisible();
   }
 
+  centreImage.addEventListener('error', () => imageSource(centreImage, centreImage.dataset.fallback));
   splashImage.addEventListener('load', () => { splashImage.hidden = false; });
   splashImage.addEventListener('error', () => { splashImage.hidden = true; });
   editButtons.forEach(button => button.addEventListener('click', () => activate(editTarget(button))));
@@ -310,7 +330,7 @@
   for (const control of colourControls) {
     control.reset.addEventListener('click', () => {
       control.custom.checked = false;
-      syncColour(control, selectedSkin()[control.skinKey]);
+      syncColour(control, activePalette()[control.skinKey]);
       form.dispatchEvent(new Event('input', {bubbles: true}));
     });
     control.hex.addEventListener('blur', () => {
@@ -334,11 +354,6 @@
         syncColour(colour, field.value);
       }
       colour.custom.checked = true;
-    }
-    if (field.name === 'skin') {
-      for (const control of colourControls) {
-        if (!control.custom.checked && control.error.hidden) syncColour(control, field.dataset[control.skinKey]);
-      }
     }
     if (field.name?.startsWith('remove_')) {
       const key = field.name.slice(7);

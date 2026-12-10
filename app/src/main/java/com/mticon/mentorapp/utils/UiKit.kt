@@ -109,20 +109,21 @@ object Reveal {
     private const val DURATION_MS = 320L
 
     /** Fades and lifts each visible view in, one short beat after the previous. */
-    fun stagger(vararg views: View?) {
+    fun stagger(vararg views: View?, liftDp: Float = 14f, stepMs: Long = STEP_MS, durationMs: Long = DURATION_MS) {
         val first = views.firstOrNull { it != null } ?: return
         if (UiStyle.motionStyle(first.context) == UiStyle.MotionStyle.REDUCED) return
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !android.animation.ValueAnimator.areAnimatorsEnabled()) return
         var index = 0
         for (v in views) {
             if (v == null || v.visibility != View.VISIBLE) continue
-            val lift = 14f * v.resources.displayMetrics.density
+            val lift = liftDp * v.resources.displayMetrics.density
             v.alpha = 0f
             v.translationY = lift
             v.animate()
                 .alpha(1f)
                 .translationY(0f)
-                .setStartDelay(index * STEP_MS)
-                .setDuration(DURATION_MS)
+                .setStartDelay(index * stepMs)
+                .setDuration(durationMs)
                 .setInterpolator(DecelerateInterpolator())
                 .start()
             index++

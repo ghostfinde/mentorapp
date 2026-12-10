@@ -91,17 +91,18 @@ class HomeDesignContent(private val activity: MainActivity) {
             shortcuts.visibility = View.VISIBLE
             shortcuts.addView(kit.column().apply {
                 layoutParams = margins(kit, design)
-                background = HomeStyler.glass(activity, 12f, 0.13f, 0f)
+                background = supportingSurface(design)
+                val shortcutInk = if (design == HomeDesign.SMART) kit.colors.textSecondary else CARD_SECONDARY
                 val columns = if (activity.resources.configuration.screenWidthDp >= 390 &&
                     activity.resources.configuration.fontScale <= 1.1f) actions.size else 2
                 actions.chunked(columns).forEach { row ->
                     addView(kit.row().apply {
                         row.forEach { (label, open) ->
-                            addView(kit.text(activity.getString(label), 13f, CARD_SECONDARY).apply {
+                            addView(kit.text(activity.getString(label), 13f, shortcutInk).apply {
                                 setPadding(kit.dp(6), kit.dp(6), kit.dp(6), kit.dp(6))
                                 minHeight = kit.dp(48)
                                 gravity = Gravity.CENTER
-                                setFeedback()
+                                setFeedback(design)
                                 isFocusable = true
                                 setOnClickListener { it.tapHaptic(); open() }
                             }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
@@ -236,25 +237,36 @@ class HomeDesignContent(private val activity: MainActivity) {
         layoutParams = margins(kit, design)
         setPadding(kit.dp(12), kit.dp(8), kit.dp(12), kit.dp(8))
         minimumHeight = kit.dp(48)
-        background = HomeStyler.glass(activity, 12f, 0.13f, 0f)
-        setFeedback()
+        background = supportingSurface(design)
+        val detailInk = if (design == HomeDesign.SMART) kit.colors.textSecondary else CARD_SECONDARY
+        setFeedback(design)
         addView(kit.column().apply {
             addView(kit.text(label, 13f, Color.WHITE, bold = true))
-            addView(kit.text(detail, 12f, CARD_SECONDARY).apply {
+            addView(kit.text(detail, 12f, detailInk).apply {
                 maxLines = 1
                 ellipsize = TextUtils.TruncateAt.END
             })
         }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         addView(ImageView(activity).apply {
             setImageResource(R.drawable.ic_os_chevron)
-            imageTintList = ColorStateList.valueOf(CARD_SECONDARY)
+            imageTintList = ColorStateList.valueOf(detailInk)
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         }, LinearLayout.LayoutParams(kit.dp(18), kit.dp(18)))
         isFocusable = true
         setOnClickListener { it.tapHaptic(); open() }
     }
 
-    private fun View.setFeedback() {
+    private fun supportingSurface(design: HomeDesign) = if (design == HomeDesign.SMART) {
+        HomeStyler.surface(activity, 12f)
+    } else {
+        HomeStyler.glass(activity, 12f, 0.13f, 0f)
+    }
+
+    private fun View.setFeedback(design: HomeDesign) {
+        if (design == HomeDesign.SMART) {
+            HomeStyler.smartFeedback(this, resources.displayMetrics.density * 12f)
+            return
+        }
         val value = android.util.TypedValue()
         if (activity.theme.resolveAttribute(android.R.attr.selectableItemBackground, value, true)) {
             foreground = androidx.core.content.ContextCompat.getDrawable(activity, value.resourceId)

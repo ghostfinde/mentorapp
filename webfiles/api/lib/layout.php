@@ -11,6 +11,7 @@ const HOME_DESIGNS = [
     'library' => 'Library',
     'community' => 'Community',
     'studio' => 'Studio',
+    'smart' => 'Smart',
 ];
 
 const LAYOUT_OPTIONS = [
@@ -126,6 +127,14 @@ function mentor_background_image_path(array $mentor): ?string
     $settings = json_decode((string) ($mentor['layout_json'] ?? ''), true);
     $path = $settings['background_image_path'] ?? null;
     return is_string($path) && preg_match('~^backgrounds/[a-f0-9]{24}\.(?:jpg|png|webp|gif)$~D', $path) ? $path : null;
+}
+
+/** The centre image uses its own upload and is independent of the screen background. */
+function mentor_centre_image_path(array $mentor): ?string
+{
+    $settings = json_decode((string) ($mentor['layout_json'] ?? ''), true);
+    $path = $settings['centre_image_path'] ?? null;
+    return is_string($path) && preg_match('~^centres/[a-f0-9]{24}\.(?:jpg|png|webp|gif)$~D', $path) ? $path : null;
 }
 
 /** The mentor's layout, with a default if a selected image has been removed. */

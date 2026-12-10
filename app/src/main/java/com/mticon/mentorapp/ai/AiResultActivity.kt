@@ -459,7 +459,7 @@ class AiResultActivity : AppCompatActivity() {
         tvSignalText.text  = label
         tvSignalText.setTextColor(android.graphics.Color.parseColor(textColor))
         cardSignal.setBackgroundResource(bgRes)
-        tvTimeframe.text   = result.timeframe.uppercase().ifBlank { "—" }
+        tvTimeframe.text = getString(R.string.scanner_timeframe_result, chartTimeframeName(result.timeframe))
 
         // Symbol pill
         if (symbol.isNotEmpty()) {
@@ -489,7 +489,7 @@ class AiResultActivity : AppCompatActivity() {
 
         tvBullPercent.text     = "$bullPct%"
         tvBearPercent.text     = "$bearPct%"
-        tvConfidenceLabel.text = "AI Confidence: ${result.confidence}%"
+        tvConfidenceLabel.text = getString(R.string.scanner_confidence_result, result.confidence)
 
         // Same number the caption held, drawn as a gauge that counts up.
         gaugeConfidence.setConfidence(result.confidence)
@@ -580,7 +580,7 @@ class AiResultActivity : AppCompatActivity() {
         applyReason(tvTpReason,    result.takeProfitReason)
 
         tvRrValue.visibility = if (!result.rrRatio.isNullOrBlank()) {
-            tvRrValue.text = result.rrRatio!!
+            tvRrValue.text = getString(R.string.scanner_risk_reward, result.rrRatio)
             View.VISIBLE
         } else View.GONE
 
@@ -1106,7 +1106,7 @@ class AiResultActivity : AppCompatActivity() {
             result.strategyUsed?.let { appendLine("Strategy   : $it") }
             appendLine("Signal     : $signal")
             appendLine("Confidence : ${result.confidence}%")
-            appendLine("Timeframe  : ${result.timeframe}")
+            appendLine(getString(R.string.scanner_timeframe_result, chartTimeframeName(result.timeframe)))
             if (result.patterns.isNotEmpty())
                 appendLine("Patterns   : ${result.patterns.joinToString(", ")}")
             if (!result.support.isNullOrBlank())    appendLine("Support    : ${result.support}${result.supportReason?.let { "  ($it)" } ?: ""}")
@@ -1114,7 +1114,7 @@ class AiResultActivity : AppCompatActivity() {
             if (!result.entry.isNullOrBlank())      appendLine("Entry      : ${result.entry}${result.entryReason?.let { "  ($it)" } ?: ""}")
             if (!result.stopLoss.isNullOrBlank())   appendLine("Stop Loss  : ${result.stopLoss}${result.stopLossReason?.let { "  ($it)" } ?: ""}")
             if (!result.takeProfit.isNullOrBlank()) appendLine("Take Profit: ${result.takeProfit}${result.takeProfitReason?.let { "  ($it)" } ?: ""}")
-            if (!result.rrRatio.isNullOrBlank())    appendLine("R:R Ratio  : ${result.rrRatio}")
+            if (!result.rrRatio.isNullOrBlank()) appendLine(getString(R.string.scanner_risk_reward, result.rrRatio))
             appendLine("──────────────────────")
             appendLine("\"${result.bias}\"")
             if (!result.strategy.isNullOrBlank())   appendLine("Reason: ${result.strategy}")

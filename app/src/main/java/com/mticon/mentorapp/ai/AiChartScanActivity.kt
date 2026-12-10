@@ -4,7 +4,11 @@ import android.Manifest
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.ColorStateList
 import android.graphics.Bitmap
+import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.InsetDrawable
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -14,13 +18,13 @@ import android.util.Base64
 import android.util.Log
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ArrayAdapter
 import android.widget.EditText
 import android.widget.HorizontalScrollView
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
-import android.widget.Toast
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
@@ -28,18 +32,25 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
+import androidx.core.graphics.ColorUtils
 import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
+import com.google.android.material.button.MaterialButton
 import com.mticon.mentorapp.R
+import com.mticon.mentorapp.tenant.HomeDesign
+import com.mticon.mentorapp.tenant.ThemeManager
+import com.mticon.mentorapp.ui.HomeStyler
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
 import java.io.File
+import com.mticon.mentorapp.utils.Reveal
 import com.mticon.mentorapp.utils.UiFeedback
 import com.mticon.mentorapp.utils.tapHaptic
-import com.mticon.mentorapp.views.ScanRadarView
-import com.mticon.mentorapp.utils.Reveal
+import com.mticon.mentorapp.utils.ThemeHelper
+import androidx.core.view.WindowCompat
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import androidx.core.view.ViewCompat
@@ -51,19 +62,25 @@ class AiChartScanActivity : AppCompatActivity() {
     private val TAG = "AiChartScan"
 
     // ─── Existing views ──────────────────────────────────────────────────
+    private val colours by lazy {
+        val palette = ThemeHelper.colors(this)
+        if (ThemeManager.layout(this).design == HomeDesign.SMART) palette else palette.copy(
+            background = getColor(R.color.ai_bg_dark),
+            cardBackground = getColor(R.color.ai_card_bg),
+            textSecondary = getColor(R.color.ai_text_secondary)
+        )
+    }
+    private val accentInk by lazy { ColorUtils.blendARGB(colours.primary, Color.WHITE, 0.55f) }
+
     private lateinit var tvFreeScansLabel: TextView
-    private lateinit var tvFreeScansCount: TextView
     private lateinit var imgPreview: ImageView
     private lateinit var layoutPlaceholder: LinearLayout
-    private lateinit var btnCamera: LinearLayout
-    private lateinit var btnGallery: LinearLayout
-    private lateinit var btnScan: LinearLayout
-    private lateinit var tvScanBtnLabel: TextView
+    private lateinit var btnScan: MaterialButton
     private lateinit var loadingOverlay: View
     private lateinit var progressBar: ProgressBar
     private lateinit var tvLoading: TextView
     private lateinit var tvLoadingStage: TextView
-    private lateinit var scanRadar: ScanRadarView
+    private var imageLoadJob: Job? = null
 
     /** Cycles the stage captions while the model works. */
     private var stageJob: Job? = null
@@ -106,7 +123,7 @@ class AiChartScanActivity : AppCompatActivity() {
         private const val KEY_STRATEGY = "last_strategy"
         private const val KEY_TIMEFRAME = "last_timeframe"
 
-        private val TIMEFRAMES = listOf("AUTO", "M1", "M5", "M15", "M30", "H1", "H4", "D1", "W1")
+        private val TIMEFRAMES = chartTimeframeNames.keys.toList()
     }
 
     private val cameraLauncher =
@@ -145,11 +162,15 @@ class AiChartScanActivity : AppCompatActivity() {
 
         loadLastSelections()
         bindViews()
+        styleScreen()
         applyWindowInsets()
         setupClickListeners()
         refreshScanCounter()
         refreshSelectorLabels()
         setScanButtonReady(false)
+        if (savedInstanceState == null) {
+            Reveal.stagger(findViewById(R.id.scanCandlestickArtwork), liftDp = 6f, durationMs = 250)
+        }
     }
 
     override fun onResume() {
@@ -157,52 +178,86 @@ class AiChartScanActivity : AppCompatActivity() {
         refreshScanCounter()
     }
 
-    /**
-     * Keeps the hero clear of the status bar and the scroll clear of the nav bar.
-     *
-     * Padding the hero rather than setting fitsSystemWindows on the root lets
-     * the hero gradient run all the way to the top of the screen while its text
-     * starts below the clock — the header looks full-bleed and stays readable.
-     *
-     * requestApplyInsets is not optional: the first inset dispatch happens
-     * during the initial layout pass, which can be before this listener is
-     * attached, and without it the listener silently never fires.
-     */
     private fun applyWindowInsets() {
-        val hero = findViewById<View>(R.id.scanHero)
+        val header = findViewById<View>(R.id.scanHero)
         val content = findViewById<View>(R.id.scanContent)
-        val heroBasePadding = hero.paddingTop
-        val contentBasePadding = content.paddingBottom
+        val root = findViewById<View>(R.id.scanRoot)
+        val contentBottom = content.paddingBottom
 
-        ViewCompat.setOnApplyWindowInsetsListener(content) { _, insets ->
-            val bars = insets.getInsets(
-                WindowInsetsCompat.Type.statusBars() or WindowInsetsCompat.Type.navigationBars()
-            )
-            hero.updatePadding(top = heroBasePadding + bars.top)
-            content.updatePadding(bottom = contentBasePadding + bars.bottom)
+        ViewCompat.setOnApplyWindowInsetsListener(root) { _, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+            root.updatePadding(left = bars.left, right = bars.right)
+            header.updatePadding(top = bars.top)
+            content.updatePadding(bottom = contentBottom + bars.bottom)
             insets
         }
+        WindowCompat.getInsetsController(window, root).apply {
+            isAppearanceLightStatusBars = false
+            isAppearanceLightNavigationBars = false
+        }
+        window.statusBarColor = Color.TRANSPARENT
+        window.navigationBarColor = colours.background
+        ViewCompat.requestApplyInsets(root)
+    }
 
-        // Transparent so the hero gradient shows through behind the clock.
-        window.statusBarColor = android.graphics.Color.TRANSPARENT
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density + 0.5f).toInt()
 
-        ViewCompat.requestApplyInsets(content)
+    private fun scanSurface(fill: Int, outlined: Boolean = false) = GradientDrawable().apply {
+        cornerRadius = dp(12).toFloat()
+        setColor(fill)
+        if (outlined) setStroke(dp(1), ColorUtils.blendARGB(fill, Color.WHITE, 0.13f))
+    }
+
+    private fun styleScreen() {
+        findViewById<View>(R.id.scanRoot).setBackgroundColor(colours.background)
+        listOf(R.id.tvScannerTitle, R.id.scanPlaceholderText, R.id.scanSettingsHeading).forEach { id ->
+            ViewCompat.setAccessibilityHeading(findViewById(id), true)
+        }
+        listOf(R.id.scanBalance, R.id.scanSettings, R.id.scanImageCard, R.id.scanLoadingCard).forEach { id ->
+            val view = findViewById<View>(id)
+            view.background = scanSurface(colours.cardBackground, outlined = id == R.id.scanImageCard)
+            if (id == R.id.scanImageCard) view.clipToOutline = true
+        }
+        findViewById<MaterialButton>(R.id.btnBack).styleScanButton(Color.WHITE)
+        listOf(R.id.btnHistory, R.id.btnBuyScans).forEach { id ->
+            findViewById<MaterialButton>(id).styleScanButton(accentInk)
+        }
+        listOf(R.id.btnTakePhoto, R.id.btnChooseGallery).forEach { id ->
+            findViewById<MaterialButton>(id).styleScanButton(Color.WHITE, colours.cardBackground, outlined = true)
+        }
+        listOf(btnPickSymbol, btnPickStrategy, findViewById<View>(R.id.btnPickTimeframe)).forEach { row ->
+            HomeStyler.smartFeedback(row, dp(10).toFloat())
+        }
+        listOf(R.id.tvSymbolValue, R.id.tvStrategyValue, R.id.tvTimeframeValue, R.id.scanEducationNotice,
+            R.id.tvLoadingStage, R.id.scanPlaceholderHint).forEach { id ->
+            findViewById<TextView>(id).setTextColor(colours.textSecondary)
+        }
+        listOf(R.id.scanSymbolIcon, R.id.scanStrategyIcon, R.id.scanTimeframeIcon).forEach { id ->
+            findViewById<ImageView>(id).imageTintList = ColorStateList.valueOf(accentInk)
+        }
+        progressBar.indeterminateTintList = ColorStateList.valueOf(accentInk)
+    }
+
+    private fun MaterialButton.styleScanButton(ink: Int, fill: Int = Color.TRANSPARENT, outlined: Boolean = false) {
+        setTextColor(ink)
+        iconTint = ColorStateList.valueOf(ink)
+        backgroundTintList = ColorStateList.valueOf(fill)
+        if (outlined) {
+            strokeWidth = dp(1)
+            strokeColor = ColorStateList.valueOf(ColorUtils.blendARGB(fill, Color.WHITE, 0.13f))
+        }
+        HomeStyler.smartFeedback(this, dp(12).toFloat(), ink)
     }
 
     private fun bindViews() {
         tvFreeScansLabel  = findViewById(R.id.tvFreeScansLabel)
-        tvFreeScansCount  = findViewById(R.id.tvFreeScansCount)
         imgPreview        = findViewById(R.id.imgChartPreview)
         layoutPlaceholder = findViewById(R.id.layoutImagePlaceholder)
-        btnCamera         = findViewById(R.id.btnTakePhoto)
-        btnGallery        = findViewById(R.id.btnChooseGallery)
         btnScan           = findViewById(R.id.btnScanChart)
-        tvScanBtnLabel    = findViewById(R.id.tvScanBtnLabel)
         loadingOverlay    = findViewById(R.id.loadingOverlay)
         progressBar       = findViewById(R.id.progressBarScan)
         tvLoading         = findViewById(R.id.tvLoadingMessage)
         tvLoadingStage    = findViewById(R.id.tvLoadingStage)
-        scanRadar         = findViewById(R.id.scanRadar)
 
         btnPickSymbol     = findViewById(R.id.btnPickSymbol)
         tvSymbolValue     = findViewById(R.id.tvSymbolValue)
@@ -211,12 +266,13 @@ class AiChartScanActivity : AppCompatActivity() {
     }
 
     private fun setupClickListeners() {
-        btnCamera.setOnClickListener       { checkCameraPermissionAndLaunch() }
-        btnGallery.setOnClickListener      { launchGallery() }
-        findViewById<View>(R.id.btnTradingView)?.setOnClickListener {
+        findViewById<View>(R.id.btnTakePhoto).setOnClickListener { checkCameraPermissionAndLaunch() }
+        findViewById<View>(R.id.btnChooseGallery).setOnClickListener { launchGallery() }
+        findViewById<View>(R.id.btnBuyScans).setOnClickListener { openStore("") }
+        findViewById<View>(R.id.btnOpenChart).setOnClickListener {
             tradingViewLauncher.launch(Intent(this, TradingViewCaptureActivity::class.java))
         }
-        btnScan.setOnClickListener         { it.tapHaptic(); Reveal.pressFeedback(it) { startScan() } }
+        btnScan.setOnClickListener { it.tapHaptic(); startScan() }
         btnPickSymbol.setOnClickListener   { showSymbolDialog() }
         btnPickStrategy.setOnClickListener { showStrategyDialog() }
         findViewById<View>(R.id.btnPickTimeframe)?.setOnClickListener { showTimeframeDialog() }
@@ -232,203 +288,158 @@ class AiChartScanActivity : AppCompatActivity() {
     private fun loadLastSelections() {
         selectedSymbol   = prefs.getString(KEY_SYMBOL, "") ?: ""
         selectedStrategy = ScanStrategy.resolve(this, prefs.getString(KEY_STRATEGY, null))
-        selectedTimeframe = prefs.getString(KEY_TIMEFRAME, "AUTO") ?: "AUTO"
+        selectedTimeframe = prefs.getString(KEY_TIMEFRAME, null)?.takeIf { it in TIMEFRAMES } ?: "AUTO"
     }
 
     private fun refreshSelectorLabels() {
-        tvSymbolValue.text   = if (selectedSymbol.isBlank()) "Auto-detect" else selectedSymbol
-        tvStrategyValue.text = "${selectedStrategy.emoji}  ${selectedStrategy.displayName}"
-        findViewById<TextView>(R.id.tvTimeframeValue)?.text =
-            if (selectedTimeframe == "AUTO") "Auto-detect" else selectedTimeframe
-        findViewById<TextView>(R.id.tvScannerTitle)?.text =
-            com.mticon.mentorapp.tenant.ThemeManager.scannerName(this).uppercase()
+        tvSymbolValue.text = selectedSymbol.ifBlank { getString(R.string.scanner_detect_automatically) }
+        tvStrategyValue.text = selectedStrategy.nameForDisplay
+        findViewById<TextView>(R.id.tvTimeframeValue).text = if (selectedTimeframe == "AUTO") {
+            getString(R.string.scanner_detect_automatically)
+        } else {
+            chartTimeframeName(selectedTimeframe)
+        }
+
+        val scannerName = ThemeManager.scannerName(this)
+        findViewById<TextView>(R.id.tvScannerTitle).text = if (scannerName.equals("AI Chart Scanner", ignoreCase = true)) {
+            getString(R.string.scanner_title)
+        } else {
+            scannerName
+        }
     }
 
     private fun showTimeframeDialog() {
-        val labels = TIMEFRAMES.map { if (it == "AUTO") "Auto-detect from chart" else it }.toTypedArray()
+        val labels = TIMEFRAMES.map { key ->
+            if (key == "AUTO") getString(R.string.scanner_detect_automatically) else chartTimeframeName(key)
+        }.toTypedArray()
         AlertDialog.Builder(this)
-            .setTitle("Chart timeframe")
-            .setSingleChoiceItems(labels, TIMEFRAMES.indexOf(selectedTimeframe).coerceAtLeast(0)) { d, which ->
+            .setTitle(R.string.scanner_timeframe)
+            .setSingleChoiceItems(labels, TIMEFRAMES.indexOf(selectedTimeframe)) { dialog, which ->
                 selectedTimeframe = TIMEFRAMES[which]
                 prefs.edit().putString(KEY_TIMEFRAME, selectedTimeframe).apply()
                 refreshSelectorLabels()
-                d.dismiss()
+                dialog.dismiss()
             }
             .setNegativeButton("Cancel", null)
             .show()
-            .also { styleDialog(it) }
+            .also(::styleDialog)
     }
 
-    /**
-     * Symbol dialog — typed broker symbol with quick-pick chips and Auto-detect option.
-     * Wrapped in our dark themed container so it matches the rest of the AI Scanner UI
-     * instead of the default light AlertDialog look.
-     */
-    private fun showSymbolDialog() {
+    private fun showSymbolDialog(scanImage: String? = null) {
         val explanation = TextView(this).apply {
-            text = "Type the EXACT symbol your broker uses.\n" +
-                    "The AI will recognize it (XAUUSDm = Gold, EURUSDm = EUR/USD, etc).\n\n" +
-                    "Leave blank or tap AUTO-DETECT for AI to identify the chart."
-            textSize = 12f
-            setTextColor(0xFFAAAAAA.toInt())
-            setPadding(0, 0, 0, 16)
-        }
-
-        val input = EditText(this).apply {
-            setText(selectedSymbol)
-            hint = "e.g. XAUUSDm, EURUSD, BTCUSD#"
-            setSelection(text.length)
-            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS
-            setTextColor(getColor(R.color.ai_accent_cyan))
-            setHintTextColor(0xFF666666.toInt())
-            textSize = 18f
-            setPadding(40, 30, 40, 30)
-        }
-
-        val suggestionsLabel = TextView(this).apply {
-            text = "QUICK PICK"
-            textSize = 10f
-            letterSpacing = 0.2f
-            setTextColor(getColor(R.color.ai_accent_cyan))
-            setPadding(0, 20, 0, 8)
-        }
-
-        val chipRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        TradingPairs.SUGGESTIONS.forEach { sym ->
-            val chip = TextView(this).apply {
-                text     = sym
-                textSize = 12f
-                setTextColor(getColor(R.color.ai_accent_cyan))
-                setPadding(28, 12, 28, 12)
-                background = getDrawable(R.drawable.bg_ai_pill_cyan)
-                isClickable = true
-                isFocusable = true
-                val lp = LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.WRAP_CONTENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT
-                ).also { it.setMargins(0, 0, 12, 0) }
-                layoutParams = lp
-                setOnClickListener {
-                    input.setText(sym)
-                    input.setSelection(sym.length)
-                }
+            text = if (scanImage == null) {
+                "Enter the exact symbol from your broker, or let the scanner identify it."
+            } else {
+                "Enter the exact symbol from your broker if you want to place a trade from the result."
             }
-            chipRow.addView(chip)
+            textSize = 14f
+            setTextColor(colours.textSecondary)
         }
-
-        val chipScroll = HorizontalScrollView(this).apply {
-            isHorizontalScrollBarEnabled = false
-            addView(chipRow)
+        val input = EditText(this).apply {
+            isSingleLine = true
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS
+            hint = "For example, XAUUSDm"
+            setText(selectedSymbol)
+            setSelection(text.length)
+            setTextColor(Color.WHITE)
+            setHintTextColor(colours.textSecondary)
+            backgroundTintList = ColorStateList.valueOf(colours.textSecondary)
         }
-
+        val suggestions = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            TradingPairs.SUGGESTIONS.forEach { symbol ->
+                val option = TextView(context).apply {
+                    text = symbol
+                    textSize = 13f
+                    gravity = android.view.Gravity.CENTER
+                    minHeight = dp(48)
+                    setPadding(dp(10), 0, dp(10), 0)
+                    setTextColor(accentInk)
+                    background = scanSurface(colours.background)
+                    isFocusable = true
+                    HomeStyler.smartFeedback(this, dp(12).toFloat())
+                    setOnClickListener {
+                        input.setText(symbol)
+                        input.setSelection(symbol.length)
+                    }
+                }
+                val params = LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+                ).apply { marginEnd = dp(6) }
+                addView(option, params)
+            }
+        }
         val container = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(56, 24, 56, 0)
+            setPadding(dp(20), dp(6), dp(20), 0)
             addView(explanation)
             addView(input)
-            addView(suggestionsLabel)
-            addView(chipScroll)
+            addView(HorizontalScrollView(context).apply { addView(suggestions) })
         }
 
-        AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_NoActionBar)
-            .setTitle("Trading Symbol")
+        val builder = AlertDialog.Builder(this)
+            .setTitle(R.string.scanner_trading_symbol)
             .setView(container)
-            .setPositiveButton("Save") { _, _ ->
-                selectedSymbol = input.text.toString().trim().uppercase()
-                prefs.edit().putString(KEY_SYMBOL, selectedSymbol).apply()
-                refreshSelectorLabels()
+            .setPositiveButton(if (scanImage == null) "Save symbol" else "Save and scan", null)
+            .setNegativeButton("Cancel", null)
+        if (scanImage == null) {
+            builder.setNeutralButton(R.string.scanner_detect_automatically) { _, _ -> saveSymbol("") }
+        }
+        val dialog = builder.show()
+        styleDialog(dialog)
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+            val symbol = input.text.toString().trim().uppercase()
+            if (symbol.isBlank() && scanImage != null) {
+                input.error = "Enter a trading symbol."
+                input.requestFocus()
+            } else {
+                saveSymbol(symbol)
+                dialog.dismiss()
+                if (scanImage != null) performScan(scanImage)
             }
-            .setNeutralButton("Auto-detect") { _, _ ->
-                selectedSymbol = ""
-                prefs.edit().putString(KEY_SYMBOL, "").apply()
+        }
+    }
+
+    private fun saveSymbol(symbol: String) {
+        selectedSymbol = symbol
+        prefs.edit().putString(KEY_SYMBOL, symbol).apply()
+        refreshSelectorLabels()
+    }
+
+    private fun showStrategyDialog() {
+        val strategies = ScanStrategy.available(this)
+        val labels = strategies.map { strategy ->
+            "${strategy.nameForDisplay}\n${strategy.tagline.replace("FVGs", "fair value gaps").replace(" + ", " and ")}"
+        }
+        val adapter = object : ArrayAdapter<String>(this, android.R.layout.simple_list_item_single_choice, labels) {
+            override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
+                return (super.getView(position, convertView, parent) as TextView).apply {
+                    setSingleLine(false)
+                    minHeight = dp(56)
+                    setPadding(dp(16), dp(8), dp(12), dp(8))
+                    setTextColor(Color.WHITE)
+                    textSize = 14f
+                }
+            }
+        }
+        AlertDialog.Builder(this)
+            .setTitle(R.string.scanner_strategy)
+            .setSingleChoiceItems(adapter, strategies.indexOfFirst { it.key == selectedStrategy.key }) { dialog, which ->
+                selectedStrategy = strategies[which]
+                prefs.edit().putString(KEY_STRATEGY, selectedStrategy.key).apply()
                 refreshSelectorLabels()
+                dialog.dismiss()
             }
             .setNegativeButton("Cancel", null)
             .show()
-            .also { dialog ->
-                styleDialog(dialog)
-                dialog.window?.setBackgroundDrawableResource(R.drawable.bg_strategy_dialog)
-                val w = (resources.displayMetrics.widthPixels * 0.92f).toInt()
-                dialog.window?.setLayout(w, ViewGroup.LayoutParams.WRAP_CONTENT)
-            }
-    }
-
-    /**
-     * Custom dark-themed strategy picker — replaces the stock setSingleChoiceItems
-     * dialog. Each strategy is rendered as a glowing card with emoji icon, name,
-     * tagline, and a cyan tick indicator on the selected one.
-     */
-    private fun showStrategyDialog() {
-        val view      = layoutInflater.inflate(R.layout.dialog_strategy_picker, null)
-        val container = view.findViewById<LinearLayout>(R.id.layoutStrategies)
-        val btnCancel = view.findViewById<TextView>(R.id.btnCancel)
-
-        val dialog = AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_NoActionBar)
-            .setView(view)
-            .create()
-
-        // Make the dialog window itself transparent so our rounded background shows through.
-        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
-
-        // Build a card per strategy
-        val cardViews = mutableListOf<View>()
-        ScanStrategy.available(this).forEachIndexed { index, strategy ->
-            val card = layoutInflater.inflate(R.layout.item_strategy_card, container, false)
-
-            card.findViewById<TextView>(R.id.tvIcon).text    = strategy.emoji
-            card.findViewById<TextView>(R.id.tvName).text    = strategy.displayName
-            card.findViewById<TextView>(R.id.tvTagline).text = strategy.tagline
-
-            val indicatorFrame = card.findViewById<View>(R.id.indicatorFrame)
-            val indicatorTick  = card.findViewById<TextView>(R.id.indicatorTick)
-
-            // Initial selected state
-            val isSelected = strategy == selectedStrategy
-            card.isSelected = isSelected
-            indicatorFrame.setBackgroundResource(
-                if (isSelected) R.drawable.bg_strategy_check_on
-                else            R.drawable.bg_strategy_check_off
-            )
-            indicatorTick.visibility = if (isSelected) View.VISIBLE else View.GONE
-
-            card.setOnClickListener {
-                // Update visual selection across all cards immediately
-                cardViews.forEachIndexed { i, c ->
-                    val ind    = c.findViewById<View>(R.id.indicatorFrame)
-                    val tick   = c.findViewById<TextView>(R.id.indicatorTick)
-                    val active = i == index
-                    c.isSelected = active
-                    ind.setBackgroundResource(
-                        if (active) R.drawable.bg_strategy_check_on
-                        else        R.drawable.bg_strategy_check_off
-                    )
-                    tick.visibility = if (active) View.VISIBLE else View.GONE
-                }
-
-                // Save and auto-close so the user sees the tick land before dismiss
-                selectedStrategy = strategy
-                prefs.edit().putString(KEY_STRATEGY, selectedStrategy.key).apply()
-                refreshSelectorLabels()
-                card.postDelayed({ dialog.dismiss() }, 180)
-            }
-
-            container.addView(card)
-            cardViews.add(card)
-        }
-
-        btnCancel.setOnClickListener { dialog.dismiss() }
-
-        dialog.show()
-
-        // Constrain the dialog width so it doesn't stretch full-screen on tablets
-        val widthPx = (resources.displayMetrics.widthPixels * 0.92f).toInt()
-        dialog.window?.setLayout(widthPx, ViewGroup.LayoutParams.WRAP_CONTENT)
+            .also(::styleDialog)
     }
 
     private fun styleDialog(dialog: AlertDialog) {
-        dialog.getButton(AlertDialog.BUTTON_POSITIVE)?.setTextColor(getColor(R.color.ai_accent_cyan))
-        dialog.getButton(AlertDialog.BUTTON_NEUTRAL)?.setTextColor(getColor(R.color.ai_ranging))
-        dialog.getButton(AlertDialog.BUTTON_NEGATIVE)?.setTextColor(0xFFAAAAAA.toInt())
+        dialog.window?.setBackgroundDrawable(InsetDrawable(scanSurface(colours.cardBackground), dp(12)))
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE)?.setTextColor(accentInk)
+        dialog.getButton(AlertDialog.BUTTON_NEUTRAL)?.setTextColor(accentInk)
+        dialog.getButton(AlertDialog.BUTTON_NEGATIVE)?.setTextColor(colours.textSecondary)
     }
 
     // ─── Camera / Gallery ────────────────────────────────────────────────
@@ -468,27 +479,40 @@ class AiChartScanActivity : AppCompatActivity() {
     }
 
     private fun handleImageUri(uri: Uri) {
-        layoutPlaceholder.isVisible = false
-        imgPreview.isVisible        = true
-        imgPreview.setImageURI(uri)
+        imageLoadJob?.cancel()
+        selectedBase64 = null
+        setScanButtonReady(false)
+        imgPreview.isVisible = false
+        layoutPlaceholder.isVisible = true
+        val placeholder = findViewById<TextView>(R.id.scanPlaceholderText)
+        placeholder.text = "Preparing chart image…"
 
-        lifecycleScope.launch(Dispatchers.IO) {
+        imageLoadJob = lifecycleScope.launch {
             try {
-                val bmp = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                    android.graphics.ImageDecoder.decodeBitmap(
-                        android.graphics.ImageDecoder.createSource(contentResolver, uri)
-                    )
-                } else {
-                    @Suppress("DEPRECATION")
-                    MediaStore.Images.Media.getBitmap(contentResolver, uri)
+                val (preview, encoded) = withContext(Dispatchers.IO) {
+                    val bitmap = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                        android.graphics.ImageDecoder.decodeBitmap(
+                            android.graphics.ImageDecoder.createSource(contentResolver, uri)
+                        )
+                    } else {
+                        @Suppress("DEPRECATION")
+                        MediaStore.Images.Media.getBitmap(contentResolver, uri)
+                    }
+                    val resized = resizeBitmap(bitmap, IMAGE_MAX_PX)
+                    val output = ByteArrayOutputStream()
+                    resized.compress(Bitmap.CompressFormat.JPEG, 80, output)
+                    resized to Base64.encodeToString(output.toByteArray(), Base64.NO_WRAP)
                 }
-                val resized = resizeBitmap(bmp, IMAGE_MAX_PX)
-                val out     = ByteArrayOutputStream()
-                resized.compress(Bitmap.CompressFormat.JPEG, 80, out)
-                selectedBase64 = Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP)
-                withContext(Dispatchers.Main) { setScanButtonReady(true) }
-            } catch (e: Exception) {
-                withContext(Dispatchers.Main) { toast("Failed to load image: ${e.message}") }
+                selectedBase64 = encoded
+                imgPreview.setImageBitmap(preview)
+                layoutPlaceholder.isVisible = false
+                imgPreview.isVisible = true
+                setScanButtonReady(true)
+            } catch (error: CancellationException) {
+                throw error
+            } catch (_: Exception) {
+                placeholder.setText(R.string.scanner_image_empty)
+                toast("Could not load the chart image. Choose another image.")
             }
         }
     }
@@ -511,6 +535,7 @@ class AiChartScanActivity : AppCompatActivity() {
      * scan still runs (analysis-only mode) but they know the trade-off.
      */
     private fun startScan() {
+        if (scanInFlight) return
         val b64 = selectedBase64 ?: run {
             toast("Please select a chart image first")
             return
@@ -524,122 +549,17 @@ class AiChartScanActivity : AppCompatActivity() {
         performScan(b64)
     }
 
-    /**
-     * Pre-scan dialog: warns the user that no symbol is set, explains why this
-     * matters for auto-execute, and offers three paths forward.
-     */
     private fun showSymbolPromptBeforeScan(b64: String) {
-        AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_NoActionBar)
-            .setTitle("Which Symbol Are You Analysing?")
+        AlertDialog.Builder(this)
+            .setTitle("Choose a trading symbol")
             .setMessage(
-                "No symbol is selected.\n\n" +
-                        "The AI can still analyse this chart, but to AUTO-EXECUTE the " +
-                        "trade on your broker app afterwards, it needs to know the EXACT " +
-                        "symbol you're trading (e.g. XAUUSDm for Gold, EURUSDm for EUR/USD).\n\n" +
-                        "Tap ENTER SYMBOL to set it now, or SCAN ANYWAY for analysis only " +
-                        "(execute button won't run without a symbol)."
+                "You can analyse the chart now. To place a trade from the result, enter the exact symbol your broker uses."
             )
-            .setPositiveButton("Enter Symbol") { _, _ -> showInlineSymbolPromptThenScan(b64) }
-            .setNeutralButton("Scan Anyway") { _, _ -> performScan(b64) }
+            .setPositiveButton("Enter symbol") { _, _ -> showSymbolDialog(b64) }
+            .setNeutralButton("Scan for analysis only") { _, _ -> performScan(b64) }
             .setNegativeButton("Cancel", null)
             .show()
-            .also { dialog ->
-                styleDialog(dialog)
-                dialog.window?.setBackgroundDrawableResource(R.drawable.bg_strategy_dialog)
-                val w = (resources.displayMetrics.widthPixels * 0.92f).toInt()
-                dialog.window?.setLayout(w, ViewGroup.LayoutParams.WRAP_CONTENT)
-            }
-    }
-
-    /**
-     * Inline symbol entry dialog with quick-pick chips. On confirm, the symbol
-     * is saved to prefs and the scan kicks off immediately — no need to tap
-     * Scan again.
-     */
-    private fun showInlineSymbolPromptThenScan(b64: String) {
-        val explanation = TextView(this).apply {
-            text = "Type the EXACT symbol your broker uses for this chart.\n\n" +
-                    "Examples: XAUUSDm (Gold), EURUSDm (EUR/USD), BTCUSD#, US30, NAS100"
-            textSize = 12f
-            setTextColor(0xFFAAAAAA.toInt())
-            setPadding(0, 0, 0, 16)
-        }
-
-        val input = EditText(this).apply {
-            hint = "e.g. XAUUSDm"
-            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS
-            setTextColor(getColor(R.color.ai_accent_cyan))
-            setHintTextColor(0xFF666666.toInt())
-            textSize = 20f
-            setPadding(40, 30, 40, 30)
-        }
-
-        val suggestionsLabel = TextView(this).apply {
-            text = "QUICK PICK"
-            textSize = 10f
-            letterSpacing = 0.2f
-            setTextColor(getColor(R.color.ai_accent_cyan))
-            setPadding(0, 20, 0, 8)
-        }
-
-        val chipRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        TradingPairs.SUGGESTIONS.forEach { sym ->
-            val chip = TextView(this).apply {
-                text = sym
-                textSize = 12f
-                setTextColor(getColor(R.color.ai_accent_cyan))
-                setPadding(28, 12, 28, 12)
-                background = getDrawable(R.drawable.bg_ai_pill_cyan)
-                isClickable = true
-                isFocusable = true
-                val lp = LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.WRAP_CONTENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT
-                ).also { it.setMargins(0, 0, 12, 0) }
-                layoutParams = lp
-                setOnClickListener {
-                    input.setText(sym)
-                    input.setSelection(sym.length)
-                }
-            }
-            chipRow.addView(chip)
-        }
-        val chipScroll = HorizontalScrollView(this).apply {
-            isHorizontalScrollBarEnabled = false
-            addView(chipRow)
-        }
-
-        val container = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(56, 24, 56, 0)
-            addView(explanation)
-            addView(input)
-            addView(suggestionsLabel)
-            addView(chipScroll)
-        }
-
-        AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_NoActionBar)
-            .setTitle("Symbol to Trade")
-            .setView(container)
-            .setPositiveButton("Save & Scan") { _, _ ->
-                val sym = input.text.toString().trim().uppercase()
-                if (sym.isBlank()) {
-                    toast("Symbol cannot be empty. Tap Cancel and use Scan Anyway for analysis only.")
-                    return@setPositiveButton
-                }
-                selectedSymbol = sym
-                prefs.edit().putString(KEY_SYMBOL, selectedSymbol).apply()
-                refreshSelectorLabels()
-                performScan(b64)
-            }
-            .setNegativeButton("Cancel", null)
-            .show()
-            .also { dialog ->
-                styleDialog(dialog)
-                dialog.window?.setBackgroundDrawableResource(R.drawable.bg_strategy_dialog)
-                val w = (resources.displayMetrics.widthPixels * 0.92f).toInt()
-                dialog.window?.setLayout(w, ViewGroup.LayoutParams.WRAP_CONTENT)
-            }
+            .also(::styleDialog)
     }
 
     /**
@@ -660,7 +580,7 @@ class AiChartScanActivity : AppCompatActivity() {
         lifecycleScope.launch {
             val symLabel = if (selectedSymbol.isBlank()) "" else " · $selectedSymbol"
             scanInFlight = true
-            showLoading(true, "Analysing$symLabel with ${selectedStrategy.displayName}…")
+            showLoading(true, "Analysing$symLabel with ${selectedStrategy.nameForDisplay}…")
 
             try {
                 val outcome = ScanApiClient.analyze(
@@ -675,7 +595,7 @@ class AiChartScanActivity : AppCompatActivity() {
                 if (outcome.balance == 0) {
                     UiFeedback.info(
                         this@AiChartScanActivity,
-                        "That was your last scan. Top up in the Scan Store to keep scanning."
+                        "That was your last scan. Buy more scans in the Scan Store to keep scanning."
                     )
                 }
 
@@ -746,47 +666,30 @@ class AiChartScanActivity : AppCompatActivity() {
     }
 
     private fun renderBalance(balance: Int) {
-        tvFreeScansLabel.text = "SCANS LEFT"
-        when {
-            balance < 0 -> {
-                tvFreeScansCount.text = "—"
-                tvFreeScansCount.setTextColor(getColor(R.color.ai_text_secondary))
-                tvFreeScansCount.setOnClickListener { openStore("") }
-            }
-            balance == 0 -> {
-                tvFreeScansCount.text = "TOP UP →"
-                tvFreeScansCount.setTextColor(getColor(R.color.ai_bearish))
-                tvFreeScansCount.setOnClickListener { openStore("") }
-            }
-            else -> {
-                tvFreeScansCount.text = if (balance == 1) "Last scan" else "$balance scans"
-                tvFreeScansCount.setTextColor(
-                    getColor(if (balance <= 2) R.color.ai_ranging else R.color.ai_accent_cyan)
-                )
-                tvFreeScansCount.setOnClickListener { openStore("") }
-            }
+        tvFreeScansLabel.text = if (balance < 0) {
+            getString(R.string.scanner_balance_unknown)
+        } else {
+            getString(R.string.scanner_balance, balance)
         }
     }
 
     private fun setScanButtonReady(ready: Boolean) {
-        btnScan.alpha       = if (ready) 1f else 0.4f
-        btnScan.isEnabled   = ready
-        tvScanBtnLabel.text = if (ready) "⬡  SCAN CHART" else "⬡  SELECT A CHART FIRST"
+        val fill = if (ready) colours.primary else colours.cardBackground
+        val actionInk = if (ColorUtils.calculateContrast(Color.WHITE, colours.primary) >= 4.5) Color.WHITE else Color.BLACK
+        btnScan.isEnabled = ready
+        btnScan.styleScanButton(if (ready) actionInk else colours.textSecondary, fill)
+
+        val openChart = findViewById<MaterialButton>(R.id.btnOpenChart)
+        openChart.styleScanButton(
+            ink = if (ready) accentInk else actionInk,
+            fill = if (ready) colours.background else colours.primary
+        )
     }
 
-    /**
-     * Shows the scanning state.
-     *
-     * Also runs the radar sweep over the user's chart and rolls a set of stage
-     * captions. The captions are timed, not reported — the vision API gives no
-     * progress signal, so they describe the phases the request genuinely goes
-     * through rather than pretending to measure it. They never claim completion;
-     * the real result replaces them.
-     */
+    /** These captions describe the scan in progress while the service prepares its response. */
     private fun showLoading(show: Boolean, msg: String = "") {
         loadingOverlay.isVisible = show
-        tvLoading.text           = msg
-        scanRadar.isScanning     = show
+        tvLoading.text = msg
 
         stageJob?.cancel()
         if (!show) {
