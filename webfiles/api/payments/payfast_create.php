@@ -4,7 +4,7 @@
  * → { success, reference, sandbox, checkout_url, return_url, cancel_url }
  */
 require_once __DIR__ . '/../lib/bootstrap.php';
-require_once __DIR__ . '/../lib/mentor_eft.php';
+require_once __DIR__ . '/../lib/student_commerce.php';
 api_start();
 require_method('POST');
 
@@ -37,7 +37,11 @@ if ($kind === 'scan_pack') {
 } else {
     fail('BAD_INPUT', 'Unknown purchase type.', 400);
 }
-$amount = round((float) $item['price_zar'], 2);
+$price = $kind === 'scan_pack' ? student_checkout_price($item, 'ZAR') : $item['price_zar'];
+if ($price === null) {
+    fail('RAND_PRICE_UNAVAILABLE', 'Rand pricing is temporarily unavailable.', 503);
+}
+$amount = round((float) $price, 2);
 if ($amount < 5.00) {
     fail('BAD_INPUT', 'This item cannot be bought online (PayFast minimum is R5).', 400);
 }

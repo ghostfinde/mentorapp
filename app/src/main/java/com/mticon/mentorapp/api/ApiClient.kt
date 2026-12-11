@@ -81,6 +81,7 @@ object ApiClient {
             val form = MultipartBody.Builder().setType(MultipartBody.FORM)
                 .addFormDataPart("action", "proof")
                 .addFormDataPart("reference", reference)
+                .addFormDataPart("supports_usd", "1")
                 .apply { if (requestId != null) addFormDataPart("request_id", requestId) }
                 .addFormDataPart("proof", "payment-proof", bytes.toRequestBody("application/octet-stream".toMediaType()))
                 .build()

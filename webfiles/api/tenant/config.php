@@ -18,4 +18,4 @@ if (!$m) {
 if ($m['status'] !== 'active') {
     fail('MENTOR_INACTIVE', "This mentor's app is not active right now. Ask your mentor for a new code.", 403);
 }
-ok(['tenant' => tenant_config($m)]);
+ok(['tenant' => tenant_config($m, input_bool('supports_usd'))]);

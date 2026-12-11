@@ -129,7 +129,8 @@ data class TenantConfig(
         val name: String,
         val scans: Int,
         val priceZar: Double,
-        val popular: Boolean
+        val popular: Boolean,
+        val priceUsd: Double? = null
     ) {
         val priceLabel: String get() = if (priceZar % 1.0 == 0.0) "R${priceZar.toInt()}" else "R%.2f".format(priceZar)
     }
@@ -234,7 +235,8 @@ data class TenantConfig(
                     name = o.optString("name", "$scans scans"),
                     scans = scans,
                     priceZar = o.optDouble("price_zar", 0.0),
-                    popular = o.optBoolean("popular", false)
+                    popular = o.optBoolean("popular", false),
+                    priceUsd = o.optDouble("price_usd").takeIf { it.isFinite() && it > 0 }
                 )
             }
         }

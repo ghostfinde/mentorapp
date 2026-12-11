@@ -53,7 +53,7 @@ function checkout_field(array $form, string $method, string $field): string
   <?= csrf_field() ?>
   <div class="grid2">
     <fieldset class="card checkout-method">
-      <legend>Bank transfer</legend>
+      <legend>Bank transfer (ZAR)</legend>
       <label class="inline"><input type="checkbox" name="method[bank][enabled]" value="1"<?= checked(!empty($form['bank']['enabled'])) ?>> Offer bank transfer</label>
       <div class="checkout-fields">
       <?php foreach (array_diff_key(MENTOR_EFT_FIELDS, ['whatsapp' => true]) as $field => $label): ?>
@@ -62,7 +62,7 @@ function checkout_field(array $form, string $method, string $field): string
       </div>
     </fieldset>
     <fieldset class="card checkout-method">
-      <legend>PayShap</legend>
+      <legend>PayShap (ZAR)</legend>
       <label class="inline"><input type="checkbox" name="method[payshap][enabled]" value="1"<?= checked(!empty($form['payshap']['enabled'])) ?>> Offer PayShap</label>
       <label>Registered cellphone number or ShapID
         <input type="text" name="method[payshap][shap_id]" maxlength="80" placeholder="0821234567@bank" autocapitalize="none" spellcheck="false" value="<?= checkout_field($form, 'payshap', 'shap_id') ?>">
@@ -86,16 +86,33 @@ function checkout_field(array $form, string $method, string $field): string
       <p class="muted small">Your rate sets the amount shown to the student at checkout.</p>
     </fieldset>
     <fieldset class="card checkout-method">
-      <legend>Payment link</legend>
+      <legend>Payment link (ZAR)</legend>
       <label class="inline"><input type="checkbox" name="method[link][enabled]" value="1"<?= checked(!empty($form['link']['enabled'])) ?>> Offer a payment link</label>
       <label>Secure checkout link<input type="url" name="method[link][url]" maxlength="500" placeholder="https://" value="<?= checkout_field($form, 'link', 'url') ?>"></label>
       <label>Instructions<textarea name="method[link][instructions]" rows="3" maxlength="2000"><?= checkout_field($form, 'link', 'instructions') ?></textarea></label>
     </fieldset>
     <fieldset class="card checkout-method">
-      <legend>Other payment method</legend>
+      <legend>Other payment method (ZAR)</legend>
       <label class="inline"><input type="checkbox" name="method[other][enabled]" value="1"<?= checked(!empty($form['other']['enabled'])) ?>> Offer another method</label>
       <label>Payment method name<input type="text" name="method[other][label]" maxlength="50" value="<?= checkout_field($form, 'other', 'label') ?>"></label>
       <label>Instructions<textarea name="method[other][instructions]" rows="3" maxlength="2000"><?= checkout_field($form, 'other', 'instructions') ?></textarea></label>
+    </fieldset>
+  </div>
+  <h2>International payments (USD)</h2>
+  <p class="muted">Enable a method that can receive US dollars. When you set a USD base price, South African clients can pay the converted rand amount using one of your ZAR methods.</p>
+  <div class="grid2">
+    <fieldset class="card checkout-method">
+      <legend>USD payment link</legend>
+      <label class="inline"><input type="checkbox" name="method[link_usd][enabled]" value="1"<?= checked(!empty($form['link_usd']['enabled'])) ?>> Offer a USD payment link</label>
+      <label>USD checkout link<input type="url" name="method[link_usd][url]" maxlength="500" placeholder="https://" value="<?= checkout_field($form, 'link_usd', 'url') ?>"></label>
+      <p class="muted small">Use a link where clients can enter the USD amount shown on their order.</p>
+      <label>Instructions<textarea name="method[link_usd][instructions]" rows="3" maxlength="2000"><?= checkout_field($form, 'link_usd', 'instructions') ?></textarea></label>
+    </fieldset>
+    <fieldset class="card checkout-method">
+      <legend>Other USD payment method</legend>
+      <label class="inline"><input type="checkbox" name="method[other_usd][enabled]" value="1"<?= checked(!empty($form['other_usd']['enabled'])) ?>> Offer another USD method</label>
+      <label>Payment method name<input type="text" name="method[other_usd][label]" maxlength="50" value="<?= checkout_field($form, 'other_usd', 'label') ?>"></label>
+      <label>USD payment instructions<textarea name="method[other_usd][instructions]" rows="3" maxlength="2000" placeholder="For example, include the details for an international bank transfer."><?= checkout_field($form, 'other_usd', 'instructions') ?></textarea></label>
     </fieldset>
   </div>
   <div class="card">

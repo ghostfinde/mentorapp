@@ -15,8 +15,8 @@ android {
         applicationId = "com.mticon.mentorapp"
         minSdk = 24
         targetSdk = 35
-        versionCode = 13
-        versionName = "1.0.12"
+        versionCode = 14
+        versionName = "1.0.13"
 
         buildConfigField("String", "MENTORAPP_WEB_URL", "\"https://mentorapp.co.za/\"")
         buildConfigField("String", "MENTORAPP_SOCKET_URL", "\"https://mentorapp.co.za:3000\"")

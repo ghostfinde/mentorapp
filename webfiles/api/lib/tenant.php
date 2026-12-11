@@ -84,7 +84,7 @@ function mentor_strategy_for_scan(int $mentorId, string $key): ?array
 }
 
 /** The tenant object for GET tenant/config.php. */
-function tenant_config(array $m): array
+function tenant_config(array $m, bool $supportsUsd = false): array
 {
     $mid = (int) $m['id'];
 
@@ -99,8 +99,30 @@ function tenant_config(array $m): array
     }
 
     $packs = [];
-    foreach (db_all('SELECT id, name, scans, price_zar, popular FROM scan_packs WHERE mentor_id = ? AND active = 1 ORDER BY sort_order, price_zar', [$mid]) as $p) {
-        $packs[] = ['id' => (string) $p['id'], 'name' => $p['name'], 'scans' => (int) $p['scans'], 'price_zar' => (float) $p['price_zar'], 'popular' => (int) $p['popular'] === 1];
+    $storedPacks = db_all('SELECT id, name, scans, price_zar, price_usd, popular FROM scan_packs WHERE mentor_id = ? AND active = 1 ORDER BY sort_order, id', [$mid]);
+    $payfastEnabled = !empty(mentor_eft_config()['payfast_enabled']);
+    $localCheckout = $payfastEnabled;
+    $usdCheckout = false;
+    if (array_filter(array_column($storedPacks, 'price_usd'))) {
+        require_once __DIR__ . '/student_commerce.php';
+        if (student_commerce_installed()) {
+            $config = scan_checkout_config($mid);
+            $localCheckout = $localCheckout || scan_checkout_currency_methods($config, 'ZAR');
+            $usdCheckout = $supportsUsd && scan_checkout_currency_methods($config, 'USD');
+        }
+    }
+    foreach ($storedPacks as $pack) {
+        $usdBase = (float) $pack['price_usd'] > 0;
+        $zar = $usdBase ? ($localCheckout ? student_checkout_price($pack, 'ZAR') : null) : $pack['price_zar'];
+        $usd = $usdBase && $usdCheckout ? $pack['price_usd'] : null;
+        if ($zar === null && $usd === null) {
+            continue;
+        }
+        $packs[] = [
+            'id' => (string) $pack['id'], 'name' => $pack['name'], 'scans' => (int) $pack['scans'],
+            'price_zar' => $zar === null ? null : (float) $zar, 'price_usd' => $usd,
+            'popular' => (int) $pack['popular'] === 1,
+        ];
     }
 
     $plans = [];
@@ -138,7 +160,7 @@ function tenant_config(array $m): array
         'disclaimer' => trim((string) $m['disclaimer']) !== '' ? $m['disclaimer'] : DEFAULT_DISCLAIMER,
         'scan_packs' => $packs,
         'subscription_plans' => $plans,
-        'payfast_checkout_enabled' => !empty(mentor_eft_config()['payfast_enabled']),
+        'payfast_checkout_enabled' => $payfastEnabled,
         'free_scans' => (int) $m['free_scans'],
         'layout' => mentor_layout($m) + [
             'background_image_url' => upload_url(mentor_background_image_path($m)),

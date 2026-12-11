@@ -33,6 +33,9 @@ Run each upgrade file **once, in order**, on a database imported from an older `
 * `database/upgrade_007.sql` — adds Telegram and Discord contact links to **Modules & support** and links proofs sent from chat to their purchases.
 * `database/upgrade_008.sql` — adds one-at-a-time licence issuance and a subscription policy per key. Apply it before updating the PHP files. Confirmed licence purchases add credits. Existing keys keep their product policy, and unassigned purchased keys can be used one at a time for the same product and type.
 
+* `database/upgrade_009.sql` — adds student licence purchases to the payment proof workflow.
+* `database/upgrade_010.sql` — adds optional USD prices for scan packs and one-time licences and records USD order amounts. Apply it before updating the PHP files. In **Mentor billing → Payment methods & terms**, enable a USD payment method, then enter USD base prices on scan packs and licences. The server calculates rand prices from a cached [Frankfurter reference rate](https://frankfurter.dev/) and locks the payable amount on each new order. Android checkout uses ZAR in South Africa and USD elsewhere. Rand-only items are available in South Africa.
+
 ### Upgrade 002 details
 
 If you already imported the first `mentorapp.sql`:

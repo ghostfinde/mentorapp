@@ -2,6 +2,7 @@
 /** Mentor-collected scan checkout, scoped to the signed-in student and mentor. */
 
 require_once __DIR__ . '/mentor_eft.php';
+require_once __DIR__ . '/checkout_fx.php';
 
 function student_commerce_installed(): bool
 {
@@ -41,6 +42,8 @@ function scan_checkout_input(array $input): array
         'usdt' => ['wallet' => 128, 'network' => 60, 'rate' => 20],
         'link' => ['url' => 500, 'instructions' => 2000],
         'other' => ['label' => 50, 'instructions' => 2000],
+        'link_usd' => ['url' => 500, 'instructions' => 2000],
+        'other_usd' => ['label' => 50, 'instructions' => 2000],
     ];
     $form = [];
     foreach ($fields as $key => $limits) {
@@ -101,43 +104,94 @@ function scan_checkout_methods(array $data): array
         }
         $methods['usdt'] = ['label' => 'USDT', 'network' => $network, 'wallet' => $wallet, 'rate' => $rate];
     }
-    $link = is_array($data['link'] ?? null) ? $data['link'] : [];
-    if (!empty($link['enabled'])) {
+    foreach (['link' => 'ZAR', 'link_usd' => 'USD'] as $key => $currency) {
+        $link = is_array($data[$key] ?? null) ? $data[$key] : [];
+        if (empty($link['enabled'])) {
+            continue;
+        }
         $url = clean_str($link['url'] ?? '', 500);
         $parts = parse_url($url);
         if (!is_valid_url($url) || ($parts['scheme'] ?? '') !== 'https' || isset($parts['user']) || isset($parts['pass'])) {
-            throw new DomainException('Enter a full HTTPS payment link.');
+            throw new DomainException('Enter a full HTTPS payment link for ' . $currency . '.');
         }
-        $methods['link'] = ['label' => 'Payment link', 'url' => $url, 'instructions' => clean_str($link['instructions'] ?? '', 2000)];
+        $methods[$key] = [
+            'label' => 'Payment link', 'url' => $url,
+            'instructions' => clean_str($link['instructions'] ?? '', 2000), 'currency' => $currency,
+        ];
     }
-    $other = is_array($data['other'] ?? null) ? $data['other'] : [];
-    if (!empty($other['enabled'])) {
+    foreach (['other' => 'ZAR', 'other_usd' => 'USD'] as $key => $currency) {
+        $other = is_array($data[$key] ?? null) ? $data[$key] : [];
+        if (empty($other['enabled'])) {
+            continue;
+        }
         $label = clean_str($other['label'] ?? '', 50);
         $instructions = clean_str($other['instructions'] ?? '', 2000);
         if ($label === '' || $instructions === '') {
-            throw new DomainException('Name the other payment method and explain how students should pay.');
+            throw new DomainException('Name the ' . $currency . ' payment method and explain how students should pay.');
         }
-        $methods['other'] = ['label' => $label, 'instructions' => $instructions];
+        $methods[$key] = ['label' => $label, 'instructions' => $instructions, 'currency' => $currency];
     }
     return $methods;
 }
 
-function scan_checkout_quote(array $pack, array $config): array
+function student_checkout_usd_price(string $price): ?string
 {
+    if ($price === '') {
+        return null;
+    }
+    if (!preg_match('/\A[0-9]{1,8}(?:\.[0-9]{1,2})?\z/', $price)) {
+        throw new DomainException('Enter a valid USD price with up to two decimal places.');
+    }
+    return (float) $price > 0 ? $price : null;
+}
+
+function scan_checkout_currency_methods(array $config, string $currency): array
+{
+    return array_filter($config['methods'], static fn(array $method): bool => ($method['currency'] ?? 'ZAR') === $currency);
+}
+
+function student_checkout_price(array $pack, string $currency): ?string
+{
+    if ($currency === 'ZAR' && (float) ($pack['price_usd'] ?? 0) > 0) {
+        $rate = checkout_usd_zar_rate();
+        $amount = $rate ? (float) $pack['price_usd'] * $rate['rate'] : 0;
+    } else {
+        $amount = (float) ($pack[$currency === 'USD' ? 'price_usd' : 'price_zar'] ?? 0);
+    }
+    $rounded = round($amount, 2);
+    return $rounded >= 0.01 && $rounded <= 99999999.99 ? number_format($rounded, 2, '.', '') : null;
+}
+
+function scan_checkout_quote(array $pack, array $config, string $currency = 'ZAR'): array
+{
+    $priceKey = $currency === 'USD' ? 'price_usd' : 'price_zar';
+    $price = student_checkout_price($pack, $currency);
+    if ($price === null) {
+        if ($currency === 'ZAR' && (float) ($pack['price_usd'] ?? 0) > 0) {
+            fail('RAND_PRICE_UNAVAILABLE', 'Rand pricing is temporarily unavailable. Try again or choose USD when offered.', 503);
+        }
+        fail('ITEM_NOT_FOUND', 'That item is no longer available in the selected currency.', 404);
+    }
+    $methods = scan_checkout_currency_methods($config, $currency);
     $quote = [
         'order_kind' => $pack['order_kind'] ?? 'scan',
         'pack_id' => (int) $pack['id'],
         'pack_name' => $pack['name'],
         'scans' => (int) $pack['scans'],
-        'price_zar' => number_format((float) $pack['price_zar'], 2, '.', ''),
+        'currency' => $currency,
+        $priceKey => $price,
         'terms' => $config['terms'],
         'methods' => [],
     ];
-    foreach ($config['methods'] as $key => $method) {
+    foreach ($methods as $key => $method) {
         $quote['methods'][] = ['id' => $key, 'label' => $method['label']];
     }
-    // Requote if the pack, destination, rate or terms changed before the purchase.
-    $quote['version'] = hash('sha256', json_encode([$quote, $config['methods']], JSON_THROW_ON_ERROR));
+    if ($currency === 'ZAR' && (float) ($pack['price_usd'] ?? 0) > 0) {
+        $quote['base_price_usd'] = $pack['price_usd'];
+        $quote['exchange_rate'] = checkout_usd_zar_rate();
+    }
+    // Requote if the selected price, destination, rate or terms changed.
+    $quote['version'] = hash('sha256', json_encode([$quote, $methods], JSON_THROW_ON_ERROR));
     return $quote;
 }
 
@@ -173,18 +227,25 @@ function scan_checkout_instructions(array $method, string $price): array
     return $method;
 }
 
-const SCAN_ORDER_FIELDS = 'id, mentor_id, student_id, reference, pack_id, pack_name, scans, amount_zar, payment_method,
+const SCAN_ORDER_FIELDS = 'id, mentor_id, student_id, reference, pack_id, pack_name, scans, amount_zar, amount_usd, payment_method,
     accepted_terms, accepted_at, status, proof_mime, proof_version, proof_uploaded_at, review_note, reviewed_at, updated_at,
     order_kind, licence_id, purchase_device_id';
 
+function scan_order_price_label(array $row): string
+{
+    return $row['amount_usd'] !== null ? 'US$' . $row['amount_usd'] : 'R' . $row['amount_zar'];
+}
+
 function scan_order_format(array $row, bool $full = false): array
 {
+    $usd = $row['amount_usd'] !== null;
     $result = [
         'reference' => $row['reference'],
         'order_kind' => $row['order_kind'],
         'pack_name' => $row['pack_name'],
         'scans' => (int) $row['scans'],
-        'price_zar' => $row['amount_zar'],
+        'currency' => $usd ? 'USD' : 'ZAR',
+        ($usd ? 'price_usd' : 'price_zar') => $usd ? $row['amount_usd'] : $row['amount_zar'],
         'status' => $row['status'],
         'has_proof' => $row['proof_uploaded_at'] !== null,
         'review_note' => $row['review_note'],
@@ -218,14 +279,14 @@ function student_licence_products(array $mentor): array
     }
     $mid = (int) $mentor['id'];
     $balance = mentor_credits($mid)['licence'];
-    $products = db_all('SELECT p.id, p.name, p.description, p.price,
+    $products = db_all('SELECT p.id, p.name, p.description, p.price, p.price_usd,
         EXISTS (SELECT 1 FROM licenses l WHERE l.mentor_id = p.mentor_id AND l.product_id = p.id
           AND COALESCE(l.subscription_required, p.requires_subscription) = 0 AND ' . LICENCE_UNASSIGNED_STOCK . ') AS old_stock
-        FROM products p WHERE p.mentor_id = ? AND p.active = 1 AND p.price > 0 ORDER BY p.name', [$mid]);
+        FROM products p WHERE p.mentor_id = ? AND p.active = 1 AND (p.price > 0 OR p.price_usd > 0) ORDER BY p.name', [$mid]);
     return array_map(static function (array $product) use ($balance): array {
         return [
             'id' => (int) $product['id'], 'name' => $product['name'], 'description' => $product['description'],
-            'scans' => 0, 'price_zar' => $product['price'], 'order_kind' => 'licence',
+            'scans' => 0, 'price_zar' => $product['price'], 'price_usd' => $product['price_usd'], 'order_kind' => 'licence',
             'in_stock' => $balance > 0 || (bool) $product['old_stock'],
         ];
     }, $products);
@@ -239,7 +300,7 @@ function student_checkout_item(array $mentor, int $id, string $kind): ?array
         }
         return null;
     }
-    return db_one('SELECT id, name, scans, price_zar FROM scan_packs WHERE id = ? AND mentor_id = ? AND active = 1',
+    return db_one('SELECT id, name, scans, price_zar, price_usd FROM scan_packs WHERE id = ? AND mentor_id = ? AND active = 1',
         [$id, $mentor['id']]);
 }
 
@@ -260,7 +321,7 @@ function student_licence_activation(int $mid, array $student, string $device, st
 }
 
 function scan_checkout_create(array $mentor, array $student, int $packId, string $methodId, string $version, string $requestId,
-    string $kind = 'scan', string $device = ''): array
+    string $kind = 'scan', string $device = '', string $currency = 'ZAR'): array
 {
     $mid = (int) $mentor['id'];
     $sid = (int) $student['id'];
@@ -280,13 +341,16 @@ function scan_checkout_create(array $mentor, array $student, int $packId, string
     }
     $pack = student_checkout_item($mentor, $packId, $kind);
     $config = scan_checkout_config($mid);
-    if (!$pack || ($kind === 'scan' && (int) $pack['scans'] < 1) || (float) $pack['price_zar'] <= 0 || !isset($config['methods'][$methodId])) {
+    $usd = $currency === 'USD';
+    $priceKey = $usd ? 'price_usd' : 'price_zar';
+    $methods = scan_checkout_currency_methods($config, $currency);
+    if (!$pack || ($kind === 'scan' && (int) $pack['scans'] < 1) || !isset($methods[$methodId])) {
         fail('ITEM_NOT_FOUND', 'That item or payment method is no longer available.', 404);
     }
     if ($kind === 'licence' && !$pack['in_stock']) {
         fail('LICENCE_UNAVAILABLE', 'Your mentor has no licence stock for this robot. Contact them before paying.', 409);
     }
-    $quote = scan_checkout_quote($pack, $config);
+    $quote = scan_checkout_quote($pack, $config, $currency);
     if (!hash_equals($quote['version'], $version)) {
         fail('CHECKOUT_CHANGED', 'The price, payment details or terms changed. Review the updated checkout.', 409);
     }
@@ -294,14 +358,16 @@ function scan_checkout_create(array $mentor, array $student, int $packId, string
         fail('PACK_UNAVAILABLE', 'Your mentor needs to restock this pack. Contact them before paying.', 409);
     }
     $reference = ($kind === 'licence' ? 'LIC-' : 'SCAN-') . strtoupper(random_hex(8));
-    $method = scan_checkout_instructions($config['methods'][$methodId], $quote['price_zar']);
+    $amount = $quote[$priceKey];
+    $method = scan_checkout_instructions($methods[$methodId], $amount);
     db_exec(
-        'INSERT INTO student_scan_orders (mentor_id, student_id, reference, request_id, pack_id, pack_name, scans, amount_zar,
+        'INSERT INTO student_scan_orders (mentor_id, student_id, reference, request_id, pack_id, pack_name, scans, amount_zar, amount_usd,
          payment_method, accepted_terms, accepted_at, updated_at, order_kind, purchase_device_id)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
          ON DUPLICATE KEY UPDATE id = id',
-        [$mid, $sid, $reference, $requestId, $packId, $pack['name'], $quote['scans'], $quote['price_zar'],
-            json_encode($method, JSON_THROW_ON_ERROR), $config['terms'], now(), now(), $kind, $kind === 'licence' ? $device : null]
+        [$mid, $sid, $reference, $requestId, $packId, $pack['name'], $quote['scans'], $usd ? '0.00' : $amount,
+            $usd ? $amount : null, json_encode($method, JSON_THROW_ON_ERROR), $config['terms'], now(), now(),
+            $kind, $kind === 'licence' ? $device : null]
     );
     return db_one('SELECT ' . SCAN_ORDER_FIELDS . ' FROM student_scan_orders WHERE mentor_id = ? AND student_id = ? AND request_id = ?',
         [$mid, $sid, $requestId]) ?? throw new RuntimeException('Could not recover the created order.');
@@ -313,7 +379,7 @@ function scan_order_upload(int $mid, int $sid, string $reference, array $proof, 
     $pdo = db();
     $pdo->beginTransaction();
     try {
-        $order = db_one('SELECT id, reference, pack_name, amount_zar, status, order_kind FROM student_scan_orders
+        $order = db_one('SELECT id, reference, pack_name, amount_zar, amount_usd, status, order_kind FROM student_scan_orders
             WHERE mentor_id = ? AND student_id = ? AND reference = ? FOR UPDATE', [$mid, $sid, $reference]);
         if (!$order) {
             $pdo->rollBack();
@@ -365,7 +431,7 @@ function scan_order_notify_proof(int $mentorId, array $order): void
         $isLicence = $order['order_kind'] === 'licence';
         $subject = $isLicence ? 'MentorApp licence payment ready for review' : 'MentorApp scan pack payment ready for review';
         $body = "A student submitted payment proof.\n\n"
-            . $order['pack_name'] . ' (R' . $order['amount_zar'] . ")\n"
+            . $order['pack_name'] . ' (' . scan_order_price_label($order) . ")\n"
             . "Payment reference " . $order['reference'] . "\n\n"
             . ($isLicence ? "Sign in to verify the payment and activate the student’s licence.\n"
                 : "Sign in to verify the payment and approve the scan allocation.\n")

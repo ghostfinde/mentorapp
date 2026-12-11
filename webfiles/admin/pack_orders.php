@@ -86,7 +86,7 @@ if ($ready && $id === 0) {
         $params[] = $status;
     }
     $rows = db_all(
-        "SELECT o.id, o.reference, o.pack_name, o.order_kind, o.amount_zar, o.status, u.name AS member_name
+        "SELECT o.id, o.reference, o.pack_name, o.order_kind, o.amount_zar, o.amount_usd, o.status, u.name AS member_name
          FROM student_scan_orders o JOIN students s ON s.id = o.student_id AND s.mentor_id = o.mentor_id
          LEFT JOIN users u ON u.id = s.user_id WHERE $where
          ORDER BY o.status = 'review' DESC, o.updated_at DESC, o.id DESC LIMIT $limit OFFSET $offset", $params
@@ -126,7 +126,7 @@ admin_header($id > 0 ? 'Review student payment' : 'Mentor billing', ['assets/ban
           <dt>Reference</dt><dd><strong><?= h($order['reference']) ?></strong> <button class="btn btn-sm" type="button" data-copy="<?= h($order['reference']) ?>">Copy</button></dd>
           <dt>Student</dt><dd><?= h($order['member_name'] ?: 'Student #' . $order['student_id']) ?></dd>
           <dt>Email</dt><dd><?= h($order['member_email'] ?: '—') ?></dd>
-          <dt>Price</dt><dd><?= money($order['amount_zar']) ?></dd>
+          <dt>Price</dt><dd><?= h(scan_order_price_label($order)) ?></dd>
           <?php if ($isLicence): ?>
             <dt>Type</dt><dd>One-time licence</dd>
           <?php else: ?>
@@ -232,7 +232,7 @@ admin_header($id > 0 ? 'Review student payment' : 'Mentor billing', ['assets/ban
             ?>
           <a class="commerce-order" href="<?= h($orderUrl) ?>">
             <div><strong><?= h($row['pack_name']) ?></strong><span class="muted small"><?= h($itemLabel . ' · ' . ($row['member_name'] ?: 'Student') . ' · ' . $row['reference']) ?></span></div>
-            <div><strong><?= money($row['amount_zar']) ?></strong><span class="badge<?= $badgeStyle ?>"><?= h($statusLabels[$row['status']]) ?></span></div>
+            <div><strong><?= h(scan_order_price_label($row)) ?></strong><span class="badge<?= $badgeStyle ?>"><?= h($statusLabels[$row['status']]) ?></span></div>
           </a>
         <?php endforeach; ?>
       </div>

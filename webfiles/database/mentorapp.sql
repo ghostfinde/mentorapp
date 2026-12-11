@@ -141,6 +141,7 @@ CREATE TABLE scan_packs (
   name VARCHAR(80) NOT NULL,
   scans INT NOT NULL,
   price_zar DECIMAL(10,2) NOT NULL,
+  price_usd DECIMAL(10,2) NULL,
   popular TINYINT(1) NOT NULL DEFAULT 0,
   active TINYINT(1) NOT NULL DEFAULT 1,
   sort_order INT NOT NULL DEFAULT 0,
@@ -241,6 +242,7 @@ CREATE TABLE IF NOT EXISTS student_scan_orders (
   pack_name VARCHAR(80) NOT NULL,
   scans INT NOT NULL,
   amount_zar DECIMAL(10,2) NOT NULL,
+  amount_usd DECIMAL(10,2) NULL,
   payment_method TEXT NOT NULL,
   accepted_terms TEXT NOT NULL,
   accepted_at DATETIME NOT NULL,
@@ -380,6 +382,7 @@ CREATE TABLE products (
   logo_path VARCHAR(255) NULL,
   platform VARCHAR(40) NOT NULL DEFAULT 'MT5',
   price DECIMAL(10,2) NOT NULL DEFAULT 0,
+  price_usd DECIMAL(10,2) NULL,
   api_code VARCHAR(40) NOT NULL,
   requires_subscription TINYINT(1) NOT NULL DEFAULT 0,
   -- 'mentor' = students trade the mentor's volume; 'student' = default_lots is sent and the app's own lot settings apply

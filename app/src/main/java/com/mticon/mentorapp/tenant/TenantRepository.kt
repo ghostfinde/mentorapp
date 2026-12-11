@@ -69,7 +69,7 @@ object TenantRepository {
         val clean = normalise(code)
         if (clean.length < 3) return Result.InvalidCode("Enter the code your mentor gave you.")
         return try {
-            val json = ApiClient.get(context, ApiConfig.TENANT_CONFIG, mapOf("code" to clean))
+            val json = ApiClient.get(context, ApiConfig.TENANT_CONFIG, mapOf("code" to clean, "supports_usd" to "1"))
             val cfg = TenantConfig.fromJson(json)
             save(context, clean, json)
             Result.Success(cfg)
@@ -88,7 +88,7 @@ object TenantRepository {
     suspend fun refresh(context: Context): TenantConfig? {
         val code = mentorCode(context) ?: return null
         return try {
-            val json = ApiClient.get(context, ApiConfig.TENANT_CONFIG, mapOf("code" to code))
+            val json = ApiClient.get(context, ApiConfig.TENANT_CONFIG, mapOf("code" to code, "supports_usd" to "1"))
             if (mentorCode(context) == code) save(context, code, json)
             _config.value
         } catch (e: CancellationException) {

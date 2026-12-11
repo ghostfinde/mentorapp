@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/inc/bootstrap.php';
 require_once __DIR__ . '/inc/layout.php';
+require_once __DIR__ . '/../api/lib/student_commerce.php';
 
 $mentor = require_mentor();
 $mid = (int) $mentor['id'];
@@ -52,7 +53,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         $price = post_str('price', 40);
         if ($price !== '' && !preg_match('/\A[0-9]{1,8}(?:\.[0-9]{1,2})?\z/', $price)) {
-            flash('error', 'Enter a valid student licence price in rand, or leave it blank to hide online checkout.');
+            flash('error', 'Enter a valid rand-only licence price, or leave it blank.');
+            redirect('products.php' . ($id ? '?edit=' . $id : ''));
+        }
+        try {
+            $priceUsd = student_checkout_usd_price(post_str('price_usd', 40));
+        } catch (DomainException $error) {
+            flash('error', $error->getMessage());
             redirect('products.php' . ($id ? '?edit=' . $id : ''));
         }
         $dup = db_val('SELECT id FROM products WHERE api_code = ? AND id <> ?', [$api, $id]);
@@ -79,14 +86,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $lotsMode = post_str('lots_mode', 10) === 'student' ? 'student' : 'mentor';
         $defLots = max(0.01, min(100, round(post_float('default_lots', 0.01), 2)));
         $expDays = max(0, min(3660, post_int('default_expiry_days', 365)));
-        $vals = [$name, post_str('description', 5000) ?: null, $image, $logo, post_str('platform', 40) ?: 'MT5', $price === '' ? '0.00' : $price, $api, post_bool('requires_subscription'), post_bool('active'),
+        $vals = [$name, post_str('description', 5000) ?: null, $image, $logo, post_str('platform', 40) ?: 'MT5', $price === '' ? '0.00' : $price, $priceUsd, $api, post_bool('requires_subscription'), post_bool('active'),
                  $lotsMode, $defLots, $expDays, 1];
         if ($existing) {
-            db_exec('UPDATE products SET name = ?, description = ?, image_path = ?, logo_path = ?, platform = ?, price = ?, api_code = ?, requires_subscription = ?, active = ?,
+            db_exec('UPDATE products SET name = ?, description = ?, image_path = ?, logo_path = ?, platform = ?, price = ?, price_usd = ?, api_code = ?, requires_subscription = ?, active = ?,
                      lots_mode = ?, default_lots = ?, default_expiry_days = ?, default_device_limit = ? WHERE id = ?', array_merge($vals, [$id]));
         } else {
-            db_exec('INSERT INTO products (name, description, image_path, logo_path, platform, price, api_code, requires_subscription, active, lots_mode, default_lots, default_expiry_days, default_device_limit, mentor_id, created_at)
-                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', array_merge($vals, [$mid, now()]));
+            db_exec('INSERT INTO products (name, description, image_path, logo_path, platform, price, price_usd, api_code, requires_subscription, active, lots_mode, default_lots, default_expiry_days, default_device_limit, mentor_id, created_at)
+                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', array_merge($vals, [$mid, now()]));
             $id = db_insert_id();
         }
         if (post_bool('is_default') || !db_val('SELECT default_product_id FROM mentors WHERE id = ?', [$mid])) {
@@ -112,7 +119,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $rows = db_all('SELECT p.*, (SELECT COUNT(*) FROM licenses l WHERE l.product_id = p.id) lic, (SELECT COUNT(*) FROM signals s WHERE s.product_id = p.id) sig FROM products p WHERE p.mentor_id = ? ORDER BY p.id DESC', [$mid]);
 $edit = isset($_GET['edit']) ? db_one('SELECT * FROM products WHERE id = ? AND mentor_id = ?', [(int) $_GET['edit'], $mid]) : null;
-$e = $edit ?: ['id' => 0, 'name' => '', 'description' => '', 'platform' => 'MT5', 'price' => '0.00', 'api_code' => '', 'requires_subscription' => 0, 'active' => 1, 'image_path' => null, 'logo_path' => null,
+$e = $edit ?: ['id' => 0, 'name' => '', 'description' => '', 'platform' => 'MT5', 'price' => '0.00', 'price_usd' => null, 'api_code' => '', 'requires_subscription' => 0, 'active' => 1, 'image_path' => null, 'logo_path' => null,
     'lots_mode' => 'mentor', 'default_lots' => '0.01', 'default_expiry_days' => 365];
 $defaultPid = (int) $mentor['default_product_id'];
 admin_header('Signal products / channels');
@@ -130,10 +137,16 @@ admin_header('Signal products / channels');
     </div>
     <label>Description <textarea name="description" rows="3"><?= h($e['description']) ?></textarea></label>
     <div class="row3">
-      <label>Student licence price (ZAR)
-        <input type="number" step="0.01" min="0" max="99999999.99" name="price" value="<?= h($e['price']) ?>" aria-describedby="student-licence-price-help">
-        <span class="muted small" id="student-licence-price-help">The one-time price students pay you. Enter 0 to hide this product from in-app checkout.</span>
+      <label>USD base price
+        <input type="number" step="0.01" min="0" max="99999999.99" name="price_usd" value="<?= h($e['price_usd'] ?? '') ?>">
+        <span class="muted small">Used to calculate the rand price at checkout.</span>
       </label>
+      <label>Rand-only price
+        <input type="number" step="0.01" min="0" max="99999999.99" name="price" value="<?= h($e['price']) ?>">
+        <span class="muted small">Used when the USD base price is blank.</span>
+      </label>
+    </div>
+    <div class="row3">
       <label>Main image <input type="file" name="image" accept="image/png,image/jpeg,image/webp"></label>
       <label>Logo <input type="file" name="logo" accept="image/png,image/jpeg,image/webp"></label>
     </div>
@@ -170,7 +183,13 @@ admin_header('Signal products / channels');
       <tr>
         <td><?php if ($r['logo_path'] || $r['image_path']): ?><img class="mini" src="<?= h(upload_url($r['logo_path'] ?: $r['image_path'])) ?>" alt=""><?php endif; ?></td>
         <td><?= h($r['name']) ?><?= (int) $r['id'] === $defaultPid ? ' <span class="badge ok">default</span>' : '' ?></td><td><code><?= h($r['api_code']) ?></code></td><td><?= h($r['platform']) ?></td>
-        <td><?= (float) $r['price'] > 0 ? h(money($r['price'])) : 'Checkout off' ?></td>
+        <td>
+          <?php if ($r['price_usd'] !== null): ?>
+            US$<?= h($r['price_usd']) ?> <span class="muted small">· Rand at checkout</span>
+          <?php else: ?>
+            <?= (float) $r['price'] > 0 ? h(money($r['price'])) : 'Checkout off' ?>
+          <?php endif; ?>
+        </td>
         <td class="small"><?= $r['lots_mode'] === 'student' ? "Student's own (" . h($r['default_lots']) . ')' : "Mentor's" ?></td>
         <td><a href="licenses.php?product=<?= (int) $r['id'] ?>"><?= (int) $r['lic'] ?></a></td><td><?= (int) $r['sig'] ?></td>
         <td><?= $r['requires_subscription'] ? 'Yes' : 'No' ?></td><td><?= $r['active'] ? 'Yes' : 'No' ?></td>

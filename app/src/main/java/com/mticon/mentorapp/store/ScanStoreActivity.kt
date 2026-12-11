@@ -27,6 +27,7 @@ import com.mticon.mentorapp.utils.UiFeedback
 import com.mticon.mentorapp.utils.confirmHaptic
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import java.util.Locale
 
 /**
  * The mentor's scan packs, their prices, and the ways to get scans:
@@ -41,6 +42,7 @@ class ScanStoreActivity : AppCompatActivity() {
     private lateinit var balanceSub: TextView
     private var tenant: TenantConfig? = null
     private var busy = false
+    private val preferredCurrency by lazy { preferredCheckoutCurrency(this) }
 
     private val checkoutLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { res ->
         val data = res.data
@@ -100,7 +102,6 @@ class ScanStoreActivity : AppCompatActivity() {
             }
         }
         showContacts(tenant)
-        lifecycleScope.launch { showContacts(TenantRepository.refresh(this@ScanStoreActivity)) }
         col.addView(kit.row().apply {
             val purchases = kit.button("My purchases", filled = false) {
                 startActivity(MentorCheckoutActivity.intent(this@ScanStoreActivity))
@@ -112,21 +113,16 @@ class ScanStoreActivity : AppCompatActivity() {
             addView(chat, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = kit.dp(8) })
         })
 
-        // Packs
-        val packs = tenant?.scanPacks.orEmpty()
         col.addView(kit.sectionLabel("Scan packs"))
-        if (packs.isEmpty()) {
-            col.addView(kit.card().apply {
-                addView(kit.text("Your mentor hasn't listed scan packs yet. You can redeem a code or contact your mentor.", 13f, kit.colors.textSecondary))
-            })
-        }
-        packs.forEach { col.addView(packCard(it)) }
-
-        if (packs.isNotEmpty()) {
-            col.addView(kit.text(
-                "Scans are added after your payment is confirmed. Check My purchases for payments sent to your mentor.",
-                11f, kit.colors.textSecondary
-            ).apply { setPadding(kit.dp(4), kit.dp(4), kit.dp(4), kit.dp(8)) })
+        val packsPanel = kit.column()
+        col.addView(packsPanel)
+        val cachedPacks = tenant?.scanPacks.orEmpty()
+        showPacks(packsPanel, cachedPacks)
+        lifecycleScope.launch {
+            val updated = TenantRepository.refresh(this@ScanStoreActivity)
+            showContacts(updated)
+            val currentPacks = updated?.scanPacks.orEmpty()
+            if (currentPacks != cachedPacks) showPacks(packsPanel, currentPacks)
         }
 
         // Redeem
@@ -174,7 +170,26 @@ class ScanStoreActivity : AppCompatActivity() {
         refreshBalance()
     }
 
-    private fun packCard(pack: TenantConfig.ScanPack): LinearLayout {
+    private fun showPacks(panel: LinearLayout, packs: List<TenantConfig.ScanPack>) {
+        panel.removeAllViews()
+        val pricedPacks = packs.mapNotNull { pack ->
+            val amount = if (preferredCurrency == "USD") pack.priceUsd else pack.priceZar.takeIf { it > 0 }
+            amount?.let { pack to it }
+        }
+        if (pricedPacks.isEmpty()) {
+            panel.addView(kit.card().apply {
+                addView(kit.text("Scan packs aren’t available in $preferredCurrency right now. You can redeem a code or contact your mentor.", 13f, kit.colors.textSecondary))
+            })
+            return
+        }
+        pricedPacks.forEach { (pack, amount) -> panel.addView(packCard(pack, amount)) }
+        panel.addView(kit.text(
+            "Scans are added after your payment is confirmed. Check My purchases for payments sent to your mentor.",
+            11f, kit.colors.textSecondary
+        ).apply { setPadding(kit.dp(4), kit.dp(4), kit.dp(4), kit.dp(8)) })
+    }
+
+    private fun packCard(pack: TenantConfig.ScanPack, amount: Double): LinearLayout {
         val card = kit.card()
         if (pack.popular) card.background = kit.cardDrawable(kit.colors.primary)
         val top = kit.row()
@@ -185,14 +200,20 @@ class ScanStoreActivity : AppCompatActivity() {
         if (pack.popular) top.addView(kit.pill("POPULAR"))
         card.addView(top)
 
-        val perScan = if (pack.scans > 0) pack.priceZar / pack.scans else 0.0
+        val priceLabel = formatPackPrice(amount)
+        val unitPrice = formatPackPrice(amount / pack.scans)
         card.addView(kit.row().apply {
             setPadding(0, kit.dp(8), 0, 0)
-            addView(kit.text(pack.priceLabel, 24f, kit.colors.primary, bold = true))
-            addView(kit.text("  · R%.2f per scan".format(perScan), 12f, kit.colors.textSecondary))
+            addView(kit.text(priceLabel, 24f, kit.colors.primary, bold = true))
+            addView(kit.text("  · $unitPrice per scan", 12f, kit.colors.textSecondary))
         })
-        card.addView(kit.button("Buy ${pack.scans} scans · ${pack.priceLabel}") { buy(pack) })
+        card.addView(kit.button("Buy ${pack.scans} scans · $priceLabel") { buy(pack) })
         return card
+    }
+
+    private fun formatPackPrice(amount: Double): String {
+        val symbol = if (preferredCurrency == "USD") "US\$" else "R"
+        return symbol + String.format(Locale.US, "%.2f", amount)
     }
 
     private fun buy(pack: TenantConfig.ScanPack) {
@@ -201,7 +222,7 @@ class ScanStoreActivity : AppCompatActivity() {
             UiFeedback.error(this, "This scan pack isn't available.")
             return
         }
-        if (PaymentProviders.available(TenantRepository.current(this)).isEmpty()) {
+        if (preferredCurrency == "USD" || PaymentProviders.available(TenantRepository.current(this)).isEmpty()) {
             startActivity(MentorCheckoutActivity.intent(this, packId = packId))
             return
         }
