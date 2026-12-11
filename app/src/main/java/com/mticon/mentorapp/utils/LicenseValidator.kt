@@ -96,7 +96,8 @@ class LicenseValidator(private val context: Context) {
         response.productId?.let { editor.putInt(KEY_PRODUCT_ID, it) }
         response.apiCode?.let { editor.putString(KEY_API_CODE, it) }
 
-        // Parse and save expiry date
+        // An undated key must not inherit the previous key's expiry.
+        editor.putLong(KEY_EXPIRY, 0L)
         response.expiryDate?.let { expiryDateStr ->
             try {
                 val dateFormat = SimpleDateFormat(DATE_FORMAT, Locale.getDefault())
@@ -163,7 +164,7 @@ class LicenseValidator(private val context: Context) {
                 putString(KEY_API_CODE, it["apiCode"] as? String)
                 (it["productId"] as? Int)?.let { id -> putInt(KEY_PRODUCT_ID, id) }
 
-                // Set expiry date
+                putLong(KEY_EXPIRY, 0L)
                 val expiryDateStr = it["expiryDate"] as? String
                 if (!expiryDateStr.isNullOrEmpty()) {
                     try {

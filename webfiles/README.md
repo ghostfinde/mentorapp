@@ -28,6 +28,11 @@ Run each upgrade file **once, in order**, on a database imported from an older `
   cards, corners, font, icons, motion, dock, greeting, hero label, tool order and labels). Existing mentors keep the defaults
   until they save the page. No other steps.
 
+* `database/upgrade_004.sql` and `database/upgrade_005.sql` — bank transfer proofs and review notices.
+* `database/upgrade_006.sql` — mentor-collected student scan pack payments, proof review and private student chat. In **Scan packs → Payment methods & terms**, enable the methods students can use. Approved packs come out of the mentor's scan pool.
+* `database/upgrade_007.sql` — adds Telegram and Discord contact links to **Modules & support** and links proofs sent from chat to their purchases.
+* `database/upgrade_008.sql` — adds one-at-a-time licence issuance and a subscription policy per key. Apply it before updating the PHP files. Confirmed licence purchases add credits. Existing keys keep their product policy, and unassigned purchased keys can be used one at a time for the same product and type.
+
 ### Upgrade 002 details
 
 If you already imported the first `mentorapp.sql`:
@@ -82,7 +87,7 @@ Folder permissions: `uploads/` and its sub-folders must be writable by PHP (0755
    * `SITE_URL` — `https://mentorapp.co.za` (no trailing slash).
    * `APP_KEY` — 64 random hex characters. Generate one, e.g. on your PC: `openssl rand -hex 32`, or with any password
      generator set to hex. Keep this key so stored secrets can still be decrypted.
-   * `GEMINI_API_KEY` — the platform Gemini key for AI scans, tutor answers and explanations. Set it in this file or in the server environment. Check its status under **Platform settings**. Saved mentor keys cover existing apps until the platform key is configured.
+   * `GEMINI_API_KEY` — optional server fallback for AI scans, tutor answers and explanations. A super admin can set or replace the encrypted platform key under **Platform settings**. The CRM key takes precedence over the server setting, and existing mentor keys cover apps without a platform key.
    * PayFast — see step 7. Leave `PAYFAST_SANDBOX => true`.
 3. Save. This file is never committed to git and is blocked from web access.
 

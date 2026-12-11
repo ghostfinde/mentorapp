@@ -243,7 +243,8 @@ function license_lookup(string $key, ?int $mentorId = null): array
     if ($key === '' || strlen($key) > 64) {
         return ['license' => null, 'status' => 'invalid'];
     }
-    $sql = 'SELECT l.*, p.name AS product_name, p.api_code, p.requires_subscription, p.description AS product_description,
+    $sql = 'SELECT l.*, p.name AS product_name, p.api_code,
+                   COALESCE(l.subscription_required, p.requires_subscription) AS requires_subscription, p.description AS product_description,
                    p.image_path, p.logo_path, p.platform, p.price, p.active AS product_active,
                    (SELECT d.device_id FROM license_devices d WHERE d.license_id = l.id ORDER BY d.id LIMIT 1) AS bound_device_id
             FROM licenses l JOIN products p ON p.id = l.product_id WHERE l.license_key = ?';
@@ -307,16 +308,33 @@ function license_matches_device(array $license, string $deviceId): bool
         && hash_equals($license['bound_device_id'], $deviceId);
 }
 
-/** Compatibility for released clients that poll signals by product code. */
-function license_product_matches_device(int $productId, string $deviceId): bool
+function license_subscription_active(int $mentorId, string $deviceId): bool
 {
-    return valid_device_id($deviceId) && (bool) db_val(
-        "SELECT 1 FROM licenses l
+    $student = db_one('SELECT * FROM students WHERE mentor_id = ? AND device_id = ?', [$mentorId, $deviceId]);
+    if ($student && student_subscription($student)) {
+        return true;
+    }
+
+    $user = auth_user();
+    $student = $user ? db_one('SELECT * FROM students WHERE mentor_id = ? AND user_id = ?', [$mentorId, $user['id']]) : null;
+    return $student !== null && student_subscription($student) !== null;
+}
+
+/** Released clients may poll by product code after binding a key to their device. */
+function license_product_matches_device(array $product, string $deviceId): bool
+{
+    if (!valid_device_id($deviceId)) {
+        return false;
+    }
+    $requiresSubscription = db_val(
+        "SELECT MIN(COALESCE(l.subscription_required, ?)) FROM licenses l
          JOIN license_devices d ON d.id = (SELECT MIN(first_device.id) FROM license_devices first_device WHERE first_device.license_id = l.id)
-         WHERE l.product_id = ? AND l.status = 'active' AND (l.expires_at IS NULL OR l.expires_at >= ?)
-           AND BINARY d.device_id = ? LIMIT 1",
-        [$productId, date('Y-m-d'), $deviceId]
+         WHERE l.product_id = ? AND l.mentor_id = ? AND l.status = 'active' AND (l.expires_at IS NULL OR l.expires_at >= ?)
+           AND BINARY d.device_id = ?",
+        [$product['requires_subscription'], $product['id'], $product['mentor_id'], date('Y-m-d'), $deviceId]
     );
+    return $requiresSubscription !== null
+        && ((int) $requiresSubscription === 0 || license_subscription_active((int) $product['mentor_id'], $deviceId));
 }
 
 /** Return an assigned key only to its original device, or before the first activation. */

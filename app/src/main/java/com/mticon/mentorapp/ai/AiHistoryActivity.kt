@@ -108,8 +108,7 @@ class AiHistoryActivity : AppCompatActivity() {
                         // view of a history row inserted a duplicate row.
                         .putExtra(AiResultActivity.EXTRA_SAVE_TO_DB, false)
                         .putExtra(AiResultActivity.EXTRA_FROM_HISTORY, true)
-                        .putExtra(AiResultActivity.EXTRA_SYMBOL, entity.pair ?: "")
-                )
+                    )
             },
             onDeleteClick = { entity -> confirmDelete(entity) },
             onOutcomeClick = { entity -> promptOutcome(entity) }

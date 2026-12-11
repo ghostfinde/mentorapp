@@ -2,8 +2,10 @@
 require_once __DIR__ . '/../includes/site.php';
 require_once __DIR__ . '/inc/bootstrap.php';
 
-if (current_admin()) {
-    redirect('index.php');
+$reviewPurchase = filter_input(INPUT_GET, 'review_purchase', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+$afterMentorLogin = $reviewPurchase ? 'pack_orders.php?id=' . $reviewPurchase : 'index.php';
+if ($signedInAdmin = current_admin()) {
+    redirect($signedInAdmin['role'] === 'mentor' ? $afterMentorLogin : 'index.php');
 }
 $error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -28,7 +30,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     db_exec('UPDATE admins SET password_hash = ? WHERE id = ?', [password_hash($password, PASSWORD_DEFAULT), $a['id']]);
                 }
                 admin_login($a);
-                redirect($a['role'] === 'superadmin' ? 'super_mentors.php' : 'index.php');
+                redirect($a['role'] === 'superadmin' ? 'super_mentors.php' : $afterMentorLogin);
             }
         } else {
             $error = 'Wrong email or password.';
@@ -43,7 +45,7 @@ site_header('Mentor Login · MentorApp', '', ['active' => 'login', 'noindex' => 
       <h1>Mentor login</h1>
       <p>Sign in to your MentorApp dashboard.</p>
       <?php if ($error): ?><p class="alert alert-error" role="alert"><?= h($error) ?></p><?php endif; ?>
-      <form method="post" action="login.php">
+      <form method="post" action="<?= h($reviewPurchase ? 'login.php?review_purchase=' . $reviewPurchase : 'login.php') ?>">
         <?= csrf_field() ?>
         <label for="mentor-email">Email address</label>
         <input id="mentor-email" type="email" name="email" autocomplete="username" maxlength="190" required value="<?= h($_POST['email'] ?? '') ?>">

@@ -7,12 +7,23 @@ import android.view.View
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.cardview.widget.CardView
+import androidx.core.view.isVisible
+import androidx.lifecycle.lifecycleScope
 import com.google.android.material.bottomnavigation.BottomNavigationView
+import com.mticon.mentorapp.messages.StudentChatActivity
+import com.mticon.mentorapp.messages.mentorQuickReplies
+import com.mticon.mentorapp.messages.openMentorChannel
+import com.mticon.mentorapp.tenant.TenantConfig
+import com.mticon.mentorapp.tenant.TenantRepository
+import com.mticon.mentorapp.tenant.ThemeManager
+import com.mticon.mentorapp.ui.ScreenKit
 import com.mticon.mentorapp.utils.ThemeHelper
+import kotlinx.coroutines.launch
 
 class HelpActivity : AppCompatActivity() {
 
@@ -26,7 +37,12 @@ class HelpActivity : AppCompatActivity() {
 
         applyTheme()
         setupBackButton()
-        setupContactInfo()
+        val tenant = TenantRepository.current(this)
+        setupContactInfo(tenant)
+        lifecycleScope.launch {
+            val refreshed = TenantRepository.refresh(this@HelpActivity)
+            if (refreshed != tenant) setupContactInfo(refreshed)
+        }
         setupVideoButtons()
         setupBottomNavigation()
     }
@@ -80,27 +96,41 @@ class HelpActivity : AppCompatActivity() {
         }
     }
 
-    private fun setupContactInfo() {
-        // The mentor's own support details from their dashboard.
-        val tenant = com.mticon.mentorapp.tenant.TenantRepository.current(this)
-        val mentorName = com.mticon.mentorapp.tenant.ThemeManager.appName(this) + " Support"
+    private fun setupContactInfo(tenant: TenantConfig?) {
         val contactEmail = tenant?.supportEmail ?: "support@mentorapp.co.za"
-        val contactPhone = tenant?.supportWhatsapp ?: "—"
+        val contactPhone = tenant?.supportWhatsapp?.takeIf { it.isNotBlank() }
 
-        findViewById<TextView>(R.id.tvMentorName).text = mentorName
+        findViewById<TextView>(R.id.tvMentorName).text = "${ThemeManager.appName(this)} Support"
         findViewById<TextView>(R.id.tvContactEmail).text = contactEmail
         findViewById<TextView>(R.id.tvContactPhone).text = contactPhone
 
-        // Email click handler
+        val kit = ScreenKit(this)
+        findViewById<LinearLayout>(R.id.helpMentorActions).apply {
+            removeAllViews()
+            mentorQuickReplies(tenant).forEach { (label, url) ->
+                addView(kit.settingRow(label, null) { openMentorChannel(label, url) }.apply {
+                    minimumHeight = kit.dp(48)
+                })
+            }
+            if (tenant != null) {
+                addView(kit.settingRow("In-app chat", "Message your mentor or send payment proof") {
+                    startActivity(StudentChatActivity.intent(this@HelpActivity))
+                }.apply {
+                    minimumHeight = kit.dp(48)
+                })
+            }
+        }
+
         findViewById<View>(R.id.layoutEmail).setOnClickListener {
             sendEmail(contactEmail)
             animateClick(it)
         }
-
-        // Phone click handler
-        findViewById<View>(R.id.layoutPhone).setOnClickListener {
-            callPhone(contactPhone)
-            animateClick(it)
+        findViewById<View>(R.id.layoutPhone).apply {
+            isVisible = contactPhone != null
+            setOnClickListener { view ->
+                contactPhone?.let { callPhone(it) }
+                animateClick(view)
+            }
         }
     }
 

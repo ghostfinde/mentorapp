@@ -36,7 +36,7 @@ object MentorHome {
     private val SCANNER_VIEWS = intArrayOf(R.id.cardAiChartScan, R.id.cardPairAnalysis)
     private val SIGNAL_VIEWS = intArrayOf(
         R.id.header_card, R.id.action_buttons_container, R.id.select_ea_title, R.id.ea_selection_card,
-        R.id.add_robot_button, R.id.no_license_container, R.id.subscription_warning_card, R.id.status_strip
+        R.id.add_robot_button, R.id.status_strip
     )
     private val EDUCATION_VIEWS = intArrayOf(R.id.cardLearnForex)
     private val NEWS_VIEWS = intArrayOf(R.id.cardCommunity)
@@ -60,28 +60,29 @@ object MentorHome {
         }
     }
 
-    /**
-     * Only hides; never forces a view visible, so the licence-driven logic
-     * in MainActivity keeps deciding which signal views show when signals are on.
-     */
-    fun applyModules(activity: Activity, tenant: TenantConfig? = TenantRepository.current(activity)) {
+    fun applyModules(activity: MainActivity, tenant: TenantConfig? = TenantRepository.current(activity)) {
         val m = tenant?.modules ?: TenantConfig.Modules()
-        fun hide(ids: IntArray, enabled: Boolean) {
-            if (enabled) return
-            ids.forEach { activity.findViewById<View>(it)?.visibility = View.GONE }
-        }
+        val layout = ThemeManager.layout(activity)
+        val smart = layout.design == HomeDesign.SMART
+        val channelActive = m.signals && activity.hasActiveSignalLicence
         fun showCards(ids: IntArray, enabled: Boolean) {
             ids.forEach { activity.findViewById<View>(it)?.visibility = if (enabled) View.VISIBLE else View.GONE }
         }
         showCards(SCANNER_VIEWS, m.scanner)
         showCards(intArrayOf(R.id.cardAiAlgoBot), m.bot)
         if (!m.bot) activity.findViewById<View>(R.id.panelBotLive)?.visibility = View.GONE
-        hide(SIGNAL_VIEWS, m.signals)
-        if (!m.signals && ThemeManager.layout(activity).design == HomeDesign.WELCOME) {
-            activity.findViewById<View>(R.id.no_license_container)?.visibility = View.VISIBLE
-        }
+        showCards(SIGNAL_VIEWS, channelActive)
+        if (!channelActive) activity.findViewById<View>(R.id.subscription_warning_card)?.visibility = View.GONE
+
+        val legacyWelcome = !smart && !channelActive && (m.signals || layout.design == HomeDesign.WELCOME)
+        activity.findViewById<View>(R.id.no_license_container)?.visibility =
+            if (legacyWelcome) View.VISIBLE else View.GONE
         activity.findViewById<View>(R.id.add_robot_button_centered)?.visibility =
-            if (m.signals) View.VISIBLE else View.GONE
+            if (legacyWelcome && m.signals) View.VISIBLE else View.GONE
+        activity.findViewById<View>(R.id.smart_licence_action)?.visibility =
+            if (smart && m.signals && !channelActive) View.VISIBLE else View.GONE
+        activity.findViewById<View>(R.id.smart_centre_card)?.visibility =
+            if (smart && !channelActive) View.VISIBLE else View.GONE
         showCards(EDUCATION_VIEWS, m.education)
         showCards(NEWS_VIEWS, m.news)
         activity.findViewById<View>(R.id.tools_title)?.visibility =

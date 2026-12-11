@@ -4,8 +4,13 @@
  * → { success, reference, sandbox, checkout_url, return_url, cancel_url }
  */
 require_once __DIR__ . '/../lib/bootstrap.php';
+require_once __DIR__ . '/../lib/mentor_eft.php';
 api_start();
 require_method('POST');
+
+if (empty(mentor_eft_config()['payfast_enabled'])) {
+    fail('PAYMENT_UNAVAILABLE', 'Contact your mentor for available payment methods.', 503);
+}
 
 $mentor = api_mentor();
 $student = api_student($mentor);

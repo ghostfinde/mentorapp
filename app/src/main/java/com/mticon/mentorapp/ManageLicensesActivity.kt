@@ -24,6 +24,8 @@ import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.Chip
 import com.google.android.material.textfield.TextInputEditText
+import com.mticon.mentorapp.store.MentorCheckoutActivity
+import com.mticon.mentorapp.tenant.TenantRepository
 import com.mticon.mentorapp.utils.CredentialsManager
 import com.mticon.mentorapp.utils.LicenseValidator
 import com.mticon.mentorapp.utils.SubscriptionManager
@@ -59,6 +61,7 @@ class ManageLicensesActivity : AppCompatActivity() {
     private lateinit var adapter: LicensesAdapter
 
     private var isFromSplash = false
+    private var licenceOnEntry: String? = null
     private var pendingLicenseActivation: String? = null
 
     // Activity result launcher for subscription
@@ -108,6 +111,7 @@ class ManageLicensesActivity : AppCompatActivity() {
         supportActionBar?.hide()
 
         licenseValidator = LicenseValidator(this)
+        licenceOnEntry = licenseValidator.getActiveLicenseKey()
         credentialsManager = CredentialsManager(this)
         subscriptionManager = SubscriptionManager(this)
 
@@ -118,6 +122,15 @@ class ManageLicensesActivity : AppCompatActivity() {
         updateSubscriptionStatus()
         loadLicenses()
         setupClickListeners()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (licenseValidator.getActiveLicenseKey() != licenceOnEntry) {
+            loadLicenses()
+            updateSubscriptionStatus()
+            setResult(RESULT_OK)
+        }
     }
 
     private fun initializeViews() {
@@ -209,6 +222,11 @@ class ManageLicensesActivity : AppCompatActivity() {
     }
 
     private fun setupClickListeners() {
+        findViewById<MaterialButton>(R.id.buy_licence_button).apply {
+            val mentor = TenantRepository.current(this@ManageLicensesActivity)
+            visibility = if (mentor?.modules?.signals == true) View.VISIBLE else View.GONE
+            setOnClickListener { startActivity(MentorCheckoutActivity.intent(this@ManageLicensesActivity, licenceShop = true)) }
+        }
         btnBack.setOnClickListener {
             handleBackAction()
         }

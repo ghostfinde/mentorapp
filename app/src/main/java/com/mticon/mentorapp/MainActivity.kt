@@ -194,6 +194,8 @@ class MainActivity : AppCompatActivity() {
     private var productLogoPath: String? = null
     private var productBitmap: Bitmap? = null
     private var licenseKey: String? = null
+    internal val hasActiveSignalLicence: Boolean
+        get() = !licenseKey.isNullOrEmpty() || !apiCode.isNullOrEmpty()
     private var daysLeft: Int = 3531
     private var requiresSubscription: Boolean = false
 
@@ -344,13 +346,14 @@ class MainActivity : AppCompatActivity() {
         // Mentor branding + only the modules the mentor switched on.
         com.mticon.mentorapp.tenant.MentorHome.bind(this)
         observeTenantConfig()
+        observePurchasedLicence()
 
         // ============================================
         // UPDATED: Check accessibility service with improved detection
         // ============================================
         // Only signal auto-trading needs the accessibility service.
         val signalsOn = com.mticon.mentorapp.tenant.TenantRepository.current(this)?.modules?.signals != false
-        if (signalsOn && !isAccessibilityServiceEnabled()) {
+        if (signalsOn && ThemeManager.layout(this).design != HomeDesign.SMART && !isAccessibilityServiceEnabled()) {
             promptEnableAccessibilityService()
         }
         // ============================================
@@ -721,6 +724,7 @@ class MainActivity : AppCompatActivity() {
         super.onResume()
         Log.d(TAG, "onResume called")
 
+        if (licenseKey != licenseValidator.getActiveLicenseKey()) loadLicenseAndProductInfo()
         updateOverlayPermissionStatus()
         applyTheme()
 
@@ -1170,7 +1174,6 @@ class MainActivity : AppCompatActivity() {
             if (ThemeManager.layout(this).design == HomeDesign.SMART) {
                 Reveal.stagger(
                     findViewById(R.id.smart_centre_card),
-                    findViewById(R.id.no_license_container),
                     headerCard,
                     findViewById(R.id.tools_row_1),
                     findViewById(R.id.tools_row_2),
@@ -1365,8 +1368,7 @@ class MainActivity : AppCompatActivity() {
             UiFeedback.success(this, "EA Selected")
         }
 
-        // Add Robot button - Navigate to ManageLicensesActivity
-        addRobotButton?.setOnClickListener {
+        val openLicences = View.OnClickListener {
             try {
                 manageLicensesActivityLauncher.launch(
                     Intent(this, ManageLicensesActivity::class.java)
@@ -1375,6 +1377,12 @@ class MainActivity : AppCompatActivity() {
                 Log.e(TAG, "Error opening manage licenses", e)
                 UiFeedback.error(this, "Manage licenses not available")
             }
+        }
+
+        addRobotButton?.setOnClickListener(openLicences)
+        findViewById<View>(R.id.add_robot_button_centered)?.setOnClickListener(openLicences)
+        findViewById<View>(R.id.smart_licence_action)?.setOnClickListener {
+            startActivity(com.mticon.mentorapp.store.MentorCheckoutActivity.intent(this, licenceShop = true))
         }
 
         findViewById<View>(R.id.cardAiChartScan).setOnClickListener {
@@ -1396,18 +1404,6 @@ class MainActivity : AppCompatActivity() {
         wireBotLivePanel()
         wireHomeStats()
         startAlgoBotObserverOnce()
-
-        // Add Robot button (centered version for no license state)
-        findViewById<CardView>(R.id.add_robot_button_centered)?.setOnClickListener {
-            try {
-                manageLicensesActivityLauncher.launch(
-                    Intent(this, ManageLicensesActivity::class.java)
-                )
-            } catch (e: Exception) {
-                Log.e(TAG, "Error opening manage licenses", e)
-                UiFeedback.error(this, "Manage licenses not available")
-            }
-        }
 
         // Bottom Navigation
         bottomNavigationView?.setOnItemSelectedListener { item ->
@@ -1449,8 +1445,8 @@ class MainActivity : AppCompatActivity() {
     private fun checkLicenseSubscriptionRequirements() {
         val currentLicenseKey = licenseValidator.getActiveLicenseKey()
 
-        if (currentLicenseKey.isNullOrEmpty()) {
-            Log.d(TAG, "No active license key found")
+        val signalsEnabled = com.mticon.mentorapp.tenant.TenantRepository.current(this)?.modules?.signals != false
+        if (currentLicenseKey.isNullOrEmpty() || !signalsEnabled) {
             requiresSubscription = false
             updateSubscriptionWarningUI(false, false)
             return
@@ -1550,13 +1546,9 @@ class MainActivity : AppCompatActivity() {
             productName = licenseValidator.getProductName() ?: "Private Wealth Ghost EA"
         }
 
-        // Check if we have a valid license
-        val hasActiveLicense = !licenseKey.isNullOrEmpty() || !apiCode.isNullOrEmpty()
+        com.mticon.mentorapp.tenant.MentorHome.applyModules(this)
 
-        // Update UI visibility based on license status
-        updateUIVisibility(hasActiveLicense)
-
-        if (hasActiveLicense) {
+        if (hasActiveSignalLicence) {
             // Update UI with product name
             eaNameText?.text = productName
             productNameHeader?.text = productName
@@ -1577,49 +1569,18 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun updateUIVisibility(hasActiveLicense: Boolean) {
-        if (hasActiveLicense) {
-            // Show all content
-            headerCard?.visibility = View.VISIBLE
-            findViewById<View>(R.id.status_strip)?.visibility = View.VISIBLE
-            findViewById<LinearLayout>(R.id.action_buttons_container)?.visibility = View.VISIBLE
-            findViewById<TextView>(R.id.select_ea_title)?.visibility = View.VISIBLE
-            eaSelectionCard?.visibility = View.VISIBLE
-
-            // Show add robot button in normal position
-            addRobotButton?.visibility = View.VISIBLE
-            findViewById<View>(R.id.no_license_container)?.visibility = View.GONE
-        } else {
-            // Hide all content except add robot button
-            headerCard?.visibility = View.GONE
-            findViewById<LinearLayout>(R.id.action_buttons_container)?.visibility = View.GONE
-            findViewById<TextView>(R.id.select_ea_title)?.visibility = View.GONE
-            eaSelectionCard?.visibility = View.GONE
-            addRobotButton?.visibility = View.GONE
-
-            // Show no license container
-            findViewById<View>(R.id.no_license_container)?.visibility = View.VISIBLE
+    private fun observePurchasedLicence() {
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                while (true) {
+                    if (com.mticon.mentorapp.store.PurchasedLicenceActivation.restore(this@MainActivity)) {
+                        loadLicenseAndProductInfo()
+                        UiFeedback.success(this@MainActivity, "Your approved robot licence is ready.")
+                    }
+                    delay(15000)
+                }
+            }
         }
-
-        // ============================================
-        // ALWAYS SHOW LIVE ANALYSIS CARD
-        // Live Analysis is available to all users regardless of license status
-        // Users can access forex analysis and insights even without a trading bot
-        // ============================================
-        cardAnalysis?.visibility = View.VISIBLE
-        // ============================================
-
-        // ============================================
-        // ALWAYS SHOW PAIR ANALYSIS CARD
-        // No licence, no EA, and no broker account required — it reads public
-        // market data and analyses it on device. Hiding it behind a licence
-        // would remove the one feature a brand new install can actually use.
-        // ============================================
-        cardPairAnalysis?.visibility = View.VISIBLE
-        // ============================================
-
-        // The mentor's module switches win over everything above.
-        com.mticon.mentorapp.tenant.MentorHome.applyModules(this)
     }
 
     /** Re-brands the home screen whenever a fresher mentor config arrives. */

@@ -98,7 +98,7 @@ object ScanResultParser {
         val (tp, tpReason) = splitPriceAndReason(payload.nullableString("take_profit"))
         val (sup, supReason) = splitPriceAndReason(payload.nullableString("support"))
         val (res, resReason) = splitPriceAndReason(payload.nullableString("resistance"))
-        val pair = pairSymbol.takeUnless { it == "AUTO" || it.isBlank() }
+        val pair = normalizeChartSymbol(pairSymbol) ?: normalizeChartSymbol(payload.nullableString("symbol"))
 
         return ScanResult(
             trend = payload.optString("trend", "RANGING").uppercase().let {

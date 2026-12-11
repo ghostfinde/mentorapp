@@ -15,6 +15,8 @@ import com.mticon.mentorapp.R
 import com.mticon.mentorapp.api.ApiConfig
 import com.mticon.mentorapp.journal.JournalActivity
 import com.mticon.mentorapp.messages.MessageCheckWorker
+import com.mticon.mentorapp.messages.mentorQuickReplies
+import com.mticon.mentorapp.messages.openMentorChannel
 import com.mticon.mentorapp.store.ScanStoreActivity
 import com.mticon.mentorapp.tenant.TenantRepository
 import com.mticon.mentorapp.tenant.ThemeManager
@@ -60,9 +62,10 @@ class SettingsActivity : AppCompatActivity() {
                 .setPositiveButton("Change") { _, _ -> startActivity(MentorCodeActivity.changeMentor(this)) }
                 .show()
         })
-        tenant?.whatsappUrl()?.let { url ->
+        mentorQuickReplies(tenant).forEach { (label, url) ->
             mentor.addView(kit.divider())
-            mentor.addView(kit.settingRow("WhatsApp support", tenant.supportWhatsapp) { open(url) })
+            val summary = if (label == "WhatsApp") tenant?.supportWhatsapp else null
+            mentor.addView(kit.settingRow("$label support", summary) { openMentorChannel(label, url) })
         }
         tenant?.supportEmail?.let { email ->
             mentor.addView(kit.divider())

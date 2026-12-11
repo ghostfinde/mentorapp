@@ -1,0 +1,94 @@
+.commerce-links,.commerce-actions,.commerce-title{display:flex;flex-wrap:wrap;align-items:center;gap:.55rem;margin-bottom:.7rem}
+.commerce-title{justify-content:space-between}
+.admin-main .commerce-title h2{margin:0}
+.admin-main .checkout-method{border:1px solid var(--line);min-width:0}
+.checkout-method legend{padding:0 .4rem;font-weight:750}
+.checkout-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 .65rem}
+.checkout-terms{margin-top:.85rem}
+.checkout-terms summary{cursor:pointer}
+.commerce-order{display:flex;justify-content:space-between;align-items:center;gap:.6rem;border-top:1px solid var(--line);padding:.7rem .1rem;color:var(--text)}
+.commerce-order:hover{color:var(--accent)}
+.commerce-order>div{display:grid;gap:.2rem;min-width:0}
+.commerce-order>div:last-child{justify-items:end;text-align:right}
+.commerce-order strong,
+.commerce-order .small {
+  overflow-wrap: anywhere;
+}
+
+.commerce-store-links {
+  gap: .35rem 1rem;
+}
+
+.commerce-store-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+}
+
+.commerce-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: .55rem;
+  margin-bottom: .65rem;
+}
+
+.commerce-filters label {
+  flex: 1 1 9rem;
+  max-width: 15rem;
+}
+
+.admin-main .commerce-filters :is(label, select),
+.commerce-filters .commerce-actions {
+  margin-bottom: 0;
+}
+
+.commerce-badge-review {
+  background: #eaf3ff;
+  color: #174d92;
+  border-color: #bfd6f4;
+}
+
+.admin-main .commerce-received {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 44px;
+}
+
+.commerce-received input {
+  flex: none;
+}
+
+@media (max-width: 390px) {
+  .commerce-filters label { flex-basis: calc(50% - .55rem); }
+  .commerce-filters .commerce-actions { flex-basis: 100%; }
+  .commerce-order { align-items: start; }
+}
+.student-chat-layout{display:grid;grid-template-columns:minmax(190px,1fr) minmax(0,2.7fr);gap:.75rem;align-items:start}
+.student-chat-list{max-height:min(64vh,38rem);overflow:auto}
+.student-chat-entry{display:flex;justify-content:space-between;align-items:center;min-height:44px;gap:.5rem;padding:.5rem;border-radius:7px;color:var(--text)}
+.student-chat-entry>span:first-child{min-width:0}
+.student-chat-entry[aria-current]{background:#edf4ff;color:var(--accent2)}
+.student-chat-entry small{display:block;color:var(--text2)}
+.student-chat-feed{display:flex;flex-direction:column;gap:.5rem;min-height:12rem;max-height:min(52vh,31rem);overflow:auto;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:.65rem;margin-bottom:.65rem;overscroll-behavior:contain}
+.student-chat-message{align-self:flex-start;max-width:87%;background:#fff;border:1px solid var(--line);border-radius:4px 11px 11px 11px;padding:.45rem .65rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.student-chat-message.is-mentor{align-self:flex-end;background:#edf4ff;border-color:#d2e2f7;border-radius:11px 4px 11px 11px}
+.student-chat-message time{display:block;font-size:.72rem;color:var(--text2);margin-top:.18rem;white-space:normal}
+.student-chat-composer{display:flex;align-items:end;gap:.55rem}
+.student-chat-composer label{flex:1;min-width:0}
+.admin-main .student-chat-composer :is(label,textarea){margin-bottom:0}
+.student-chat-composer textarea{min-height:48px}
+.student-chat-composer button{white-space:nowrap}
+@media (max-width:720px){
+  .student-chat-layout{grid-template-columns:minmax(0,1fr)}
+  .student-chat-list{max-height:9rem}
+  .checkout-fields{grid-template-columns:minmax(0,1fr)}
+}
+
+.student-chat-proof {
+  display: block;
+  padding-block: 8px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}

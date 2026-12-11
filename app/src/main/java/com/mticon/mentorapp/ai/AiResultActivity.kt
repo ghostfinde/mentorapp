@@ -25,7 +25,6 @@ import com.mticon.mentorapp.MetaTraderActivity
 import com.mticon.mentorapp.R
 import com.mticon.mentorapp.execution.TradeExecutionRouter
 import com.mticon.mentorapp.execution.TradeRequest
-import com.mticon.mentorapp.models.SymbolPreferences
 import com.mticon.mentorapp.utils.CredentialsManager
 import com.mticon.mentorapp.utils.SymbolsManager
 import kotlinx.coroutines.launch
@@ -44,7 +43,6 @@ class AiResultActivity : AppCompatActivity() {
     companion object {
         const val EXTRA_RESULT     = "scan_result"
         const val EXTRA_SAVE_TO_DB = "save_to_db"
-        const val EXTRA_SYMBOL     = "scan_symbol"
         /** Set when the screen was opened from history rather than a fresh scan. */
         const val EXTRA_FROM_HISTORY = "from_history"
 
@@ -166,8 +164,6 @@ class AiResultActivity : AppCompatActivity() {
         bindViews()
         applyBottomBarInsets()
 
-        symbol = intent.getStringExtra(EXTRA_SYMBOL)?.trim()?.uppercase() ?: ""
-
         @Suppress("DEPRECATION")
         val result = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             intent.getSerializableExtra(EXTRA_RESULT, ScanResult::class.java)
@@ -176,6 +172,7 @@ class AiResultActivity : AppCompatActivity() {
         }
 
         currentResult = result
+        symbol = normalizeChartSymbol(result?.brokerSymbol ?: result?.pair).orEmpty()
 
         fromHistory = intent.getBooleanExtra(EXTRA_FROM_HISTORY, false)
         tvCompare = findViewById(R.id.tvCompare)
@@ -758,7 +755,11 @@ class AiResultActivity : AppCompatActivity() {
             }
         }
 
-        // ── Validate symbol ──────────────────────────────────────────────
+        if (!hasOrderedTradeLevels(trend, entryD, slD, tpD)) {
+            toast("The scan's stop-loss and take-profit levels do not match the trade direction. Scan the chart again.")
+            return
+        }
+
         if (symbol.isBlank()) {
             promptForSymbolThenRetry()
             return
@@ -894,9 +895,9 @@ class AiResultActivity : AppCompatActivity() {
             .setTitle("Symbol to Trade")
             .setView(container)
             .setPositiveButton("Continue") { _, _ ->
-                val sym = input.text.toString().trim().uppercase()
-                if (sym.isBlank()) {
-                    toast("Symbol cannot be empty")
+                val sym = normalizeChartSymbol(input.text.toString())
+                if (sym == null) {
+                    toast("Enter a valid trading symbol")
                     return@setPositiveButton
                 }
                 symbol = sym
@@ -962,8 +963,6 @@ class AiResultActivity : AppCompatActivity() {
         lots: Double,
         trades: Int
     ) {
-        addSymbolToManager(symbol, lots, trades)
-
         val credentialsManager = CredentialsManager(this)
         val all = credentialsManager.getAllCredentials()
 
@@ -1062,30 +1061,6 @@ class AiResultActivity : AppCompatActivity() {
         btnExecuteTrade.isEnabled = false
         tvExecuteLabel.text       = "✓  TRADE LAUNCHED"
         UiFeedback.info(this, "✓ $message")
-    }
-
-    /** Adds/updates the symbol in the user's selected list with the chosen lot size + trades. */
-    private fun addSymbolToManager(sym: String, lots: Double, trades: Int) {
-        try {
-            val sm    = SymbolsManager(this)
-            val prefs = sm.getSymbolPreferences()
-
-            val newSelected = prefs.selectedSymbols.toMutableSet().apply { add(sym) }
-            val newLots     = prefs.symbolLotSizes.toMutableMap().apply { put(sym, lots) }
-            val newTrades   = prefs.symbolTrades.toMutableMap().apply { put(sym, trades) }
-
-            sm.saveSymbolPreferences(
-                SymbolPreferences(
-                    useAllSymbols   = prefs.useAllSymbols,
-                    selectedSymbols = newSelected,
-                    defaultLotSize  = prefs.defaultLotSize,
-                    symbolLotSizes  = newLots,
-                    symbolTrades    = newTrades
-                )
-            )
-        } catch (e: Exception) {
-            UiFeedback.info(this, "Could not save symbol prefs: ${e.message}")
-        }
     }
 
     // ─── SHARE ────────────────────────────────────────────────────────────

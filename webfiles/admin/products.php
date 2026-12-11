@@ -50,6 +50,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             flash('error', 'Product name is required.');
             redirect('products.php' . ($id ? '?edit=' . $id : ''));
         }
+        $price = post_str('price', 40);
+        if ($price !== '' && !preg_match('/\A[0-9]{1,8}(?:\.[0-9]{1,2})?\z/', $price)) {
+            flash('error', 'Enter a valid student licence price in rand, or leave it blank to hide online checkout.');
+            redirect('products.php' . ($id ? '?edit=' . $id : ''));
+        }
         $dup = db_val('SELECT id FROM products WHERE api_code = ? AND id <> ?', [$api, $id]);
         if ($dup) {
             flash('error', 'That API code is already used (API codes are unique across the platform).');
@@ -74,7 +79,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $lotsMode = post_str('lots_mode', 10) === 'student' ? 'student' : 'mentor';
         $defLots = max(0.01, min(100, round(post_float('default_lots', 0.01), 2)));
         $expDays = max(0, min(3660, post_int('default_expiry_days', 365)));
-        $vals = [$name, post_str('description', 5000) ?: null, $image, $logo, post_str('platform', 40) ?: 'MT5', round(post_float('price'), 2), $api, post_bool('requires_subscription'), post_bool('active'),
+        $vals = [$name, post_str('description', 5000) ?: null, $image, $logo, post_str('platform', 40) ?: 'MT5', $price === '' ? '0.00' : $price, $api, post_bool('requires_subscription'), post_bool('active'),
                  $lotsMode, $defLots, $expDays, 1];
         if ($existing) {
             db_exec('UPDATE products SET name = ?, description = ?, image_path = ?, logo_path = ?, platform = ?, price = ?, api_code = ?, requires_subscription = ?, active = ?,
@@ -125,7 +130,10 @@ admin_header('Signal products / channels');
     </div>
     <label>Description <textarea name="description" rows="3"><?= h($e['description']) ?></textarea></label>
     <div class="row3">
-      <label>Price (ZAR, display only) <input type="number" step="0.01" min="0" name="price" value="<?= h($e['price']) ?>"></label>
+      <label>Student licence price (ZAR)
+        <input type="number" step="0.01" min="0" max="99999999.99" name="price" value="<?= h($e['price']) ?>" aria-describedby="student-licence-price-help">
+        <span class="muted small" id="student-licence-price-help">The one-time price students pay you. Enter 0 to hide this product from in-app checkout.</span>
+      </label>
       <label>Main image <input type="file" name="image" accept="image/png,image/jpeg,image/webp"></label>
       <label>Logo <input type="file" name="logo" accept="image/png,image/jpeg,image/webp"></label>
     </div>
@@ -140,14 +148,14 @@ admin_header('Signal products / channels');
         </select>
       </label>
       <label>Fallback lots when students use their own <input type="number" step="0.01" min="0.01" name="default_lots" value="<?= h($e['default_lots']) ?>"></label>
-      <label class="inline"><input type="checkbox" name="is_default" value="1"<?= ((int) $e['id'] > 0 && (int) $e['id'] === $defaultPid) ? ' checked' : '' ?>> Default product (MT5 copier, billing)</label>
+      <label class="inline"><input type="checkbox" name="is_default" value="1"<?= ((int) $e['id'] > 0 && (int) $e['id'] === $defaultPid) ? ' checked' : '' ?>> Default product (MT5 copier)</label>
     </div>
     <div class="row3">
       <label>Default licence validity (days, 0 = never) <input type="number" name="default_expiry_days" min="0" max="3660" value="<?= (int) $e['default_expiry_days'] ?>"></label>
     </div>
     <p class="muted small">"Students use their own": the app's per-symbol lot settings apply; students without settings trade the fallback lots.</p>
     <div class="row3">
-      <label class="inline"><input type="checkbox" name="requires_subscription" value="1"<?= checked($e['requires_subscription']) ?>> Licence needs an active subscription</label>
+      <label class="inline"><input type="checkbox" name="requires_subscription" value="1"<?= checked($e['requires_subscription']) ?>> Legacy keys require an active subscription</label>
       <label class="inline"><input type="checkbox" name="active" value="1"<?= checked($e['active']) ?>> Active</label>
     </div>
     <button class="btn btn-primary" type="submit">Save</button>
@@ -156,12 +164,13 @@ admin_header('Signal products / channels');
 </details>
 <div class="card">
   <div class="table-wrap"><table>
-    <thead><tr><th></th><th>Name</th><th>API code</th><th>Platform</th><th>Volume</th><th>Licences</th><th>Signals</th><th>Needs subscription</th><th>Active</th><th></th></tr></thead>
+    <thead><tr><th></th><th>Name</th><th>API code</th><th>Platform</th><th>Student licence price</th><th>Volume</th><th>Licences</th><th>Signals</th><th>Legacy subscription rule</th><th>Active</th><th></th></tr></thead>
     <tbody>
     <?php foreach ($rows as $r): ?>
       <tr>
         <td><?php if ($r['logo_path'] || $r['image_path']): ?><img class="mini" src="<?= h(upload_url($r['logo_path'] ?: $r['image_path'])) ?>" alt=""><?php endif; ?></td>
         <td><?= h($r['name']) ?><?= (int) $r['id'] === $defaultPid ? ' <span class="badge ok">default</span>' : '' ?></td><td><code><?= h($r['api_code']) ?></code></td><td><?= h($r['platform']) ?></td>
+        <td><?= (float) $r['price'] > 0 ? h(money($r['price'])) : 'Checkout off' ?></td>
         <td class="small"><?= $r['lots_mode'] === 'student' ? "Student's own (" . h($r['default_lots']) . ')' : "Mentor's" ?></td>
         <td><a href="licenses.php?product=<?= (int) $r['id'] ?>"><?= (int) $r['lic'] ?></a></td><td><?= (int) $r['sig'] ?></td>
         <td><?= $r['requires_subscription'] ? 'Yes' : 'No' ?></td><td><?= $r['active'] ? 'Yes' : 'No' ?></td>
@@ -169,7 +178,7 @@ admin_header('Signal products / channels');
           <form method="post" class="inline"><?= csrf_field() ?><input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="<?= (int) $r['id'] ?>">
           <button class="btn btn-sm btn-danger" data-confirm="Delete this product and its signals?">Delete</button></form></td>
       </tr>
-    <?php endforeach; if (!$rows): ?><tr><td colspan="10" class="muted">No products yet.</td></tr><?php endif; ?>
+    <?php endforeach; if (!$rows): ?><tr><td colspan="11" class="muted">No products yet.</td></tr><?php endif; ?>
     </tbody>
   </table></div>
 </div>

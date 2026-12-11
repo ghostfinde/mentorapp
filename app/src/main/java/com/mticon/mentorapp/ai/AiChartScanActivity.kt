@@ -116,10 +116,9 @@ class AiChartScanActivity : AppCompatActivity() {
 
     companion object {
         private const val CAMERA_PERMISSION_REQUEST = 1001
-        private const val IMAGE_MAX_PX              = 600
+        private const val IMAGE_MAX_PX              = 1024
 
         private const val PREF_NAME    = "ai_scanner_prefs"
-        private const val KEY_SYMBOL   = "last_symbol"
         private const val KEY_STRATEGY = "last_strategy"
         private const val KEY_TIMEFRAME = "last_timeframe"
 
@@ -149,8 +148,8 @@ class AiChartScanActivity : AppCompatActivity() {
                 ?.let(Uri::parse) ?: return@registerForActivityResult
             data.getStringExtra(TradingViewCaptureActivity.EXTRA_TIMEFRAME)
                 ?.takeIf { it in TIMEFRAMES }
-                ?.let { selectedTimeframe = it; refreshSelectorLabels() }
-            handleImageUri(uri)
+                ?.let { selectedTimeframe = it }
+            handleImageUri(uri, data.getStringExtra(TradingViewCaptureActivity.EXTRA_TV_SYMBOL))
         }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -286,7 +285,6 @@ class AiChartScanActivity : AppCompatActivity() {
     // ─── Symbol + Strategy selection ─────────────────────────────────────
 
     private fun loadLastSelections() {
-        selectedSymbol   = prefs.getString(KEY_SYMBOL, "") ?: ""
         selectedStrategy = ScanStrategy.resolve(this, prefs.getString(KEY_STRATEGY, null))
         selectedTimeframe = prefs.getString(KEY_TIMEFRAME, null)?.takeIf { it in TIMEFRAMES } ?: "AUTO"
     }
@@ -325,13 +323,9 @@ class AiChartScanActivity : AppCompatActivity() {
             .also(::styleDialog)
     }
 
-    private fun showSymbolDialog(scanImage: String? = null) {
+    private fun showSymbolDialog() {
         val explanation = TextView(this).apply {
-            text = if (scanImage == null) {
-                "Enter the exact symbol from your broker, or let the scanner identify it."
-            } else {
-                "Enter the exact symbol from your broker if you want to place a trade from the result."
-            }
+            text = "The scanner identifies the symbol from each chart. You can also choose the symbol for this image."
             textSize = 14f
             setTextColor(colours.textSecondary)
         }
@@ -380,29 +374,25 @@ class AiChartScanActivity : AppCompatActivity() {
         val builder = AlertDialog.Builder(this)
             .setTitle(R.string.scanner_trading_symbol)
             .setView(container)
-            .setPositiveButton(if (scanImage == null) "Save symbol" else "Save and scan", null)
+            .setPositiveButton("Use symbol", null)
             .setNegativeButton("Cancel", null)
-        if (scanImage == null) {
-            builder.setNeutralButton(R.string.scanner_detect_automatically) { _, _ -> saveSymbol("") }
-        }
+            .setNeutralButton(R.string.scanner_detect_automatically) { _, _ -> setChartSymbol("") }
         val dialog = builder.show()
         styleDialog(dialog)
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-            val symbol = input.text.toString().trim().uppercase()
-            if (symbol.isBlank() && scanImage != null) {
-                input.error = "Enter a trading symbol."
+            val symbol = normalizeChartSymbol(input.text.toString())
+            if (symbol == null) {
+                input.error = "Enter a valid trading symbol."
                 input.requestFocus()
             } else {
-                saveSymbol(symbol)
+                setChartSymbol(symbol)
                 dialog.dismiss()
-                if (scanImage != null) performScan(scanImage)
             }
         }
     }
 
-    private fun saveSymbol(symbol: String) {
-        selectedSymbol = symbol
-        prefs.edit().putString(KEY_SYMBOL, symbol).apply()
+    private fun setChartSymbol(symbol: String) {
+        selectedSymbol = normalizeChartSymbol(symbol).orEmpty()
         refreshSelectorLabels()
     }
 
@@ -478,8 +468,9 @@ class AiChartScanActivity : AppCompatActivity() {
         galleryLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
     }
 
-    private fun handleImageUri(uri: Uri) {
+    private fun handleImageUri(uri: Uri, capturedSymbol: String? = null) {
         imageLoadJob?.cancel()
+        setChartSymbol(capturedSymbol.orEmpty())
         selectedBase64 = null
         setScanButtonReady(false)
         imgPreview.isVisible = false
@@ -529,44 +520,15 @@ class AiChartScanActivity : AppCompatActivity() {
 
     // ─── Scan ────────────────────────────────────────────────────────────
 
-    /**
-     * Entry point — before running the scan, make sure a trading symbol is set
-     * if the user wants the auto-execute feature to work. If they don't set one,
-     * scan still runs (analysis-only mode) but they know the trade-off.
-     */
     private fun startScan() {
         if (scanInFlight) return
-        val b64 = selectedBase64 ?: run {
+        val image = selectedBase64 ?: run {
             toast("Please select a chart image first")
             return
         }
-
-        if (selectedSymbol.isBlank()) {
-            showSymbolPromptBeforeScan(b64)
-            return
-        }
-
-        performScan(b64)
+        performScan(image)
     }
 
-    private fun showSymbolPromptBeforeScan(b64: String) {
-        AlertDialog.Builder(this)
-            .setTitle("Choose a trading symbol")
-            .setMessage(
-                "You can analyse the chart now. To place a trade from the result, enter the exact symbol your broker uses."
-            )
-            .setPositiveButton("Enter symbol") { _, _ -> showSymbolDialog(b64) }
-            .setNeutralButton("Scan for analysis only") { _, _ -> performScan(b64) }
-            .setNegativeButton("Cancel", null)
-            .show()
-            .also(::styleDialog)
-    }
-
-    /**
-     * Actual scan execution — extracted so it can be called from either the
-     * normal path (symbol already set) or the inline-prompt path (symbol just
-     * set by the user).
-     */
     private fun performScan(b64: String) {
         if (scanInFlight) return
 
@@ -603,7 +565,6 @@ class AiChartScanActivity : AppCompatActivity() {
                     Intent(this@AiChartScanActivity, AiResultActivity::class.java)
                         .putExtra(AiResultActivity.EXTRA_RESULT,     outcome.result)
                         .putExtra(AiResultActivity.EXTRA_SAVE_TO_DB, true)
-                        .putExtra(AiResultActivity.EXTRA_SYMBOL,     selectedSymbol)
                 )
                 // The result rises over the scan screen instead of sliding in
                 // from the side, so it reads as the answer surfacing.

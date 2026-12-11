@@ -1084,6 +1084,7 @@ class MetaTraderActivity : AppCompatActivity(), WebViewTraderCallback {
         try {
             Log.d(TAG, "☢️  STARTING NUCLEAR CLEANUP...")
 
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) webViewTrader?.dispose()
             webViewTrader = null
             Log.d(TAG, "  ✓ Trader destroyed")
 

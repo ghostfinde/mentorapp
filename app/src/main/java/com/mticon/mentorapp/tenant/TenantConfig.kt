@@ -31,7 +31,10 @@ data class TenantConfig(
     val freeScans: Int,
     val tagline: String?,
     val updatedAt: String?,
-    val layout: Layout = Layout()
+    val layout: Layout = Layout(),
+    val supportTelegram: String? = null,
+    val supportDiscord: String? = null,
+    val payfastCheckoutEnabled: Boolean = false
 ) {
 
     /** Look-and-layout choices the mentor makes in the portal ("Layout & style"). */
@@ -187,7 +190,10 @@ data class TenantConfig(
                 freeScans = t.optInt("free_scans", 0),
                 tagline = t.optNullableString("tagline"),
                 updatedAt = t.optNullableString("updated_at"),
-                layout = Layout.fromJson(t.optJSONObject("layout"))
+                layout = Layout.fromJson(t.optJSONObject("layout")),
+                supportTelegram = t.optNullableString("support_telegram"),
+                supportDiscord = t.optNullableString("support_discord"),
+                payfastCheckoutEnabled = t.optBoolean("payfast_checkout_enabled")
             )
         }
 

@@ -102,6 +102,7 @@ class BackgroundTradingService : Service(), WebViewTraderCallback {
             val lots = intent.getDoubleExtra("LOT_SIZE", 0.1)
             val comment = intent.getStringExtra("COMMENT") ?: ""
             val trades = intent.getIntExtra("TRADES", 1)
+            val isAiScanner = intent.getBooleanExtra("IS_AI_SCANNER", false)
 
             // Load credentials
             val credentials = when {
@@ -119,7 +120,8 @@ class BackgroundTradingService : Service(), WebViewTraderCallback {
             TradeLogManager.info(this, "Using credentials: ${credentials.platformType} - ${credentials.accountId}")
 
             // Create signal
-            if (signalId > 0 && symbol.isNotEmpty() && tradeType.isNotEmpty()) {
+            val hasSignalId = signalId > 0 || (isAiScanner && signalId < 0)
+            if (hasSignalId && symbol.isNotEmpty() && tradeType.isNotEmpty()) {
                 val symbolPreferences = symbolsManager.getSymbolPreferences()
                 val tradeCount = if (symbolPreferences.useAllSymbols) {
                     1
@@ -239,6 +241,7 @@ class BackgroundTradingService : Service(), WebViewTraderCallback {
     override fun onDestroy() {
         super.onDestroy()
         try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) webViewTrader?.dispose()
             webView?.let { wv ->
                 wv.loadUrl("about:blank")
                 wv.clearHistory()

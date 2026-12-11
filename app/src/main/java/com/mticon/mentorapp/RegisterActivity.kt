@@ -24,6 +24,7 @@ class RegisterActivity : AppCompatActivity() {
     private val apiKey = "new_api_key_12346"
 
     private var returnToAnalysis = false
+    private var returnToStore = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -36,6 +37,7 @@ class RegisterActivity : AppCompatActivity() {
         ApiService.create(this, true)
 
         returnToAnalysis = intent.getBooleanExtra("return_to_analysis", false)
+        returnToStore = intent.getBooleanExtra(LoginActivity.EXTRA_RETURN_TO_STORE, false)
 
         binding.progressBar.visibility = View.GONE
 
@@ -46,6 +48,7 @@ class RegisterActivity : AppCompatActivity() {
         binding.loginLink.setOnClickListener {
             val intent = Intent(this, LoginActivity::class.java).apply {
                 putExtra("return_to_analysis", returnToAnalysis)
+                forwardStoreLogin(this)
             }
             startActivity(intent)
             finish()
@@ -255,6 +258,7 @@ class RegisterActivity : AppCompatActivity() {
                 val intent = Intent(this, LoginActivity::class.java).apply {
                     putExtra("return_to_analysis", returnToAnalysis)
                     putExtra("email", email)
+                    forwardStoreLogin(this)
                 }
                 startActivity(intent)
                 finish()
@@ -274,7 +278,13 @@ class RegisterActivity : AppCompatActivity() {
     private fun navigateAfterRegistration(userId: Int) {
         // See LoginActivity.handleSuccessfulLogin: Live Analysis no longer gates
         // on login, so this branch only releases a for-result caller.
-        if (returnToAnalysis) {
+        if (returnToStore) {
+            startActivity(Intent(this, LoginActivity::class.java).apply {
+                putExtra("email", binding.emailInput.text.toString().trim())
+                forwardStoreLogin(this)
+            })
+            finish()
+        } else if (returnToAnalysis) {
             val resultIntent = Intent().apply {
                 putExtra("return_to_analysis", true)
             }
@@ -286,6 +296,13 @@ class RegisterActivity : AppCompatActivity() {
             }
             startActivity(intent)
             finish()
+        }
+    }
+
+    private fun forwardStoreLogin(intent: Intent) {
+        if (returnToStore) {
+            intent.putExtra(LoginActivity.EXTRA_RETURN_TO_STORE, true)
+            intent.addFlags(Intent.FLAG_ACTIVITY_FORWARD_RESULT)
         }
     }
 

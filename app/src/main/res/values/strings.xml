@@ -11,6 +11,8 @@
     <string name="analysis_source_engine">Generated on device from price data</string>
     <string name="analysis_source_ai">Written by AI from the analysis above</string>
     <string name="analysis_disclaimer">Educational analysis only. This is a second opinion, not a crystal ball, and not financial advice. Your mentor is not a broker. Prices come from Deriv and may differ from your broker\'s feed.</string>
+    <string name="home_activate_licence">Activate a licence key</string>
+    <string name="home_activate_key">Activate key</string>
     <string name="license_key_hint">Enter your license key</string>
     <string name="activate">Activate</string>
     <string name="license_activated">License activated successfully</string>

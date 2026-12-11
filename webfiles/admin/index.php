@@ -41,8 +41,8 @@ $activity = [
     [
         'area' => 'sales',
         'heading' => 'Sales',
-        'href' => 'payments.php',
-        'link' => 'View payments',
+        'href' => 'pack_orders.php',
+        'link' => 'Mentor billing',
         'metrics' => [
             'Last 30 days' => money(db_val("SELECT COALESCE(SUM(amount),0) FROM payments WHERE mentor_id = ? AND status = 'COMPLETE' AND created_at >= ?", [$mid, $since30])),
         ],
@@ -121,11 +121,12 @@ admin_header('Dashboard', ['assets/dashboard-overview.css']);
       <div class="overview-buttons">
         <?php if ($checkoutReady): ?>
           <a class="btn btn-primary" href="billing.php?buy=scans">Buy AI scans</a>
-          <?php if ($hasChannel): ?><a class="btn" href="billing.php?buy=licences">Buy licence keys</a><?php endif; ?>
+          <?php if ($hasChannel): ?><a class="btn" href="billing.php?buy=licences">Buy licence credits</a><?php endif; ?>
         <?php else: ?>
           <a class="btn btn-primary" href="billing.php">Billing &amp; credits</a>
         <?php endif; ?>
-        <a class="btn" href="billing.php#billing-purchases-title">Purchase history</a>
+        <a class="btn" href="pack_orders.php?status=review">Review student payments</a>
+        <a class="btn" href="billing.php#billing-purchases-title">Platform purchases</a>
       </div>
     </article>
   </div>

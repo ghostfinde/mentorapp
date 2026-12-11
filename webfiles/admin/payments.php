@@ -16,8 +16,9 @@ if (in_array($status, ['PENDING', 'COMPLETE', 'FAILED', 'CANCELLED'], true)) {
 $rows = db_all($sql . ' ORDER BY p.id DESC LIMIT ' . $limit . ' OFFSET ' . $offset, $params);
 $totals = db_one("SELECT COUNT(*) n, COALESCE(SUM(amount),0) total FROM payments WHERE mentor_id = ? AND status = 'COMPLETE'", [$mid]);
 $month = db_val("SELECT COALESCE(SUM(amount),0) FROM payments WHERE mentor_id = ? AND status = 'COMPLETE' AND created_at >= ?", [$mid, date('Y-m-01 00:00:00')]);
-admin_header('Payments');
+admin_header('PayFast payments');
 ?>
+<p><a class="btn" href="pack_orders.php">&larr; Mentor billing</a></p>
 <?php if (PAYFAST_SANDBOX): ?>
   <div class="alert alert-info">PayFast is in <strong>sandbox (test) mode</strong> for every mentor. No real money moves yet; test purchases use PayFast's sandbox.</div>
 <?php endif; ?>

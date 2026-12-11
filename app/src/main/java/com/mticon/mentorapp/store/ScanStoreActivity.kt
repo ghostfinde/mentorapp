@@ -2,7 +2,6 @@ package com.mticon.mentorapp.store
 
 import android.content.Intent
 import android.graphics.Color
-import android.net.Uri
 import android.os.Bundle
 import android.text.InputFilter
 import android.text.InputType
@@ -17,17 +16,21 @@ import androidx.lifecycle.lifecycleScope
 import com.mticon.mentorapp.R
 import com.mticon.mentorapp.ai.ScanManager
 import com.mticon.mentorapp.api.ApiClient
+import com.mticon.mentorapp.messages.StudentChatActivity
+import com.mticon.mentorapp.messages.mentorQuickReplies
+import com.mticon.mentorapp.messages.quickReplyRow
 import com.mticon.mentorapp.tenant.TenantConfig
 import com.mticon.mentorapp.tenant.TenantRepository
 import com.mticon.mentorapp.tenant.ThemeManager
 import com.mticon.mentorapp.ui.ScreenKit
 import com.mticon.mentorapp.utils.UiFeedback
 import com.mticon.mentorapp.utils.confirmHaptic
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 /**
  * The mentor's scan packs, their prices, and the ways to get scans:
- * pay (PayFast), redeem a code from the mentor, or WhatsApp the mentor.
+ * buy a pack, redeem a code from the mentor, or contact the mentor.
  * Balances are per mentor and owned by the server.
  */
 class ScanStoreActivity : AppCompatActivity() {
@@ -86,21 +89,42 @@ class ScanStoreActivity : AppCompatActivity() {
         balCard.addView(balanceText)
         balCard.addView(balanceSub)
         col.addView(balCard)
+        val contactPanel = kit.column()
+        col.addView(contactPanel)
+        fun showContacts(config: TenantConfig?) {
+            val channels = mentorQuickReplies(config, "Hi, I have a question about buying AI scans for $appName.")
+            contactPanel.removeAllViews()
+            if (channels.isNotEmpty()) {
+                contactPanel.addView(kit.sectionLabel("Quick replies"))
+                contactPanel.addView(kit.quickReplyRow(this, channels))
+            }
+        }
+        showContacts(tenant)
+        lifecycleScope.launch { showContacts(TenantRepository.refresh(this@ScanStoreActivity)) }
+        col.addView(kit.row().apply {
+            val purchases = kit.button("My purchases", filled = false) {
+                startActivity(MentorCheckoutActivity.intent(this@ScanStoreActivity))
+            }
+            val chat = kit.button("In-app chat", filled = false) {
+                startActivity(StudentChatActivity.intent(this@ScanStoreActivity))
+            }
+            addView(purchases, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            addView(chat, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = kit.dp(8) })
+        })
 
         // Packs
         val packs = tenant?.scanPacks.orEmpty()
         col.addView(kit.sectionLabel("Scan packs"))
         if (packs.isEmpty()) {
             col.addView(kit.card().apply {
-                addView(kit.text("Your mentor hasn't listed scan packs yet. Use a code or WhatsApp your mentor below.", 13f, kit.colors.textSecondary))
+                addView(kit.text("Your mentor hasn't listed scan packs yet. You can redeem a code or contact your mentor.", 13f, kit.colors.textSecondary))
             })
         }
         packs.forEach { col.addView(packCard(it)) }
 
         if (packs.isNotEmpty()) {
             col.addView(kit.text(
-                "Payments are processed securely by PayFast in ZAR. Scans are added to your balance with " +
-                    "$appName as soon as PayFast confirms the payment and never expire.",
+                "Scans are added after your payment is confirmed. Check My purchases for payments sent to your mentor.",
                 11f, kit.colors.textSecondary
             ).apply { setPadding(kit.dp(4), kit.dp(4), kit.dp(4), kit.dp(8)) })
         }
@@ -138,20 +162,15 @@ class ScanStoreActivity : AppCompatActivity() {
         redeem.addView(redeemBtn)
         col.addView(redeem)
 
-        // WhatsApp
-        tenant?.whatsappUrl("Hi, I'd like to buy AI scans for $appName.")?.let { wa ->
-            col.addView(kit.sectionLabel("Need help?"))
-            col.addView(kit.button("💬  WhatsApp your mentor", filled = false) {
-                runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(wa))) }
-                    .onFailure { UiFeedback.error(this, "WhatsApp isn't installed") }
-            })
-        }
-
         col.addView(kit.text(ThemeManager.disclaimer(this), 10f, kit.colors.textSecondary).apply {
             setPadding(kit.dp(4), kit.dp(24), kit.dp(4), 0)
         })
 
         renderBalance()
+    }
+
+    override fun onResume() {
+        super.onResume()
         refreshBalance()
     }
 
@@ -178,7 +197,53 @@ class ScanStoreActivity : AppCompatActivity() {
 
     private fun buy(pack: TenantConfig.ScanPack) {
         if (busy) return
-        val providers = PaymentProviders.available(tenant)
+        val packId = pack.id.toIntOrNull() ?: run {
+            UiFeedback.error(this, "This scan pack isn't available.")
+            return
+        }
+        if (PaymentProviders.available(TenantRepository.current(this)).isEmpty()) {
+            startActivity(MentorCheckoutActivity.intent(this, packId = packId))
+            return
+        }
+        busy = true
+        lifecycleScope.launch {
+            var manualAvailable = false
+            var fallbackToPayFast = false
+            try {
+                manualAvailable = ApiClient.get(this@ScanStoreActivity, MentorCheckoutActivity.ENDPOINT)
+                    .optBoolean("available")
+                fallbackToPayFast = !manualAvailable
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: ApiClient.ApiException) {
+                if (error.httpStatus == 404) fallbackToPayFast = true
+                else UiFeedback.error(this@ScanStoreActivity, error.message ?: "Couldn't load payment methods.")
+            } catch (error: Exception) {
+                UiFeedback.error(this@ScanStoreActivity, error.message ?: "Couldn't load payment methods.")
+            } finally {
+                busy = false
+            }
+            if (manualAvailable) {
+                AlertDialog.Builder(this@ScanStoreActivity)
+                    .setTitle("Choose how to pay")
+                    .setItems(arrayOf("Pay your mentor", "PayFast")) { _, option ->
+                        if (option == 0) {
+                            startActivity(MentorCheckoutActivity.intent(this@ScanStoreActivity, packId = packId))
+                        } else {
+                            buyWithPayFast(pack)
+                        }
+                    }
+                    .setNegativeButton("Cancel", null)
+                    .show()
+            } else if (fallbackToPayFast) {
+                buyWithPayFast(pack)
+            }
+        }
+    }
+
+    private fun buyWithPayFast(pack: TenantConfig.ScanPack) {
+        if (busy) return
+        val providers = PaymentProviders.available(TenantRepository.current(this))
         if (providers.isEmpty()) {
             UiFeedback.error(this, "Online payment isn't available. Use a code from your mentor.")
             return

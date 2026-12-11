@@ -21,6 +21,7 @@ import androidx.annotation.RequiresApi
  * Callback interface for WebViewTrader operations
  */
 interface WebViewTraderCallback {
+    fun onLoginStarted() {}
     fun onLoginSuccess()
     fun onLoginFailure(errorMessage: String)
     fun onTradeSuccess(message: String)
@@ -40,8 +41,6 @@ class WebViewTrader(
     private val handler = Handler(Looper.getMainLooper())
     private var loginAttemptCount = 0
     private val MAX_LOGIN_ATTEMPTS = 3
-    private var tradeRetryCount = 0
-    private val MAX_TRADE_RETRIES = 10
     private val RETRY_DELAY_MS = 3000L
     private var isPageLoaded = false
     private var pendingSignal: Signal? = null
@@ -51,8 +50,21 @@ class WebViewTrader(
     private var loginRecheckAttempts = 0
     private val MAX_RECHECK_ATTEMPTS = 5
     private val PAGE_STABILITY_DELAY = 2000L
-    private var lastPageLoadTime = 0L
     private var isPageStable = false
+    private var loginConfirmed = false
+    private var disposed = false
+    private val pageStabilityCheck = Runnable {
+        if (!disposed && isPageLoaded) {
+            isPageStable = true
+            if (!isProcessingLogin && !loginConfirmed) login()
+        }
+    }
+    private val loginTimeout = Runnable {
+        failLogin("The broker terminal did not finish signing in within 60 seconds.")
+    }
+    private val orderTimeout = Runnable {
+        failTrade("The broker did not confirm the order in time. Check your broker's positions and order history before trying again.")
+    }
     private val MT4_DEFAULT_URL = "https://trade.mql5.com/trade"
 
     init {
@@ -151,26 +163,18 @@ class WebViewTrader(
     private fun setupWebViewClient() {
         webView.webViewClient = object : WebViewClient() {
             override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
-                Log.d(TAG, "Page loading started: $url")
+                if (disposed) return
+                handler.removeCallbacks(pageStabilityCheck)
                 isPageLoaded = false
                 isPageStable = false
             }
 
             override fun onPageFinished(view: WebView?, url: String?) {
-                Log.d(TAG, "Page loading finished: $url")
-                lastPageLoadTime = System.currentTimeMillis()
+                if (disposed) return
                 isPageLoaded = true
-                handler.removeCallbacksAndMessages(null)
-                handler.postDelayed({
-                    if (System.currentTimeMillis() - lastPageLoadTime >= PAGE_STABILITY_DELAY && isPageLoaded && !isPageStable) {
-                        Log.d(TAG, "Page load stabilized after $PAGE_STABILITY_DELAY ms")
-                        isPageStable = true
-                        if (!isProcessingLogin) {
-                            Log.d(TAG, "Initiating login after page stabilization")
-                            login()
-                        }
-                    }
-                }, PAGE_STABILITY_DELAY)
+                // A broker redirect may finish the page while sign-in verification is pending.
+                handler.removeCallbacks(pageStabilityCheck)
+                handler.postDelayed(pageStabilityCheck, PAGE_STABILITY_DELAY)
             }
 
             override fun onReceivedError(
@@ -178,10 +182,13 @@ class WebViewTrader(
                 request: WebResourceRequest?,
                 error: WebResourceError?
             ) {
-                Log.e(TAG, "WebView error: ${error?.description}")
-                isPageLoaded = false
-                isPageStable = false
-                callback?.onLoginFailure("WebView error: ${error?.description}")
+                if (disposed || request?.isForMainFrame != true) return
+                val message = "Could not load the broker terminal: ${error?.description}"
+                if (loginConfirmed && pendingSignal != null) {
+                    failTrade("$message. Check your broker's positions and order history before trying again.")
+                } else if (!loginConfirmed) {
+                    failLogin(message)
+                }
             }
         }
     }
@@ -191,40 +198,18 @@ class WebViewTrader(
             @JavascriptInterface
             fun onTradeSuccess(message: String) {
                 handler.post {
-                    Log.d(TAG, "Trade Success: $message")
-                    tradeRetryCount = 0
+                    if (disposed || pendingSignal == null) return@post
+                    handler.removeCallbacks(orderTimeout)
                     tradesExecuted++
+                    if (tradesExecuted >= totalTradesToExecute) pendingSignal = null
                     callback?.onTradeSuccess(message)
-                    if (tradesExecuted < totalTradesToExecute) {
-                        Log.d(
-                            TAG,
-                            "Trade $tradesExecuted/$totalTradesToExecute completed, executing next trade"
-                        )
-                        executeNextTrade()
-                    } else {
-                        Log.d(TAG, "All $totalTradesToExecute trades completed")
-                        pendingSignal = null
-                    }
+                    if (pendingSignal != null) executeNextTrade()
                 }
             }
 
             @JavascriptInterface
             fun onTradeFailure(errorMessage: String) {
-                handler.post {
-                    Log.e(TAG, "Trade Failure: $errorMessage")
-                    tradeRetryCount = 0
-                    callback?.onTradeFailure(errorMessage)
-                    if (tradesExecuted < totalTradesToExecute) {
-                        Log.d(
-                            TAG,
-                            "Trade $tradesExecuted/$totalTradesToExecute failed, retrying next trade"
-                        )
-                        executeNextTrade()
-                    } else {
-                        Log.d(TAG, "All $totalTradesToExecute trades attempted, stopping")
-                        pendingSignal = null
-                    }
-                }
+                handler.post { failTrade(errorMessage) }
             }
 
             @JavascriptInterface
@@ -238,6 +223,15 @@ class WebViewTrader(
     }
 
     fun loadTradingTerminal() {
+        if (disposed) return
+        handler.removeCallbacksAndMessages(null)
+        loginAttemptCount = 0
+        loginRecheckAttempts = 0
+        loginConfirmed = false
+        isProcessingLogin = false
+        isPageLoaded = false
+        isPageStable = false
+        handler.postDelayed(loginTimeout, 60_000L)
         val url = if (credentials.platformType == "MT4") {
             MT4_DEFAULT_URL
         } else {
@@ -263,6 +257,7 @@ class WebViewTrader(
     }
 
     fun login() {
+        if (disposed || loginConfirmed) return
         if (isProcessingLogin) {
             Log.d(TAG, "Login already in progress, skipping duplicate attempt")
             return
@@ -281,8 +276,7 @@ class WebViewTrader(
 
         if (loginAttemptCount > MAX_LOGIN_ATTEMPTS) {
             Log.e(TAG, "Maximum login attempts reached")
-            callback?.onLoginFailure("Maximum login attempts reached. Please verify your credentials.")
-            isProcessingLogin = false
+            failLogin("Maximum login attempts reached. Please verify your credentials.")
             return
         }
 
@@ -298,6 +292,7 @@ class WebViewTrader(
             return
         }
 
+        callback?.onLoginStarted()
         if (isMT4) {
             loginMT4()
         } else {
@@ -403,56 +398,27 @@ class WebViewTrader(
     """.trimIndent()
 
         webView.evaluateJavascript(loginScript) { result ->
-            Log.d(TAG, "Step 3 - MT4 login script result: $result")
-            try {
-                val cleanedResult = if (result.startsWith("\"") && result.endsWith("\"")) {
-                    result.substring(1, result.length - 1).replace("\\\"", "\"")
-                } else result
+            if (disposed || loginConfirmed) return@evaluateJavascript
+            val response = runCatching { JSONObject(org.json.JSONTokener(result).nextValue() as String) }.getOrNull()
+            if (response?.optBoolean("success") != true) {
+                retryLogin("Could not sign in to the MT4 broker terminal.")
+                return@evaluateJavascript
+            }
 
-                val jsonResult = JSONObject(cleanedResult)
-                val success = jsonResult.optBoolean("success", false)
-
-                if (success) {
-                    Log.d(TAG, "Step 4 - MT4 login form submitted successfully, checking login status...")
-                    handler.postDelayed({
-                        checkMT4LoginStatus { isLoggedIn ->
-                            if (isLoggedIn) {
-                                Log.d(TAG, "Step 5 - MT4 login successful")
-                                callback?.onLoginSuccess()
-                                executeTradeAfterLogin()
-                            } else {
-                                Log.e(TAG, "Step 5 - MT4 login failed, retrying...")
-                                if (loginAttemptCount < MAX_LOGIN_ATTEMPTS) {
-                                    isProcessingLogin = false
-                                    login()
-                                } else {
-                                    callback?.onLoginFailure("MT4 login failed after all attempts")
-                                }
-                            }
-                        }
-                    }, 8000)
-                } else {
-                    Log.e(TAG, "Step 4 - MT4 login script failed: ${jsonResult.optString("error")}")
-                    if (loginAttemptCount < MAX_LOGIN_ATTEMPTS) {
-                        isProcessingLogin = false
-                        handler.postDelayed({ login() }, 3000)
+            handler.postDelayed({
+                checkMT4LoginStatus { isLoggedIn ->
+                    if (isLoggedIn) {
+                        completeLogin()
                     } else {
-                        callback?.onLoginFailure("MT4 login script failed: ${jsonResult.optString("error")}")
+                        retryLogin("The MT4 broker terminal did not confirm sign-in.")
                     }
                 }
-            } catch (e: Exception) {
-                Log.e(TAG, "Step 4 - Error processing MT4 login result: ${e.message}")
-                if (loginAttemptCount < MAX_LOGIN_ATTEMPTS) {
-                    isProcessingLogin = false
-                    handler.postDelayed({ login() }, 3000)
-                } else {
-                    callback?.onLoginFailure("Error processing MT4 login result: ${e.message}")
-                }
-            }
+            }, 8000L)
         }
     }
 
     private fun checkMT4LoginStatus(callback: (Boolean) -> Unit) {
+        if (disposed || loginConfirmed) return
         if (!isPageLoaded) {
             Log.d(TAG, "Page not loaded for MT4 login status check, delaying...")
             handler.postDelayed({ checkMT4LoginStatus(callback) }, 2000)
@@ -497,6 +463,7 @@ class WebViewTrader(
     """.trimIndent()
 
         webView.evaluateJavascript(checkLoginScript) { result ->
+            if (disposed || loginConfirmed) return@evaluateJavascript
             Log.d(TAG, "MT4 login status check result: $result")
             try {
                 val cleanedResult = if (result.startsWith("\"") && result.endsWith("\"")) {
@@ -533,18 +500,15 @@ class WebViewTrader(
     private fun loginMT5() {
         checkLoginStatus { isLoggedIn ->
             if (isLoggedIn) {
-                Log.d(TAG, "Step 2 - User is already logged in, proceeding with trade")
-                callback?.onLoginSuccess()
-                executeTradeAfterLogin()
+                completeLogin()
             } else {
-                Log.d(TAG, "Step 2 - User not logged in, performing login")
                 performLogin()
             }
-            isProcessingLogin = false
         }
     }
 
     private fun checkLoginStatus(callback: (Boolean) -> Unit) {
+        if (disposed || loginConfirmed) return
         if (!isPageLoaded || !isPageStable) {
             Log.d(TAG, "Page not stable for login status check, delaying...")
             handler.postDelayed({ checkLoginStatus(callback) }, RETRY_DELAY_MS)
@@ -591,6 +555,7 @@ class WebViewTrader(
         """.trimIndent()
 
         webView.evaluateJavascript(checkLoginScript) { result ->
+            if (disposed || loginConfirmed) return@evaluateJavascript
             Log.d(TAG, "Step 2 - Raw login status result: $result")
             try {
                 val cleanedResult = if (result.startsWith("\"") && result.endsWith("\"")) {
@@ -689,139 +654,101 @@ class WebViewTrader(
         """.trimIndent()
 
         webView.evaluateJavascript(loginScript) { result ->
-            Log.d(TAG, "Step 4 - Raw login script result: $result")
-            try {
-                val cleanedResult = if (result.startsWith("\"") && result.endsWith("\"")) {
-                    result.substring(1, result.length - 1).replace("\\\"", "\"")
-                } else {
-                    result
-                }
-                Log.d(TAG, "Step 4 - Cleaned login script result: $cleanedResult")
-                val jsonResult = JSONObject(cleanedResult)
-                val success = jsonResult.optBoolean("success", false)
-                if (success) {
-                    Log.d(
-                        TAG,
-                        "Step 5 - Login form submitted, waiting for page to reload and recheck..."
-                    )
-                    handler.postDelayed({
-                        checkLoginStatus { isLoggedIn ->
-                            if (isLoggedIn) {
-                                Log.d(
-                                    TAG,
-                                    "Step 6 - Login successful after recheck, proceeding with trade"
-                                )
-                                callback?.onLoginSuccess()
-                                executeTradeAfterLogin()
-                            } else {
-                                Log.e(TAG, "Step 6 - Login failed after recheck")
-                                if (loginAttemptCount < MAX_LOGIN_ATTEMPTS) {
-                                    login()
-                                } else {
-                                    callback?.onLoginFailure("Login failed after all attempts")
-                                }
-                            }
-                        }
-                    }, 5000L)
-                } else {
-                    Log.e(TAG, "Step 5 - Login script failed: ${jsonResult.optString("error")}")
-                    if (loginAttemptCount < MAX_LOGIN_ATTEMPTS) {
-                        handler.postDelayed({ login() }, 3000)
+            if (disposed || loginConfirmed) return@evaluateJavascript
+            val response = runCatching { JSONObject(org.json.JSONTokener(result).nextValue() as String) }.getOrNull()
+            if (response?.optBoolean("success") != true) {
+                retryLogin("Could not sign in to the MT5 broker terminal.")
+                return@evaluateJavascript
+            }
+
+            handler.postDelayed({
+                checkLoginStatus { isLoggedIn ->
+                    if (isLoggedIn) {
+                        completeLogin()
                     } else {
-                        callback?.onLoginFailure("Login script failed: ${jsonResult.optString("error")}")
+                        retryLogin("The MT5 broker terminal did not confirm sign-in.")
                     }
                 }
-            } catch (e: Exception) {
-                Log.e(TAG, "Step 5 - Error processing login result: ${e.message}")
-                if (loginAttemptCount < MAX_LOGIN_ATTEMPTS) {
-                    handler.postDelayed({ login() }, 3000)
-                } else {
-                    callback?.onLoginFailure("Error processing login result: ${e.message}")
-                }
-            }
+            }, 5000L)
         }
     }
 
     fun executeTrade(signal: Signal, totalTrades: Int) {
-        Log.d(TAG, "Initiating $totalTrades trade(s) with signal: $signal")
+        if (disposed || pendingSignal != null) return
         pendingSignal = signal
-        totalTradesToExecute = totalTrades.coerceIn(1, 100) // Ensure reasonable bounds
+        totalTradesToExecute = totalTrades.coerceIn(1, 100)
         tradesExecuted = 0
-        if (isPageLoaded && isPageStable) {
-            Log.d(TAG, "Page already loaded and stable, proceeding with login check")
-            login()
-        } else {
-            Log.d(TAG, "Page not loaded or not stable, loading terminal")
-            loadTradingTerminal()
+        when {
+            loginConfirmed -> executeNextTrade()
+            isProcessingLogin -> Unit
+            isPageLoaded && isPageStable -> login()
+            else -> loadTradingTerminal()
         }
     }
 
-    private fun executeTradeAfterLogin() {
-        val signal = pendingSignal
-        if (signal == null) {
-            Log.e(TAG, "No pending signal to execute trade")
-            callback?.onTradeFailure("No pending signal to execute trade")
+    private fun completeLogin() {
+        if (disposed || loginConfirmed) return
+        loginConfirmed = true
+        isProcessingLogin = false
+        handler.removeCallbacks(loginTimeout)
+        val hadPendingSignal = pendingSignal != null
+        callback?.onLoginSuccess()
+        if (hadPendingSignal) executeNextTrade()
+    }
+
+    private fun retryLogin(message: String, delayMs: Long = RETRY_DELAY_MS) {
+        if (disposed || loginConfirmed) return
+        if (loginAttemptCount >= MAX_LOGIN_ATTEMPTS) {
+            failLogin(message)
             return
         }
+        handler.postDelayed({
+            if (!disposed && !loginConfirmed) {
+                isProcessingLogin = false
+                login()
+            }
+        }, delayMs)
+    }
 
-        if (totalTradesToExecute <= 0) {
-            Log.e(TAG, "Invalid number of trades to execute: $totalTradesToExecute")
-            callback?.onTradeFailure("Invalid number of trades: $totalTradesToExecute")
-            return
-        }
+    private fun failLogin(message: String) {
+        if (disposed || loginConfirmed) return
+        val listener = callback
+        dispose()
+        listener?.onLoginFailure(message)
+    }
 
-        Log.d(TAG, "Starting execution of $totalTradesToExecute trade(s) for signal: $signal")
-        executeNextTrade()
+    private fun failTrade(message: String) {
+        if (disposed || pendingSignal == null) return
+        val listener = callback
+        dispose()
+        // Stop any delayed JavaScript on this terminal page after an unconfirmed order.
+        webView.loadUrl("about:blank")
+        listener?.onTradeFailure(message)
+    }
+
+    fun dispose() {
+        if (disposed) return
+        disposed = true
+        callback = null
+        pendingSignal = null
+        handler.removeCallbacksAndMessages(null)
+        webView.removeJavascriptInterface("AndroidTrader")
+        webView.stopLoading()
     }
 
     private fun executeNextTrade() {
         val signal = pendingSignal ?: return
-        if (tradesExecuted >= totalTradesToExecute) {
-            Log.d(TAG, "All $totalTradesToExecute trades completed or attempted")
-            pendingSignal = null
-            return
-        }
+        if (disposed || tradesExecuted >= totalTradesToExecute) return
 
-        if (tradeRetryCount >= MAX_TRADE_RETRIES) {
-            Log.e(
-                TAG,
-                "Max trade retries ($MAX_TRADE_RETRIES) reached for trade ${tradesExecuted + 1}, proceeding to next trade"
-            )
-            tradeRetryCount = 0
-            callback?.onTradeSuccess("Trade ${tradesExecuted + 1}/$totalTradesToExecute skipped after max retries")
-            tradesExecuted++
-            executeNextTrade()
-            return
-        }
-
-        tradeRetryCount++
-        Log.d(
-            TAG,
-            "Step 7 - Executing trade ${tradesExecuted + 1}/$totalTradesToExecute, attempt $tradeRetryCount/$MAX_TRADE_RETRIES for signal: $signal"
-        )
-
-        val isMT5 = webView.url?.contains("mt5-demo-web.deriv.com") == true
-        val isMT4 = webView.url?.contains("trade.mql5.com") == true ||
-                credentials.platformType == "MT4"
-
-        val tradeScript = if (isMT4 || credentials.platformType == "MT4") {
+        val isMT4 = webView.url?.contains("trade.mql5.com") == true || credentials.platformType == "MT4"
+        val tradeScript = if (isMT4) {
             createImprovedMT4TradingScript(signal)
         } else {
             createImprovedMT5TradingScript(signal)
         }
-
-        webView.evaluateJavascript(tradeScript) { result ->
-            Log.d(TAG, "Step 8 - Trade execution result: $result")
-            // JavascriptInterface handles everything - don't duplicate!
-            try {
-                val cleanedResult = if (result.startsWith("\"") && result.endsWith("\"")) {
-                    result.substring(1, result.length - 1).replace("\\\"", "\"")
-                } else { result }
-                Log.d(TAG, "JavaScript return value: $cleanedResult")
-            } catch (e: Exception) {
-                Log.e(TAG, "Error logging result: ${e.message}")
-            }
-        }
+        handler.removeCallbacks(orderTimeout)
+        handler.postDelayed(orderTimeout, 90_000L)
+        webView.evaluateJavascript(tradeScript, null)
     }
 
     /**
@@ -845,6 +772,7 @@ class WebViewTrader(
         const MAX_INPUT_RETRIES = 3;
         const TOTAL_TRADES = ${totalTradesToExecute};
         let tradeClickCount = 0;
+        let orderSubmitted = false;
 
         function safeLog(message) {
             try {
@@ -1507,6 +1435,7 @@ class WebViewTrader(
                         
                         safeLog('Found trade button: ' + actionButton.className + ' - "' + actionButton.textContent.trim() + '"');
                         
+                        orderSubmitted = true;
                         return advancedClick(actionButton, '${actionType} trade button');
                     })
                     .then(function() {
@@ -1571,6 +1500,14 @@ class WebViewTrader(
                             resolve(JSON.stringify(result));
                         })
                         .catch(function(error) {
+                            if (orderSubmitted) {
+                                const detail = error.message || '';
+                                const message = detail.startsWith('Trade failed:')
+                                    ? detail
+                                    : 'The broker did not confirm this order. Check positions and order history before trying again.';
+                                AndroidTrader.onTradeFailure(message);
+                                return resolve(JSON.stringify({ success: false, error: message }));
+                            }
                             lastError = error;
                             safeLog('Attempt ' + attempt + ' failed: ' + (error.message || 'Unknown error'));
                             attempt++;
@@ -1643,6 +1580,7 @@ class WebViewTrader(
         safeLog('=== MT4 TRADING SCRIPT STARTED ===');
         safeLog('Symbol: ${symbol}, Type: ${if (isBuy) "BUY" else "SELL"}, Lots: ${lotSize}, TP: ${takeProfit}, SL: ${stopLoss}');
 
+        let orderSubmitted = false;
         function delay(ms) {
             return new Promise(resolve => setTimeout(resolve, ms));
         }
@@ -2034,6 +1972,7 @@ class WebViewTrader(
                         }
                         if (!actionBtn) throw new Error('Order button not found');
 
+                        orderSubmitted = true;
                         forceClick(actionBtn);
                         safeLog('${if (isBuy) "BUY" else "SELL"} button clicked.');
 
@@ -2070,6 +2009,11 @@ class WebViewTrader(
                     attemptTrade(attempt)
                         .then(result => resolve(JSON.stringify(result)))
                         .catch(e => {
+                            if (orderSubmitted) {
+                                const message = 'The broker did not confirm this order. Check positions and order history before trying again.';
+                                AndroidTrader.onTradeFailure(message);
+                                return resolve(JSON.stringify({ success: false, error: message }));
+                            }
                             lastError = e;
                             safeLog('Retrying in ' + RETRY_DELAY_MS + 'ms...');
                             attempt++;

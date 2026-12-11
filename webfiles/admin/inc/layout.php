@@ -10,7 +10,10 @@ function admin_nav(): array
         'Overview' => [
             'index.php' => 'Dashboard',
             'share.php' => 'Mentor code & share',
-            'billing.php' => 'Billing & credits',
+        ],
+        'Billing' => [
+            'pack_orders.php' => 'Mentor billing',
+            'billing.php' => 'Platform credits',
         ],
         'App' => [
             'branding.php' => 'Customize app',
@@ -22,7 +25,6 @@ function admin_nav(): array
             'packs.php' => 'Scan packs',
             'plans.php' => 'Subscription plans',
             'codes.php' => 'Redeem codes',
-            'payments.php' => 'Payments',
         ],
         'Students' => [
             'students.php' => 'Students',
@@ -35,7 +37,8 @@ function admin_nav(): array
             'copier.php' => 'MT5 copier',
         ],
         'Content' => [
-            'messages.php' => 'Messages',
+            'messages.php' => 'Broadcasts',
+            'student_chat.php' => 'Student chat',
             'news.php' => 'News',
         ],
     ];

@@ -1,6 +1,7 @@
 package com.mticon.mentorapp.ai
 
 import java.io.Serializable
+import java.util.Locale
 
 /**
  * The structured result returned by Gemini for a single chart scan.
@@ -35,7 +36,7 @@ data class ScanResult(
     val strategy: String?,       // one-line price action / setup reason
 
     // Context fields (default null = old code still compiles)
-    val pair: String?         = null,   // e.g. "XAUUSDm" — exact symbol the user typed
+    val pair: String?         = null,   // e.g. "XAUUSD", detected or selected for this chart
     val strategyUsed: String? = null,   // e.g. "Price Action", "Smart Money (ICT)", "Price Action (Lite)"
     val brokerSymbol: String? = null,   // duplicate of pair, kept for clarity downstream
 
@@ -49,6 +50,34 @@ data class ScanResult(
     val supportReason: String?     = null,
     val resistanceReason: String?  = null
 ) : Serializable
+
+private val chartSymbolToken = Regex("[A-Z0-9][A-Z0-9._#-]{1,29}")
+private val chartSymbolPair = Regex("[A-Z]{3}/[A-Z]{3}")
+
+internal fun normalizeChartSymbol(value: String?): String? {
+    val rawTicker = value?.trim()?.substringAfterLast(':')?.trim().orEmpty()
+    val ticker = rawTicker.uppercase(Locale.ROOT)
+    return when {
+        ticker in setOf("", "AUTO", "UNKNOWN", "NONE", "NULL", "NA", "N/A", "UNIDENTIFIED") -> null
+        ticker == "GOLD" -> "XAUUSD"
+        ticker == "SILVER" -> "XAGUSD"
+        chartSymbolPair.matches(ticker) -> ticker.replace("/", "")
+        chartSymbolToken.matches(ticker) && ticker.any(Char::isLetter) -> rawTicker
+        else -> null
+    }
+}
+
+internal fun hasOrderedTradeLevels(direction: String, entry: Double?, stop: Double?, target: Double?): Boolean {
+    if (entry == null || stop == null || target == null ||
+        !entry.isFinite() || !stop.isFinite() || !target.isFinite() ||
+        entry <= 0 || stop <= 0 || target <= 0) return false
+
+    return when (direction) {
+        "BUY", "BULLISH", "LONG" -> stop < entry && entry < target
+        "SELL", "BEARISH", "SHORT" -> target < entry && entry < stop
+        else -> false
+    }
+}
 
 internal val chartTimeframeNames = mapOf(
     "AUTO" to "Detect automatically",

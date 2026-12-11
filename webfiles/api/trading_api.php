@@ -89,18 +89,7 @@ switch ($endpoint) {
         }
 
         $requiresSub = (int) $l['requires_subscription'] === 1;
-        $subActive = null;
-        if ($requiresSub) {
-            $subActive = false;
-            if (valid_device_id($deviceId)) {
-                $st = db_one('SELECT * FROM students WHERE mentor_id = ? AND device_id = ?', [$l['mentor_id'], $deviceId]);
-                $u = auth_user();
-                if (!$st && $u) {
-                    $st = db_one('SELECT * FROM students WHERE mentor_id = ? AND user_id = ?', [$l['mentor_id'], $u['id']]);
-                }
-                $subActive = $st ? student_subscription($st) !== null : false;
-            }
-        }
+        $subActive = $requiresSub ? license_subscription_active((int) $l['mentor_id'], $deviceId) : null;
         $mentor = find_mentor((int) $l['mentor_id']);
         ok([
             'license_id' => (int) $l['id'],

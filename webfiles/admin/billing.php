@@ -1,5 +1,5 @@
 <?php
-/** Mentor billing: buy licence keys and scan bundles from the platform. */
+/** Mentor billing: buy licence credits and scan bundles from the platform. */
 require_once __DIR__ . '/inc/bootstrap.php';
 require_once __DIR__ . '/inc/layout.php';
 require_once __DIR__ . '/../api/lib/mentor_eft.php';
@@ -10,7 +10,6 @@ $mid = (int) $mentor['id'];
 $price = licence_price();
 $bundles = scan_bundles();
 $scanSupport = filter_var(setting_get('contact_email', SUPPORT_EMAIL), FILTER_VALIDATE_EMAIL) ?: SUPPORT_EMAIL;
-$products = db_all('SELECT * FROM products WHERE mentor_id = ? AND active = 1 ORDER BY name', [$mid]);
 $config = mentor_eft_config();
 $eftInstalled = mentor_eft_installed();
 $eftEnabled = $eftInstalled && mentor_eft_bank_ready($config);
@@ -74,25 +73,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         redirect($buyReturn);
     }
 
-    $productId = $days = null;
     $qty = 1;
     $scans = 0;
     if ($action === 'buy_licences') {
         $qty = post_int('quantity', 1);
-        $product = db_one('SELECT * FROM products WHERE id = ? AND mentor_id = ? AND active = 1', [post_int('product_id'), $mid]);
-        if (!$product) {
-            flash('error', 'Choose a product for the licence keys.');
-            redirect($buyReturn);
-        }
         if ($qty < 1 || $qty > 100) {
-            flash('error', 'Buy between 1 and 100 licence keys at a time.');
+            flash('error', 'Buy between 1 and 100 licence credits at a time.');
             redirect($buyReturn);
         }
         $kind = 'licences';
-        $productId = $product['id'];
-        $days = max(0, min(3660, post_int('expiry_days', (int) $product['default_expiry_days'])));
         $unitPrice = $price;
-        $item = clean_str($qty . ' x licence key - ' . $product['name'], 100);
+        $item = $qty . ' licence ' . ($qty === 1 ? 'credit' : 'credits');
     } elseif ($action === 'buy_scans') {
         $choice = post_str('bundle', 20);
         if ($choice === 'custom') {
@@ -128,9 +119,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $pdo->beginTransaction();
     try {
         db_exec(
-            "INSERT INTO mentor_purchases (mentor_id, admin_id, reference, kind, product_id, quantity, unit_price, scans, amount, expiry_days, device_limit, item_name, status, sandbox, created_at, updated_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'PENDING', ?, ?, ?)",
-            [$mid, $admin['id'], $ref, $kind, $productId, $qty, $unitPrice, $scans, round($qty * $unitPrice, 2), $days, $kind === 'licences' ? 1 : null,
+            "INSERT INTO mentor_purchases (mentor_id, admin_id, reference, kind, quantity, unit_price, scans, amount, item_name, status, sandbox, created_at, updated_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'PENDING', ?, ?, ?)",
+            [$mid, $admin['id'], $ref, $kind, $qty, $unitPrice, $scans, round($qty * $unitPrice, 2),
              $item, !empty($acct['sandbox']) ? 1 : 0, now(), now()]
         );
         if ($eft) {
@@ -152,7 +143,7 @@ $buy = !$returned && in_array($_GET['buy'] ?? '', ['licences', 'scans'], true) ?
 $checkoutReady = $eftEnabled || $payfastEnabled;
 $overview = !$returned && $buy === '';
 $title = $eftOrder ? 'Bank transfer' : ($returned ? 'PayFast payment' : match ($buy) {
-    'licences' => 'Buy licence keys',
+    'licences' => 'Buy licence credits',
     'scans' => 'Buy AI scans',
     default => 'Billing & credits',
 });
@@ -196,10 +187,10 @@ admin_header($title, ['assets/billing.css']);
     </div>
 
     <?php if ($underReview): ?>
-      <p class="billing-status">MentorApp is reviewing your payment. Your <?= $returned['kind'] === 'licences' ? 'licence keys' : 'scans' ?> will be issued after approval.</p>
+      <p class="billing-status">MentorApp is reviewing your payment. Your <?= $returned['kind'] === 'licences' ? 'licence credits' : 'scans' ?> will be available after approval.</p>
     <?php elseif ($approved): ?>
-      <p class="billing-status"><?= $returned['kind'] === 'licences' ? 'Your purchase is ready. Check your licence keys and available credits.' : number_format((int) $returned['scans']) . ' scans were added to your pool.' ?></p>
-      <?php if ($returned['kind'] === 'licences'): ?><a class="btn btn-primary" href="licenses.php?ref=<?= h(rawurlencode($reference)) ?>">View licence keys</a><?php endif; ?>
+      <p class="billing-status"><?= $returned['kind'] === 'licences' ? 'Your purchase is ready. Generate a licence key when you need one.' : number_format((int) $returned['scans']) . ' scans were added to your pool.' ?></p>
+      <?php if ($returned['kind'] === 'licences'): ?><a class="btn btn-primary" href="licenses.php">Go to licence keys</a><?php endif; ?>
     <?php endif; ?>
 
     <?php if ($mayUpload): ?>
@@ -253,7 +244,7 @@ admin_header($title, ['assets/billing.css']);
     </div>
     <?php if ($returned['status'] === 'COMPLETE'): ?>
       <?php if ($returned['kind'] === 'licences'): ?>
-        <a class="btn btn-primary" href="licenses.php?ref=<?= h(rawurlencode($reference)) ?>">View licence keys</a>
+        <a class="btn btn-primary" href="licenses.php">Go to licence keys</a>
       <?php else: ?>
         <p><?= number_format((int) $returned['scans']) ?> scans were added to your pool.</p>
       <?php endif; ?>
@@ -274,34 +265,16 @@ admin_header($title, ['assets/billing.css']);
     <?= csrf_field() ?>
     <input type="hidden" name="action" value="<?= $buy === 'licences' ? 'buy_licences' : 'buy_scans' ?>">
     <?php if ($buy === 'licences'): ?>
-      <?php if ($products): ?>
-        <div class="billing-licence-fields">
-          <label>Product
-            <select name="product_id">
-              <?php foreach ($products as $product): ?><option value="<?= (int) $product['id'] ?>"><?= h($product['name']) ?></option><?php endforeach; ?>
-            </select>
-          </label>
-          <label>Quantity
-            <input type="number" name="quantity" min="1" max="100" value="1" required data-unit="<?= h($price) ?>" data-total="licTotal">
-          </label>
-        </div>
-        <details class="admin-editor billing-details">
-          <summary>Key settings</summary>
-          <div class="admin-editor-body">
-            <div class="row3">
-              <label>Days valid <input type="number" name="expiry_days" min="0" max="3660" placeholder="Product default"></label>
-            </div>
-            <p class="billing-help">Leave blank to use the product default. Enter 0 days for keys that never expire.</p>
-          </div>
-        </details>
-        <p class="billing-help">Each key works only on the device where it is first activated.</p>
-        <div class="billing-reference">
-          <div><span class="billing-help">Total</span><strong class="billing-amount" id="licTotal" aria-live="polite"><?= money($price) ?></strong></div>
-          <span class="billing-help"><?= money($price) ?> per key</span>
-        </div>
-      <?php else: ?>
-        <p>Create a <a href="products.php">signal product</a> to buy licence keys for it.</p>
-      <?php endif; ?>
+      <div class="billing-licence-fields">
+        <label>Quantity
+          <input type="number" name="quantity" min="1" max="100" value="1" required data-unit="<?= h($price) ?>" data-total="licTotal">
+        </label>
+      </div>
+      <p class="billing-help">One credit generates one key. Choose the product and licence type when you issue it. Each key works only on its first device.</p>
+      <div class="billing-reference">
+        <div><span class="billing-help">Total</span><strong class="billing-amount" id="licTotal" aria-live="polite"><?= money($price) ?></strong></div>
+        <span class="billing-help"><?= money($price) ?> per credit</span>
+      </div>
     <?php else:
         $customScans = filter_var($_GET['custom_scans'] ?? null, FILTER_VALIDATE_INT);
         $customSelected = $customScans !== false;
@@ -339,7 +312,7 @@ admin_header($title, ['assets/billing.css']);
       <p class="billing-help">Your pool covers redeem codes and free scans for new students. Student purchases in the app are separate.</p>
     <?php endif; ?>
 
-    <?php if (($buy === 'scans' || $products) && $checkoutReady): ?>
+    <?php if ($checkoutReady): ?>
       <div class="billing-actions">
         <?php if ($eftEnabled): ?><button class="btn btn-primary" type="submit" name="method" value="eft">Pay by bank transfer</button><?php endif; ?>
         <?php if ($payfastEnabled): ?><button class="btn<?= $eftEnabled ? '' : ' btn-primary' ?>" type="submit" name="method" value="payfast">Pay with PayFast</button><?php endif; ?>
@@ -349,6 +322,7 @@ admin_header($title, ['assets/billing.css']);
   <?php if ($buy === 'scans'): ?><script src="<?= h(site_asset_url('assets/scan-checkout.js')) ?>"></script><?php endif; ?>
 
 <?php else: ?>
+  <a class="billing-back" href="pack_orders.php">&larr; Mentor billing</a>
   <?php if ($reference !== ''): ?><p class="alert alert-info">This purchase is unavailable.</p><?php endif; ?>
   <?php if (!$checkoutReady): ?>
     <p class="alert alert-info">Checkout is unavailable while payment details are being set up.
@@ -363,7 +337,7 @@ admin_header($title, ['assets/billing.css']);
     </section>
     <section class="card billing-balance">
       <div><h2>Licence credits</h2><strong class="billing-amount"><?= (int) $credits['licence'] ?></strong></div>
-      <?php if ($checkoutReady): ?><a class="btn" href="?buy=licences">Buy licence keys</a><?php endif; ?>
+      <?php if ($checkoutReady): ?><a class="btn" href="?buy=licences">Buy licence credits</a><?php endif; ?>
     </section>
   </div>
 

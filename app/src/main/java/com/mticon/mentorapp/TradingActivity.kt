@@ -65,7 +65,6 @@ class TradingActivity : AppCompatActivity(), WebViewTraderCallback {
     private lateinit var credentialsManager: CredentialsManager
     private lateinit var symbolsManager: SymbolsManager
     private lateinit var apiService: ApiService
-    private var tradeExecuted = false
     private var totalTradesToExecute = 0
     private var tradesExecuted = 0
 
@@ -245,13 +244,7 @@ class TradingActivity : AppCompatActivity(), WebViewTraderCallback {
 
         // Set close button
         closeButton.setOnClickListener {
-            if (!tradeExecuted) {
-                TradeLogManager.info(this, "Trade was cancelled")
-                UiFeedback.info(this, "Trade was cancelled")
-            } else {
-                TradeLogManager.info(this, "Trade already executed")
-                UiFeedback.info(this, "Trade already executed")
-            }
+            TradeLogManager.info(this, "Trading terminal closed")
             finish()
         }
 
@@ -512,7 +505,14 @@ class TradingActivity : AppCompatActivity(), WebViewTraderCallback {
         }
     }
 
+    override fun onLoginStarted() {
+        statusText.text = "Signing in to the broker terminal…"
+        loadingProgressBar.visibility = View.VISIBLE
+    }
+
     override fun onLoginFailure(errorMessage: String) {
+        loadingProgressBar.visibility = View.GONE
+        statusText.text = errorMessage
         val creds    = credentialsManager.getCredentials(selectedCredentialId)
         val platform = creds?.platformType ?: "Unknown"
         val errorMsg = "Login failed for platform=$platform (Account: ${creds?.accountId}): $errorMessage"
@@ -541,7 +541,6 @@ class TradingActivity : AppCompatActivity(), WebViewTraderCallback {
 
         if (tradesExecuted >= totalTradesToExecute) {
             statusText.text = "All $totalTradesToExecute trade(s) executed on $platform (Account: ${creds?.accountId})"
-            tradeExecuted = true
             TradeLogManager.success(this, "All $totalTradesToExecute trade(s) executed on $platform (Account: ${creds?.accountId})")
             handler.postDelayed({ finish() }, 2000)
         }
@@ -551,11 +550,6 @@ class TradingActivity : AppCompatActivity(), WebViewTraderCallback {
         val errorMsg = "Trade execution failed: $errorMessage"
         TradeLogManager.error(this, errorMsg)
         showError(errorMsg)
-        if (tradesExecuted >= totalTradesToExecute) {
-            handler.postDelayed({ finish() }, 3000)
-        } else {
-            TradeLogManager.info(this, "Continuing with remaining trades ($tradesExecuted/$totalTradesToExecute)")
-        }
     }
 
     private fun fetchSignalDetails(signalId: Long) {
@@ -642,6 +636,7 @@ class TradingActivity : AppCompatActivity(), WebViewTraderCallback {
     """.trimIndent()
 
     private fun showError(message: String) {
+        loadingProgressBar.visibility = View.GONE
         TradeLogManager.error(this, message)
         statusText.text = message
         Toast.makeText(this, message, Toast.LENGTH_LONG).show()
@@ -693,7 +688,11 @@ class TradingActivity : AppCompatActivity(), WebViewTraderCallback {
 
     override fun onDestroy() {
         super.onDestroy()
+        handler.removeCallbacksAndMessages(null)
         try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && ::webViewTrader.isInitialized) {
+                webViewTrader.dispose()
+            }
             webView?.let { wv ->
                 wv.loadUrl("about:blank")
                 wv.clearHistory()

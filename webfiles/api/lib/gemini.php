@@ -1,11 +1,34 @@
 <?php
 /** Google Gemini generateContent client for MentorApp. */
 
+const PLATFORM_GEMINI_KEY_SETTING = 'gemini_api_key_encrypted';
+
+function platform_gemini_saved_key(): ?string
+{
+    $encrypted = setting_get(PLATFORM_GEMINI_KEY_SETTING);
+    if ($encrypted === '') {
+        return null;
+    }
+    try {
+        return decrypt_secret($encrypted);
+    } catch (Throwable $e) {
+        error_log('Unable to decrypt the platform Gemini API key.');
+        return null;
+    }
+}
+
 function platform_gemini_key(): ?string
 {
-    $configured = defined('GEMINI_API_KEY') ? GEMINI_API_KEY : getenv('GEMINI_API_KEY');
-    $key = trim((string) $configured);
-    return $key !== '' ? $key : null;
+    $saved = platform_gemini_saved_key();
+    if ($saved !== null) {
+        return $saved;
+    }
+
+    $configured = defined('GEMINI_API_KEY') ? trim((string) GEMINI_API_KEY) : '';
+    if ($configured === '') {
+        $configured = trim((string) getenv('GEMINI_API_KEY'));
+    }
+    return $configured !== '' ? $configured : null;
 }
 
 /** A previously configured mentor key, used during the platform-key rollout. */
@@ -23,11 +46,11 @@ function mentor_gemini_key(array $mentor): ?string
 /** Raw HTTP call. Returns [httpStatus, decodedJson|null, rawBody, curlError]. */
 function gemini_http(string $model, string $apiKey, array $payload, int $timeout): array
 {
-    $url = 'https://generativelanguage.googleapis.com/v1beta/models/' . rawurlencode($model) . ':generateContent?key=' . rawurlencode($apiKey);
+    $url = 'https://generativelanguage.googleapis.com/v1beta/models/' . rawurlencode($model) . ':generateContent';
     $ch = curl_init($url);
     curl_setopt_array($ch, [
         CURLOPT_POST => true,
-        CURLOPT_HTTPHEADER => ['Content-Type: application/json'],
+        CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'x-goog-api-key: ' . $apiKey],
         CURLOPT_POSTFIELDS => json_encode($payload, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_CONNECTTIMEOUT => 15,
@@ -61,13 +84,13 @@ function gemini_generate(array $mentor, array $opts): array
     }
     $mentorModel = trim((string) ($mentor['gemini_model'] ?? ''));
     $primary = $platformKey === null && $mentorModel !== '' ? $mentorModel : GEMINI_MODEL;
-    $models = array_values(array_unique([$primary, GEMINI_FALLBACK_MODEL]));
+    // Existing deployments use the moving Flash-Lite alias. Pin that alias to a supported model.
+    $models = array_values(array_unique(array_map(
+        static fn (string $model): string => $model === 'gemini-flash-lite-latest' ? 'gemini-3.5-flash-lite' : $model,
+        [$primary, GEMINI_FALLBACK_MODEL]
+    )));
 
-    $gen = [
-        'maxOutputTokens' => (int) ($opts['max_tokens'] ?? 1024),
-        'temperature' => (float) ($opts['temperature'] ?? 0.4),
-        'thinkingConfig' => ['thinkingBudget' => 0],
-    ];
+    $gen = ['maxOutputTokens' => (int) ($opts['max_tokens'] ?? 1024)];
     if (!empty($opts['json'])) {
         $gen = array_merge(['responseMimeType' => 'application/json'], $gen);
     }
@@ -88,7 +111,13 @@ function gemini_generate(array $mentor, array $opts): array
             break;
         }
         $timeout = max(10, min((int) GEMINI_TIMEOUT, 80 - $elapsed));
-        [$status, $json, $raw, $curlErr] = gemini_http($model, $apiKey, $payload, $timeout);
+        $payload['generationConfig'] = $gen;
+        if (!preg_match('/^gemini-[34][.-]/', $model)) {
+            $payload['generationConfig']['temperature'] = (float) ($opts['temperature'] ?? 0.4);
+            $payload['generationConfig']['thinkingConfig'] = ['thinkingBudget' => 0];
+        }
+        [$status, $json, , $curlErr] = gemini_http($model, $apiKey, $payload, $timeout);
+        $curlErr = str_replace($apiKey, '[redacted]', $curlErr);
 
         if ($status === 0) {
             $last = ['ok' => false, 'code' => 'AI_UNREACHABLE', 'message' => 'The AI service could not be reached. Please try again.', 'model' => $model, 'status' => 0, 'detail' => $curlErr];
@@ -121,7 +150,7 @@ function gemini_generate(array $mentor, array $opts): array
         }
 
         $errStatus = (string) ($json['error']['status'] ?? '');
-        $errMsg = (string) ($json['error']['message'] ?? '');
+        $errMsg = str_replace($apiKey, '[redacted]', (string) ($json['error']['message'] ?? ''));
         $reasons = '';
         foreach (($json['error']['details'] ?? []) as $d) {
             if (isset($d['reason'])) {

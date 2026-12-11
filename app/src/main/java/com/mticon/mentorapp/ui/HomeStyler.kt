@@ -102,14 +102,26 @@ object HomeStyler {
         }
 
         activity.findViewById<CardView>(R.id.smart_centre_card)?.apply {
-            val photoOnly = smart && !signals
-            visibility = if (photoOnly) View.VISIBLE else View.GONE
             radius = activity.dp(18f * layout.cornerScale)
             setCardBackgroundColor(c.cardBackground)
-            bindArtwork(findViewById(R.id.smart_centre_image), photoOnly)
+            bindArtwork(findViewById(R.id.smart_centre_image), smart)
         }
-        listOf(R.id.welcome_background_image, R.id.channel_background_image).forEach { id ->
-            activity.findViewById<ImageView>(id)?.let { bindArtwork(it, showChannelArtwork) }
+        activity.findViewById<ImageView>(R.id.welcome_background_image)?.let { bindArtwork(it, legacyArtwork) }
+        activity.findViewById<ImageView>(R.id.channel_background_image)?.let { bindArtwork(it, showChannelArtwork) }
+        activity.findViewById<TextView>(R.id.smart_licence_action)?.apply {
+            val inset = activity.dp(8f).toInt()
+            val radius = activity.dp(16f)
+            setTextColor(Color.WHITE)
+            val key = compoundDrawablesRelative[0]
+            val iconSize = activity.dp(16f).toInt()
+            key?.setBounds(0, 0, iconSize, iconSize)
+            setCompoundDrawablesRelative(key, null, null, null)
+            compoundDrawableTintList = ColorStateList.valueOf(Color.WHITE)
+            background = InsetDrawable(GradientDrawable().apply {
+                cornerRadius = radius
+                setColor(0xD91A1A1A.toInt())
+            }, 0, inset, 0, inset)
+            smartFeedback(this, radius, Color.WHITE, verticalInset = inset)
         }
         val channelShade = 0xB80C1518.toInt()
         activity.findViewById<ImageView>(R.id.welcome_background_image)?.foreground = if (smart) null else {
@@ -360,7 +372,6 @@ object HomeStyler {
 
         val photoHeight = if (smart) activity.dp(260f).toInt() else 0
         artwork.minHeight = photoHeight
-        (welcome.parent as ConstraintLayout).minHeight = photoHeight
         listOf(active, welcome).forEach { content ->
             content.layoutParams = (content.layoutParams as ConstraintLayout.LayoutParams).apply {
                 verticalBias = if (smart) 1f else 0.5f

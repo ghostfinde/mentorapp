@@ -97,11 +97,13 @@ if ($symbol === 'AUTO') {
 if ($timeframe !== 'AUTO') {
     $text .= " Timeframe: $timeframe (report this timeframe in the \"timeframe\" field).";
 }
-$text .= ' Return raw JSON only.';
+$text .= ' Return raw JSON only. Include a symbol field for the instrument visibly labelled on the chart.';
 
 // 5. Generate the analysis using the server's Gemini configuration
 $res = gemini_generate($mentor, [
-    'system' => $strategy['prompt'],
+    'system' => $strategy['prompt'] . "\nInclude a top-level JSON field named symbol. Use the visible ticker without the exchange prefix. "
+        . "Use XAUUSD for a chart explicitly labelled Gold and XAGUSD for one labelled Silver. "
+        . "Return null when the instrument label is missing, illegible or ambiguous. Do not guess from the price or assume the requested symbol is visible.",
     'parts' => [
         ['inline_data' => ['mime_type' => $mime === 'image/webp' ? 'image/webp' : ($mime === 'image/png' ? 'image/png' : 'image/jpeg'), 'data' => $img]],
         ['text' => $text],
@@ -136,6 +138,10 @@ $out = [];
 foreach (['trend', 'confidence', 'patterns', 'support', 'resistance', 'bias', 'timeframe', 'entry', 'stop_loss', 'take_profit', 'rr_ratio', 'strategy'] as $k) {
     $out[$k] = $result[$k] ?? null;
 }
+$detected = $result['symbol'] ?? null;
+$out['symbol'] = is_string($detected) && preg_match('~\A[A-Za-z0-9][A-Za-z0-9._#/\-]{1,29}\z~', trim($detected))
+    ? trim($detected)
+    : null;
 $out['trend'] = strtoupper((string) $out['trend']);
 $out['confidence'] = is_numeric($out['confidence']) ? (int) $out['confidence'] : 50;
 if (!is_array($out['patterns'])) {

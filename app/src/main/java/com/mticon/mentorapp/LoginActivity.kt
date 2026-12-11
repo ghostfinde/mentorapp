@@ -18,6 +18,10 @@ import retrofit2.Response
 import java.util.concurrent.Executors
 
 class LoginActivity : AppCompatActivity() {
+    companion object {
+        const val EXTRA_RETURN_TO_STORE = "return_to_store"
+    }
+
     private lateinit var binding: ActivityLoginBinding
     private val executor = Executors.newSingleThreadExecutor()
     private lateinit var apiService: ApiService
@@ -25,6 +29,7 @@ class LoginActivity : AppCompatActivity() {
     private val apiKey = "new_api_key_12346"
 
     private var returnToAnalysis = false
+    private var returnToStore = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -35,6 +40,7 @@ class LoginActivity : AppCompatActivity() {
         credentialsManager = CredentialsManager(this)
 
         returnToAnalysis = intent.getBooleanExtra("return_to_analysis", false)
+        returnToStore = intent.getBooleanExtra(EXTRA_RETURN_TO_STORE, false)
 
         // Pre-fill email if passed from RegisterActivity
         val prefilledEmail = intent.getStringExtra("email")
@@ -52,6 +58,10 @@ class LoginActivity : AppCompatActivity() {
         binding.registerLink.setOnClickListener {
             val intent = Intent(this, RegisterActivity::class.java).apply {
                 putExtra("return_to_analysis", returnToAnalysis)
+                if (returnToStore) {
+                    putExtra(EXTRA_RETURN_TO_STORE, true)
+                    addFlags(Intent.FLAG_ACTIVITY_FORWARD_RESULT)
+                }
             }
             startActivity(intent)
             finish()
@@ -105,7 +115,6 @@ class LoginActivity : AppCompatActivity() {
         )
 
         Log.d("LoginRequest", "Sending request with device ID: ${deviceId.take(8)}***")
-        Log.d("LoginRequest", "Request: $request")
 
         apiService.loginUser(request).enqueue(object : Callback<LoginResponse> {
             override fun onResponse(call: Call<LoginResponse>, response: Response<LoginResponse>) {
@@ -121,7 +130,6 @@ class LoginActivity : AppCompatActivity() {
                 }
 
                 val body = response.body()
-                Log.d("LoginResponse", "Parsed Body: $body")
 
                 if (response.isSuccessful && body?.success == true) {
                     val userId = body.userId
@@ -211,7 +219,7 @@ class LoginActivity : AppCompatActivity() {
         // rebuilt without a login gate, so there is nothing to return *to*. The
         // flag is still honoured as a result so any caller that launched this
         // screen for-result is released rather than left waiting.
-        if (returnToAnalysis) {
+        if (returnToAnalysis || returnToStore) {
             Log.d("LoginActivity", "Login complete for a caller expecting a result")
             Toast.makeText(this, "Login successful!", Toast.LENGTH_SHORT).show()
 

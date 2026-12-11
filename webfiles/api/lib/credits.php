@@ -124,32 +124,78 @@ function licence_key_new(string $mentorCode): string
     return $mentorCode . '-' . random_code(4) . '-' . random_code(4) . '-' . random_code(4);
 }
 
-/**
- * Inserts up to $count unassigned keys for a product. Returns the created keys.
- * Does NOT touch credits — callers consume credits first.
- */
-function licences_generate(array $mentor, int $productId, int $count, ?string $expiresAt, string $source, ?string $purchaseRef = null, array $owner = []): array
+// Purchased stock from before on-demand issuance, without a student or first use.
+const LICENCE_UNASSIGNED_STOCK = "l.source = 'purchase' AND l.issue_request IS NULL AND l.status = 'active'
+    AND (l.user_email IS NULL OR l.user_email = '') AND (l.user_name IS NULL OR l.user_name = '')
+    AND l.user_id IS NULL AND (l.expires_at IS NULL OR l.expires_at >= CURRENT_DATE)
+    AND NOT EXISTS (SELECT 1 FROM license_devices d WHERE d.license_id = l.id)";
+
+/** Issues one key or releases one matching, previously purchased key. */
+function licence_issue_one(array $mentor, int $productId, bool $requiresSubscription, ?string $expiresAt,
+    array $owner, string $request, ?int $adminId, bool $super = false): int
 {
-    $made = [];
-    for ($i = 0; $i < $count; $i++) {
-        for ($try = 0; $try < 6; $try++) {
-            $key = ($count === 1 && !empty($owner['custom_key'])) ? $owner['custom_key'] : licence_key_new($mentor['code']);
-            $n = db_exec(
-                'INSERT IGNORE INTO licenses (mentor_id, product_id, license_key, user_name, user_email, user_id, expires_at, device_limit, status, note, source, purchase_ref, purchased_at, created_at)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-                [$mentor['id'], $productId, $key, $owner['name'] ?? null, $owner['email'] ?? null, $owner['user_id'] ?? null, $expiresAt,
-                 1, 'active', $owner['note'] ?? null, $source, $purchaseRef, $purchaseRef !== null ? now() : null, now()]
-            );
-            if ($n === 1) {
-                $made[] = $key;
-                break;
-            }
-            if (!empty($owner['custom_key'])) {
-                break; // custom key taken
+    $mid = (int) $mentor['id'];
+    $pdo = db();
+    $ownsTransaction = !$pdo->inTransaction();
+    if ($ownsTransaction) {
+        $pdo->beginTransaction();
+    }
+    try {
+        db_one('SELECT id FROM mentors WHERE id = ? FOR UPDATE', [$mid]);
+        $issued = (int) db_val('SELECT id FROM licenses WHERE mentor_id = ? AND issue_request = ? FOR UPDATE', [$mid, $request]);
+        if ($issued > 0) {
+            if ($ownsTransaction) $pdo->commit();
+            return $issued;
+        }
+        $product = db_one('SELECT requires_subscription, default_expiry_days FROM products WHERE id = ? AND mentor_id = ? AND active = 1', [$productId, $mid]);
+        if (!$product) {
+            throw new DomainException('Choose an active product.');
+        }
+
+        $custom = $owner['custom_key'] ?? '';
+        if ($custom === '') {
+            $stock = (int) db_val('SELECT l.id FROM licenses l WHERE l.mentor_id = ? AND l.product_id = ?
+                AND COALESCE(l.subscription_required, ?) = ? AND ' . LICENCE_UNASSIGNED_STOCK . ' ORDER BY l.id LIMIT 1 FOR UPDATE',
+                [$mid, $productId, (int) $product['requires_subscription'], (int) $requiresSubscription]);
+            if ($stock > 0 && !db_val('SELECT id FROM license_devices WHERE license_id = ? LIMIT 1 FOR UPDATE', [$stock])) {
+                db_exec('UPDATE licenses SET user_name = ?, user_email = ?, user_id = ?, note = COALESCE(?, note),
+                    subscription_required = ?, issue_request = ? WHERE id = ? AND mentor_id = ?',
+                    [$owner['name'], $owner['email'], $owner['user_id'], $owner['note'], (int) $requiresSubscription, $request, $stock, $mid]);
+                if ($ownsTransaction) $pdo->commit();
+                return $stock;
             }
         }
+
+        if (!$super && !mentor_credit_change($mid, 'licence', -1, 'issue', null, 'One licence key generated', $adminId)) {
+            throw new DomainException('Buy a licence credit or choose a product and type with an unused purchased key.');
+        }
+        $defaultDays = (int) $product['default_expiry_days'];
+        if ($expiresAt === null && $defaultDays > 0 && empty($owner['never_expires'])) {
+            $expiresAt = (new DateTimeImmutable('today'))->modify('+' . $defaultDays . ' days')->format('Y-m-d');
+        }
+        for ($attempt = 0; $attempt < 6; $attempt++) {
+            $key = $custom !== '' ? $custom : licence_key_new($mentor['code']);
+            $created = db_exec("INSERT IGNORE INTO licenses (mentor_id, product_id, license_key, user_name, user_email, user_id,
+                expires_at, device_limit, status, note, source, subscription_required, issue_request, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, 1, 'active', ?, ?, ?, ?, ?)",
+                [$mid, $productId, $key, $owner['name'], $owner['email'], $owner['user_id'], $expiresAt,
+                    $owner['note'], $super ? 'admin' : 'credit', (int) $requiresSubscription, $request, now()]);
+            if ($created === 1) {
+                $id = db_insert_id();
+                if ($ownsTransaction) $pdo->commit();
+                return $id;
+            }
+            if ($custom !== '') {
+                throw new DomainException('That licence key already exists.');
+            }
+        }
+        throw new RuntimeException('Could not generate a unique licence key.');
+    } catch (Throwable $error) {
+        if ($ownsTransaction && $pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        throw $error;
     }
-    return $made;
 }
 
 // ─── Mentor purchases (PayFast, platform merchant) ──────────────────────────
@@ -171,15 +217,8 @@ function mentor_purchase_apply_credits(array $p, array $mentor, ?int $reviewerId
     $mid = (int) $mentor['id'];
     if ($p['kind'] === 'licences') {
         $qty = (int) $p['quantity'];
-        mentor_credit_change($mid, 'licence', $qty, 'purchase', $p['reference'], $qty . ' licence keys bought', $reviewerId);
-        $product = db_one('SELECT * FROM products WHERE id = ? AND mentor_id = ?', [$p['product_id'], $mid]);
-        if ($product) {
-            $days = $p['expiry_days'] !== null ? (int) $p['expiry_days'] : (int) $product['default_expiry_days'];
-            $expires = $days > 0 ? date('Y-m-d', time() + $days * 86400) : null;
-            $made = licences_generate($mentor, (int) $product['id'], $qty, $expires, 'purchase', $p['reference'], ['note' => 'Bought ' . date('Y-m-d')]);
-            if ($made) {
-                mentor_credit_change($mid, 'licence', -count($made), 'issue', $p['reference'], count($made) . ' keys issued for ' . $product['name'], $reviewerId);
-            }
+        if (!mentor_credit_change($mid, 'licence', $qty, 'purchase', $p['reference'], $qty . ' licence credits bought', $reviewerId)) {
+            throw new RuntimeException('Could not add licence credits.');
         }
     } else {
         mentor_credit_change($mid, 'scan', (int) $p['scans'], 'purchase', $p['reference'], $p['item_name'], $reviewerId);
@@ -187,8 +226,7 @@ function mentor_purchase_apply_credits(array $p, array $mentor, ?int $reviewerId
 }
 
 /**
- * Credits a mentor purchase exactly once (row lock). Licences: adds credits, then immediately issues that many
- * unassigned keys for the chosen product (consuming the credits). Scan bundle: adds scans to the pool.
+ * Credits a mentor purchase exactly once. Keys are issued from the resulting balance when needed.
  * Returns true when this call did the crediting.
  */
 function mentor_purchase_complete(int $purchaseId, array $itnData): bool

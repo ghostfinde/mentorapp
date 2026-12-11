@@ -256,6 +256,39 @@ html:has(body.admin) { scroll-padding-top: 68px; }
 .admin-editor[open] > summary::after { transform: rotate(225deg); }
 .admin-editor-body { padding: .75rem .9rem; }
 
+.gemini-key-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .4rem .65rem;
+  margin-bottom: .45rem;
+}
+.admin-main .gemini-key-heading h2 { margin: 0; }
+.gemini-key-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 25rem) auto;
+  justify-content: start;
+  align-items: center;
+  gap: .32rem .55rem;
+}
+.admin-main .gemini-key-controls label { grid-column: 1 / -1; margin: 0; }
+.admin-main .gemini-key-controls :is(input, .gemini-key-save) { min-height: 44px; margin: 0; }
+.admin-main .gemini-key-save {
+  padding: .5rem .9rem;
+  border-radius: 9px;
+  font-size: .9rem;
+  white-space: nowrap;
+}
+.admin-main .gemini-key-save:hover:not(:disabled) {
+  background: var(--accent2);
+  border-color: var(--accent2);
+  filter: none;
+}
+@media (max-width: 520px) {
+  .gemini-key-controls { grid-template-columns: minmax(0, 1fr); }
+  .admin-main .gemini-key-save { margin-top: .2rem; }
+}
+
 @media (max-width: 900px) {
   .admin-top { gap: .45rem; padding-inline: .75rem; }
   .admin-top .nav-toggle {

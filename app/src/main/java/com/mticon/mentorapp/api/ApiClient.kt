@@ -8,6 +8,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.MultipartBody
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
@@ -67,6 +68,25 @@ object ApiClient {
                 .post(body.toString().toRequestBody(JSON))
             identityHeaders(context, req)
             execute(req.build())
+        }
+
+    suspend fun uploadPaymentProof(
+        context: Context,
+        path: String,
+        reference: String,
+        bytes: ByteArray,
+        requestId: String? = null
+    ): JSONObject =
+        withContext(Dispatchers.IO) {
+            val form = MultipartBody.Builder().setType(MultipartBody.FORM)
+                .addFormDataPart("action", "proof")
+                .addFormDataPart("reference", reference)
+                .apply { if (requestId != null) addFormDataPart("request_id", requestId) }
+                .addFormDataPart("proof", "payment-proof", bytes.toRequestBody("application/octet-stream".toMediaType()))
+                .build()
+            val request = Request.Builder().url(ApiConfig.url(path)).post(form)
+            identityHeaders(context, request)
+            execute(request.build())
         }
 
     /** Fills in mentor_code / user_id / device_id on a request body. */

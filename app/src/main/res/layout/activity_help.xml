@@ -127,6 +127,12 @@
                         android:letterSpacing="0.1"
                         android:layout_marginBottom="8dp" />
 
+                    <LinearLayout
+                        android:id="@+id/helpMentorActions"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
+
                     <!-- Email -->
                     <LinearLayout
                         android:id="@+id/layoutEmail"

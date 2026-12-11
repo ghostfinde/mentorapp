@@ -47,8 +47,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 [$limit, $offset, $page] = pager(30);
 $rows = db_all("SELECT m.*, p.name AS product_name, (SELECT COUNT(*) FROM message_states ms WHERE ms.message_id = m.id AND ms.is_read = 1 AND ms.viewer_key LIKE 's%') AS read_count
                 FROM messages m LEFT JOIN products p ON p.id = m.product_id WHERE m.mentor_id = ? ORDER BY m.id DESC LIMIT " . $limit . ' OFFSET ' . $offset, [$mid]);
-admin_header('Messages');
+admin_header('Broadcasts');
 ?>
+<p><a class="btn" href="student_chat.php">Open private student chat</a></p>
 <details class="card admin-editor">
   <summary>Compose</summary>
   <form method="post" class="admin-editor-body">

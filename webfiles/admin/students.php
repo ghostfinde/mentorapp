@@ -67,7 +67,10 @@ if ($viewId > 0) {
     $sub = student_subscription($s);
     admin_header('Student #' . $viewId);
     ?>
-    <p><a href="students.php">&larr; All students</a></p>
+    <div class="row">
+      <a href="students.php">&larr; All students</a>
+      <?php if ($s['user_id']): ?><a class="btn btn-sm" href="student_chat.php?student=<?= $viewId ?>">Chat with student</a><?php endif; ?>
+    </div>
     <div class="grid2">
       <div class="card">
         <dl class="dl">

@@ -69,7 +69,7 @@ object PayFastProvider : PaymentProvider {
     override val id = "payfast"
     override val displayName = "PayFast (card, EFT, SnapScan)"
 
-    override fun isAvailable(tenant: TenantConfig?): Boolean = true
+    override fun isAvailable(tenant: TenantConfig?): Boolean = tenant?.payfastCheckoutEnabled == true
 
     override suspend fun createCheckout(context: Context, item: PurchaseItem): CheckoutSession {
         val body = ApiClient.withIdentity(context, JSONObject())

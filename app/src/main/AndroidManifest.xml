@@ -342,6 +342,14 @@
             android:screenOrientation="portrait" />
 
         <activity
+            android:name=".store.MentorCheckoutActivity"
+            android:exported="false" />
+        <activity
+            android:name=".messages.StudentChatActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
             android:name=".store.PayFastCheckoutActivity"
             android:exported="false"
             android:screenOrientation="portrait" />

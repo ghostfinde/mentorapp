@@ -86,11 +86,12 @@ class SubscriptionActivity : AppCompatActivity() {
         }
         col.addView(status)
 
-        val plans = tenant?.subscriptionPlans.orEmpty()
+        val onlineCheckout = PaymentProviders.available(tenant).isNotEmpty()
+        val plans = if (onlineCheckout) tenant?.subscriptionPlans.orEmpty() else emptyList()
         col.addView(kit.sectionLabel("Plans"))
         if (plans.isEmpty()) {
             col.addView(kit.card().apply {
-                addView(kit.text("Your mentor hasn't set up online subscriptions. Ask them for a licence key.", 13f, kit.colors.textSecondary))
+                addView(kit.text("Contact your mentor for subscription options.", 13f, kit.colors.textSecondary))
             })
         }
         plans.forEach { col.addView(planCard(it)) }
@@ -100,10 +101,10 @@ class SubscriptionActivity : AppCompatActivity() {
                 runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(wa))) }
             })
         }
-        col.addView(kit.text(
-            "Payments are processed by PayFast in ZAR. ${ThemeManager.disclaimer(this)}",
-            10f, kit.colors.textSecondary
-        ).apply { setPadding(kit.dp(4), kit.dp(20), kit.dp(4), 0) })
+        val disclaimer = ThemeManager.disclaimer(this)
+        val footer = if (onlineCheckout) "Payments are processed by PayFast in ZAR. $disclaimer" else disclaimer
+        col.addView(kit.text(footer, 10f, kit.colors.textSecondary)
+            .apply { setPadding(kit.dp(4), kit.dp(20), kit.dp(4), 0) })
 
         lifecycleScope.launch { SubscriptionSync.sync(this@SubscriptionActivity) }
     }

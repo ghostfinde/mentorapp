@@ -164,6 +164,9 @@ class MentorMessagesActivity : AppCompatActivity() {
         fabScrollBottom = findViewById(R.id.fab_scroll_bottom)
 
         tvMentorName.text = mentorName
+        findViewById<View>(R.id.btn_private_chat).setOnClickListener {
+            startActivity(com.mticon.mentorapp.messages.StudentChatActivity.intent(this))
+        }
     }
 
     /**

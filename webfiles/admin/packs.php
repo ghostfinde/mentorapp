@@ -14,7 +14,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $scans = post_int('scans');
         $price = round(post_float('price_zar'), 2);
         if ($name === '' || $scans <= 0 || $scans > 100000 || $price < 5) {
-            flash('error', 'Enter a name, a number of scans and a price of at least R5 (PayFast minimum).');
+            flash('error', 'Enter a name, a number of scans and a price of at least R5.');
             redirect('packs.php' . ($id ? '?edit=' . $id : ''));
         }
         $vals = [$name, $scans, $price, post_bool('popular'), post_bool('active'), post_int('sort_order')];
@@ -38,6 +38,10 @@ $edit = isset($_GET['edit']) ? db_one('SELECT * FROM scan_packs WHERE id = ? AND
 $e = $edit ?: ['id' => 0, 'name' => '', 'scans' => 20, 'price_zar' => '150.00', 'popular' => 0, 'active' => 1, 'sort_order' => count($rows) + 1];
 admin_header('Scan packs');
 ?>
+<div class="row">
+  <a class="btn btn-primary" href="pack_checkout.php">Payment methods &amp; terms</a>
+  <a class="btn" href="pack_orders.php?kind=scan">Scan pack purchases</a>
+</div>
 <details class="card admin-editor"<?= $edit ? ' open' : '' ?>>
   <summary><?= $edit ? 'Edit pack' : 'Add a pack' ?></summary>
   <form method="post" class="admin-editor-body">

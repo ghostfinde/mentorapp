@@ -156,7 +156,7 @@ admin_header($settings ? 'Bank transfer settings' : ($id > 0 ? 'Review bank tran
         </label>
       <?php endforeach; ?>
     </div>
-    <label class="inline"><input type="checkbox" name="payfast_enabled" value="1"<?= checked($values['payfast_enabled'] ?? false) ?>> Enable PayFast in mentor Billing &amp; credits</label>
+    <label class="inline"><input type="checkbox" name="payfast_enabled" value="1"<?= checked($values['payfast_enabled'] ?? false) ?>> Enable PayFast checkout for mentors and students</label>
     <p data-payment-draft-notice class="muted small" role="status"<?= $draft ? '' : ' hidden' ?>>Your draft is still here. Save payment settings to publish your changes.</p>
     <div class="row">
       <button class="btn btn-primary" type="submit">Save payment settings</button>

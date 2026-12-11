@@ -1,6 +1,8 @@
 <?php
 /** Mentor branding/config and scanner strategies. */
 
+require_once __DIR__ . '/mentor_eft.php';
+
 const SKINS = [
     'midnight' => ['name' => 'Midnight', 'primary' => '#3B82F6', 'background' => '#0B1220', 'card' => '#141E30', 'text2' => '#9FB3D1'],
     'neon' => ['name' => 'Neon', 'primary' => '#00E5FF', 'background' => '#05070D', 'card' => '#0D1520', 'text2' => '#7FDBFF'],
@@ -129,11 +131,14 @@ function tenant_config(array $m): array
         'strategies' => $strategies,
         'broker_links' => $brokers,
         'support_whatsapp' => $m['support_whatsapp'] ?: null,
+        'support_telegram' => $m['support_telegram'] ?? null,
+        'support_discord' => $m['support_discord'] ?? null,
         // Mentors without their own support address fall back to the platform's support mailbox.
         'support_email' => $m['support_email'] ?: SUPPORT_EMAIL,
         'disclaimer' => trim((string) $m['disclaimer']) !== '' ? $m['disclaimer'] : DEFAULT_DISCLAIMER,
         'scan_packs' => $packs,
         'subscription_plans' => $plans,
+        'payfast_checkout_enabled' => !empty(mentor_eft_config()['payfast_enabled']),
         'free_scans' => (int) $m['free_scans'],
         'layout' => mentor_layout($m) + [
             'background_image_url' => upload_url(mentor_background_image_path($m)),
